@@ -1,0 +1,17 @@
+{
+  "domain": { "name": "FaberlandCheckout", "version": "1" },
+  "primaryType": "Quote",
+  "types": {
+    "Quote": [
+      { "name": "orderId", "type": "bytes32" },
+      { "name": "buyer", "type": "address" },
+      { "name": "payToken", "type": "address" },
+      { "name": "amount", "type": "uint256" },
+      { "name": "action", "type": "uint8" },
+      { "name": "targetId", "type": "uint256" },
+      { "name": "quantity", "type": "uint256" },
+      { "name": "deadline", "type": "uint64" }
+    ]
+  },
+  "actions": { "None": 0, "MintItem": 1, "RentPlace": 2, "Merch": 3 }
+}

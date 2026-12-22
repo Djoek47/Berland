@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { PlotDatabase } from '@/lib/database'
 import { getStripe } from '@/lib/stripe'
+import { claimStripeSession, releaseStripeSession } from '@/lib/processed-sessions'
 
 export async function POST(request: NextRequest) {
   const stripe = getStripe()
@@ -46,6 +47,15 @@ export async function POST(request: NextRequest) {
 
         console.log('Webhook: Processing checkout completion for plot:', plotId)
 
+        if (session.payment_status !== 'paid') {
+          console.log('Webhook: session not paid yet, ignoring:', session.id)
+          break
+        }
+        if (!(await claimStripeSession(session.id))) {
+          console.log('Webhook: session already applied:', session.id)
+          break
+        }
+
         try {
           if (isRenewal) {
             // Extend existing rental
@@ -62,6 +72,7 @@ export async function POST(request: NextRequest) {
             console.log('Webhook: Plot marked as sold successfully')
           }
         } catch (dbError) {
+          await releaseStripeSession(session.id)
           console.error('Webhook: Database operation failed:', dbError)
           return NextResponse.json({ error: 'Database operation failed' }, { status: 500 })
         }

@@ -1,80 +1,52 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PlotDatabase } from '@/lib/database'
+import { stripe } from '@/lib/stripe'
+import { claimStripeSession, releaseStripeSession } from '@/lib/processed-sessions'
 
+// Fallback for when the Stripe webhook can't reach the site (localhost). It no longer trusts anything
+// the browser says: it asks Stripe whether the session was paid and takes the plot, wallet and term
+// from the session itself. Each session is applied once, whichever of this route or the webhook runs first.
 export async function POST(request: NextRequest) {
   try {
-    const { plotId, userAddress, userEmail, rentalTerm, isRenewal } = await request.json()
-
-    console.log('Process rental: Received request:', { plotId, userAddress, userEmail, rentalTerm, isRenewal })
-
-    // Enhanced validation
-    if (!plotId || !userAddress || !userEmail || !rentalTerm) {
-      console.error('Process rental: Missing required fields:', { plotId, userAddress, userEmail, rentalTerm })
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+    const { sessionId } = await request.json()
+    if (typeof sessionId !== 'string' || !sessionId.startsWith('cs_')) {
+      return NextResponse.json({ error: 'Missing checkout session' }, { status: 400 })
+    }
+    const session = await stripe.checkout.sessions.retrieve(sessionId)
+    if (session.payment_status !== 'paid') {
+      return NextResponse.json({ error: 'Payment not completed' }, { status: 402 })
+    }
+    const m = session.metadata ?? {}
+    const plotId = Number(m.plotId)
+    const userAddress = m.userAddress
+    const rentalTerm = (m.selectedTerm || 'monthly') as 'monthly' | 'quarterly' | 'yearly'
+    const isRenewal = m.isRenewal === 'true'
+    const userEmail = session.customer_email || session.customer_details?.email || ''
+    if (!Number.isInteger(plotId) || !userAddress || !['monthly', 'quarterly', 'yearly'].includes(rentalTerm)) {
+      return NextResponse.json({ error: 'Session is missing rental details' }, { status: 400 })
     }
 
-    // Validate rental term
-    if (!['monthly', 'quarterly', 'yearly'].includes(rentalTerm)) {
-      console.error('Process rental: Invalid rental term:', rentalTerm)
-      return NextResponse.json({ error: 'Invalid rental term' }, { status: 400 })
+    if (!(await claimStripeSession(session.id))) {
+      return NextResponse.json({ success: true, alreadyProcessed: true, plotId })
     }
-
-    // Validate email format
-    if (!userEmail.includes('@')) {
-      console.error('Process rental: Invalid email format:', userEmail)
-      return NextResponse.json({ error: 'Invalid email format' }, { status: 400 })
-    }
-
-    // Validate wallet address format (basic check)
-    if (!userAddress.startsWith('0x') || userAddress.length !== 42) {
-      console.error('Process rental: Invalid wallet address format:', userAddress)
-      return NextResponse.json({ error: 'Invalid wallet address format' }, { status: 400 })
-    }
-
-    // Check if plot is already sold
-    const isSold = await PlotDatabase.isPlotSold(plotId)
-    
-    if (isRenewal) {
-      // For renewals, plot should already be sold
-      if (!isSold) {
-        console.error('Process rental: Cannot renew plot that is not sold:', plotId)
-        return NextResponse.json({ error: 'Cannot renew plot that is not sold' }, { status: 400 })
+    try {
+      if (isRenewal) {
+        await PlotDatabase.extendPlotRental(plotId, rentalTerm)
+      } else {
+        if (await PlotDatabase.isPlotSold(plotId)) {
+          // Someone else got the plot between checkout and payment: needs a refund by hand.
+          console.error('Process rental: plot already sold, refund needed for session', session.id)
+          return NextResponse.json({ error: 'Plot already taken; you will be refunded' }, { status: 409 })
+        }
+        await PlotDatabase.markPlotAsSold(plotId, userAddress, userEmail, rentalTerm)
       }
-      
-      console.log('Process rental: Processing renewal for plot:', plotId)
-      await PlotDatabase.extendPlotRental(plotId, rentalTerm)
-      console.log('Process rental: Plot renewal processed successfully')
-    } else {
-      // For new rentals, plot should not be sold
-      if (isSold) {
-        console.error('Process rental: Plot already sold:', plotId)
-        return NextResponse.json({ error: 'Plot is already sold' }, { status: 400 })
-      }
-      
-      console.log('Process rental: All validations passed, marking plot as sold')
-      await PlotDatabase.markPlotAsSold(plotId, userAddress, userEmail, rentalTerm)
-      console.log('Process rental: Plot marked as sold successfully')
+    } catch (e) {
+      await releaseStripeSession(session.id)
+      throw e
     }
-
-    // Verify the plot was actually marked as sold
-    const verifySold = await PlotDatabase.isPlotSold(plotId)
-    if (!verifySold) {
-      console.error('Process rental: Plot was not properly marked as sold')
-      return NextResponse.json({ error: 'Failed to mark plot as sold' }, { status: 500 })
-    }
-
-    console.log('Process rental: Verification successful, plot is now sold')
-
-    return NextResponse.json({ 
-      success: true, 
-      message: 'Plot rented successfully',
-      plotId,
-      userAddress,
-      rentalTerm
-    })
-
+    return NextResponse.json({ success: true, plotId, rentalTerm, isRenewal })
   } catch (error) {
     console.error('Process rental: Error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to process rental' }, { status: 500 })
   }
 }

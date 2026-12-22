@@ -1,0 +1,6 @@
+[
+  { "sku": "hoodie-twin", "kind": "item", "category": "skin", "name": "Faberland Hoodie (to wear in Faberland)", "description": "The Faberland hoodie for your avatar.", "itemId": 100, "priceUsdCents": 500 },
+  { "sku": "room-101-month", "kind": "rental", "category": "access", "name": "Room 101, one month", "description": "A private room only you can enter.", "placeId": 2, "seconds": 2592000, "priceUsdCents": 6500 },
+  { "sku": "hoodie-gildan-18500", "kind": "merch", "category": "merch", "name": "Faberland Hoodie", "description": "Gildan 18500, printed and shipped by Printify. Comes with the version you can wear in Faberland.", "priceUsdCents": 4500,
+    "printify": { "productId": "FILL_FROM_PRINTIFY", "variantIds": { "Black / S": 0, "Black / M": 0, "Black / L": 0, "Black / XL": 0 } }, "twinItemId": 100 }
+]
