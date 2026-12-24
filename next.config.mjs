@@ -1,5 +1,5 @@
-const old = { "/marketplace": "/spaces", "/about": "/company", "/discover": "/", "/screenshots": "/showcase", "/business-advantages": "/spaces", "/roadmap": "/progress", "/installation-guide": "/get-started", "/dashboard": "/account", "/success": "/account", "/faberplot/:id": "/map", "/manage-plot/:id": "/account" }
-const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+const old = { "/marketplace": "/spaces", "/about": "/company", "/discover": "/", "/screenshots": "/showcase", "/business-advantages": "/spaces", "/roadmap": "/progress", "/installation-guide": "/get-started", "/dashboard": "/account", "/success": "/account", "/checkout": "/cart", "/products": "/shop", "/merch": "/shop", "/faberplot/:id": "/map", "/manage-plot/:id": "/account" }
+const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.printify.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 
 /** @type {import('next').NextConfig} */
 export default {

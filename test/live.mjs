@@ -1,4 +1,4 @@
-// npm run build, then npm test. Needs redis-server on this computer. Uses stand-ins for Supabase and Stripe.
+// npm run build, then npm test. Needs redis-server on this computer. Uses stand-ins for Supabase, Stripe and Printify. SHOP=live npm test runs the shop with a live-looking Stripe key.
 import { spawn } from "node:child_process"
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -6,7 +6,7 @@ import { join } from "node:path"
 import Stripe from "stripe"
 
 const dir = mkdtempSync(join(tmpdir(), "fl-")), state = join(dir, "state.json"), P = Number(process.env.PORT ?? 4310), R = P + 1000, base = `http://127.0.0.1:${P}`
-const SECRET = "whsec_test", env = { ...process.env, PORT: String(P), NODE_OPTIONS: `--import ${new URL("./fake.mjs", import.meta.url).pathname}`, FAKE_STATE: state, REDIS_URL: `redis://127.0.0.1:${R}`, SUPABASE_URL: "https://supabase.test", SUPABASE_ANON_KEY: "anon", STRIPE_SECRET_KEY: "sk_test_fake", STRIPE_WEBHOOK_SECRET: SECRET, TESTER_PASSWORD: "tester-password", TESTER_BUILD_URL: "https://files.example.com/build.zip", INBOX_PASSWORD: "inbox-password-1" }
+const SECRET = "whsec_test", env = { ...process.env, PORT: String(P), NODE_OPTIONS: `--import ${new URL("./fake.mjs", import.meta.url).pathname}`, FAKE_STATE: state, REDIS_URL: `redis://127.0.0.1:${R}`, SUPABASE_URL: "https://supabase.test", SUPABASE_ANON_KEY: "anon", STRIPE_SECRET_KEY: "sk_test_fake", STRIPE_WEBHOOK_SECRET: SECRET, TESTER_PASSWORD: "tester-password", TESTER_BUILD_URL: "https://files.example.com/build.zip", INBOX_PASSWORD: "inbox-password-1", PRINTIFY_API_TOKEN: "pfy-token", PRINTIFY_SHOP_ID: "77", PRINTIFY_WEBHOOK_SECRET: "printify-secret-123", ...(process.env.SHOP === "live" ? { STRIPE_SECRET_KEY: "sk_live_fake", SHOP_LIVE: "yes", SHOP_COUNTRIES: "us, CA, fr, zz" } : {}) }
 const kids = [], run = (cmd, args, e) => { const k = spawn(cmd, args, { env: e, stdio: ["ignore", "pipe", "pipe"] }); k.stderr.on("data", (d) => process.env.LOUD && process.stderr.write(d)); kids.push(k); return k }
 const next = new URL("../node_modules/next/dist/bin/next", import.meta.url).pathname, wait = async (u) => { for (let i = 0; i < 100; i++) { try { return await fetch(u) } catch { await new Promise((r) => setTimeout(r, 100)) } } throw new Error("no answer: " + u) }
 run("redis-server", ["--port", String(R), "--save", "", "--dir", dir], process.env); run(process.execPath, [next, "start", "-p", String(P)], env)
@@ -28,6 +28,8 @@ class Person {
 const hook = async (type, object, secret = SECRET) => { const payload = JSON.stringify({ id: "evt_1", object: "event", type, data: { object } }); return fetch(base + "/api/webhooks/stripe", { method: "POST", body: payload, headers: { "stripe-signature": await Stripe.webhooks.generateTestHeaderStringAsync({ payload, secret }) } }).then((r) => r.status) }
 
 const any = new Person(), ann = new Person(), bob = new Person()
+const shop = (live) => import("./shop.mjs").then((m) => m.shop({ ok, S, state, pay, Person, hook, base, live }))
+if (process.env.SHOP === "live") { await shop(true); let leaks = ""; try { leaks = readFileSync(state + ".leaks", "utf8") } catch {} ok("nothing left this computer", !leaks, leaks); kids.forEach((k) => k.kill()); console.log(bad ? `${bad} failed` : "all passed"); process.exit(bad ? 1 : 0) }
 // pages
 const map = (await any.go("/sitemap.xml")).text.match(/<loc>[^<]+/g).map((l) => new URL(l.slice(5)).pathname)
 const pages = await Promise.all([...map, "/account", "/testers"].map((p) => any.go(p).then((r) => [p, r.status, (r.text.match(/<h1/g) ?? []).length, /href="#(?!content)/.test(r.text), r.text.match(/<title>(.*?)</)?.[1]])))
@@ -69,6 +71,7 @@ const form = (who, o) => who.go("/inbox", new URLSearchParams(o).toString(), { "
 ok("inbox closed to others", !/ann@example/.test((await team.go("/inbox")).text)); ok("inbox wrong password", (await form(team, { password: "tester-password" })).status === 401); await form(team, { password: "inbox-password-1" })
 let box = (await team.go("/inbox")).text; ok("inbox shows message, rental, refund", /ann@example\.com/.test(box) && /Refund these/.test(box) && /cs_test_3/.test(box)); ok("message text is safe", !/<script>alert/.test(box) && !/ROBOT/.test(box))
 const idOf = box.match(/name="delete" value="([^"]+)"/)[1], n = +box.match(/Messages \((\d+)\)/)[1]; await form(any, { delete: idOf }); await form(team, { delete: idOf }); box = (await team.go("/inbox")).text; ok("team deletes one", +box.match(/Messages \((\d+)\)/)[1] === n - 1)
+await shop(false)
 // AI connection
 const rpc = (method, params, headers) => any.go("/api/mcp", { jsonrpc: "2.0", id: 1, method, params }, headers).then((r) => r.data), NEW = "2026-07-28", cur = (method, params = {}, name) => rpc(method, { ...params, _meta: { "io.modelcontextprotocol/protocolVersion": NEW } }, { "mcp-protocol-version": NEW, "mcp-method": method, ...(name ? { "mcp-name": name } : {}) })
 ok("AI: earlier clients", (await rpc("initialize", { protocolVersion: "2025-06-18" })).result.protocolVersion === "2025-06-18" && (await rpc("tools/list")).result.tools.length === 5); ok("AI: current clients", (await cur("server/discover")).result.supportedVersions[0] === NEW)

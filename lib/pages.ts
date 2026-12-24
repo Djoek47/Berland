@@ -4,7 +4,7 @@ import { PAGES, idOf, pathOf, titleOf, type Page } from "@/lib/content"
 import { SITE_URL } from "@/lib/site"
 
 const HOME = "Faberland is a virtual world with places to explore and stores you can walk into, made for Meta Quest."
-const HIDDEN = new Set(["account", "testers"])
+const HIDDEN = new Set(["account", "testers", "cart", "order"])
 const esc = (s: string) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!)
 const ACCOUNT: Page = { title: "My account", h1: "My account", lead: "Log in to see your spaces and your details.", note: "", sections: [] }
 const pageOf = (id: string) => (id === "account" ? ACCOUNT : PAGES[id])

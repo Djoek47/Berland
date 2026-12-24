@@ -1,19 +1,15 @@
 // Renting a space: Stripe takes the payment, Redis remembers who has which space until when.
-import Stripe from "stripe"
-import { hasRedis, redis } from "@/lib/redis"
+import type Stripe from "stripe"
+import { payable, stripe, testMode } from "@/lib/pay"
+import { redis } from "@/lib/redis"
 import { SPACES, daysOf, isTerm, type Term } from "@/lib/spaces"
 
 const RENTALS = "faberland:rentals", PAID = "faberland:paid", REFUND = "faberland:refund", HOLD = "faberland:hold:"
 const CHECKOUT_SECONDS = 31 * 60, HOLD_SECONDS = 36 * 60
 export type Rental = { space: number; owner: string; email: string; term: Term; from: number; until: number }
 
-const key = () => process.env.STRIPE_SECRET_KEY ?? ""
-export const testMode = () => /^(sk|rk)_test_/.test(key())
 /** Real cards stay off until RENTALS_LIVE is set to "yes" in Vercel, even with a live key. */
-export const rentalsOpen = () => hasRedis() && (testMode() || (/^(sk|rk)_live_/.test(key()) && process.env.RENTALS_LIVE === "yes"))
-
-let client: Stripe | null = null
-export const stripe = () => (client ??= new Stripe(key(), { httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 1, timeout: 15_000 }))
+export const rentalsOpen = () => payable("RENTALS_LIVE")
 
 const now = () => Math.floor(Date.now() / 1000)
 
@@ -72,4 +68,4 @@ export async function apply(session: Stripe.Checkout.Session): Promise<Applied> 
 }
 
 export const refunds = async () => (await redis()).sMembers(REFUND)
-export { CHECKOUT_SECONDS }
+export { CHECKOUT_SECONDS, stripe, testMode }

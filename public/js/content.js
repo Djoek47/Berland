@@ -644,8 +644,12 @@ export const PAGES = {
   "title": "Stores",
   "h1": "Stores you walk into.",
   "lead": "Brands and makers take a space, fill it with their products, and visitors come in and look.",
-  "note": "Faberland's checkout is still being tested. Real sales open later.",
+  "note": "Rented stores cannot take payments yet. Faberland's own clothing has its own shop.",
   "actions": [
+   [
+    "Faberland clothing",
+    "shop"
+   ],
    [
     "Spaces to rent",
     "spaces"
@@ -770,6 +774,105 @@ export const PAGES = {
    [
     "Help with a store",
     "contact"
+   ]
+  ]
+ },
+ "shop": {
+  "title": "Shop",
+  "h1": "Wear the city.",
+  "lead": "Faberland clothing for the real you. Each piece is printed when you order it, then sent to your home.",
+  "note": "",
+  "actions": [],
+  "sections": [
+   {
+    "h": "How it works",
+    "p": "",
+    "blocks": [
+     {
+      "steps": [
+       {
+        "t": "Pick a piece",
+        "b": "Choose the colour and the size.",
+        "s": ""
+       },
+       {
+        "t": "Pay on Stripe",
+        "b": "You see the full price first, delivery included. No account needed.",
+        "s": ""
+       },
+       {
+        "t": "We print it",
+        "b": "A print shop makes your piece and packs it.",
+        "s": ""
+       },
+       {
+        "t": "Follow it home",
+        "b": "Your order page shows where it is.",
+        "s": ""
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Good to know",
+    "p": "",
+    "blocks": [
+     {
+      "rows": [
+       [
+        "Sizes",
+        "Open a piece and read \"About this piece\" before you choose. Made to order means we cannot swap a size."
+       ],
+       [
+        "Damaged or wrong",
+        "Write to us within 30 days of delivery with a photo. We replace it or give your money back, and you do not send it back."
+       ],
+       [
+        "Prices",
+        "In US dollars. Your country may charge import tax on a parcel from abroad."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "end": [
+   [
+    "Clothing in the city",
+    "clothing"
+   ],
+   [
+    "Ask about an order",
+    "contact"
+   ]
+  ]
+ },
+ "cart": {
+  "title": "Cart",
+  "h1": "Your cart.",
+  "lead": "One moment.",
+  "note": "",
+  "actions": [],
+  "sections": [],
+  "end": [
+   [
+    "Back to the shop",
+    "shop"
+   ]
+  ]
+ },
+ "order": {
+  "title": "Your order",
+  "h1": "Your order.",
+  "lead": "One moment.",
+  "note": "",
+  "actions": [],
+  "sections": [],
+  "end": [
+   [
+    "Back to the shop",
+    "shop"
    ]
   ]
  },
@@ -956,8 +1059,13 @@ export const PAGES = {
   "title": "Clothing",
   "h1": "See it on before you buy.",
   "lead": "The plan is simple: your avatar wears the clothing in your size, and you look from every side.",
-  "note": "Clothing is not on sale yet.",
-  "actions": [],
+  "note": "Trying clothing on your avatar is not open yet.",
+  "actions": [
+   [
+    "Faberland clothing",
+    "shop"
+   ]
+  ],
   "sections": [
    {
     "h": "For visitors",
@@ -980,11 +1088,12 @@ export const PAGES = {
         "m": ""
        },
        {
-        "k": "planned",
-        "s": "Planned",
+        "k": "building",
+        "s": "Being built",
         "t": "Faberland's own line",
-        "b": "Our first designs, hats included, are being prepared.",
-        "m": ""
+        "b": "Our first designs, printed to order and sent to your home.",
+        "m": "Open the shop",
+        "a": "shop"
        }
       ]
      },
@@ -2196,6 +2305,28 @@ export const PAGES = {
     ]
    },
    {
+    "h": "Clothing",
+    "p": "",
+    "blocks": [
+     {
+      "rows": [
+       [
+        "Do I need an account to buy?",
+        "No. With one, your orders also show in your account."
+       ],
+       [
+        "Can I return something?",
+        "If it arrives damaged or wrong, yes: write to us within 30 days. Pieces are made to order, so we cannot swap a size."
+       ],
+       [
+        "Where is my order?",
+        "On the order page you saw after paying."
+       ]
+      ]
+     }
+    ]
+   },
+   {
     "h": "Renting and selling",
     "p": "",
     "blocks": [
@@ -2286,6 +2417,21 @@ export const PAGES = {
     ]
    },
    {
+    "h": "Buying clothing",
+    "p": "",
+    "blocks": [
+     {
+      "list": [
+       "Visser Studio Inc. sells the clothing. A print partner makes and sends it.",
+       "The price shown before you pay includes delivery. It is in US dollars.",
+       "Each piece is made for you, so it cannot be returned because you changed your mind or chose the wrong size, unless the law where you live says otherwise.",
+       "If a piece arrives damaged or wrong, write to us within 30 days of delivery with a photo. We replace it or refund it.",
+       "If a parcel does not arrive, write to us and we look into it with the print shop."
+      ]
+     }
+    ]
+   },
+   {
     "h": "Selling and creating",
     "p": "",
     "blocks": [
@@ -2333,6 +2479,10 @@ export const PAGES = {
        [
         "Rentals and payments",
         "Your email, the space and the length of the rental. Stripe handles the payment details."
+       ],
+       [
+        "Clothing orders",
+        "What you bought, your email and the country. Stripe keeps your name, address and payment details. Printify, which prints and sends the clothing, gets your name, email and address. Pictures in the shop load from Printify."
        ],
        [
         "Visits",
@@ -2530,5 +2680,4 @@ export const PAGES = {
   "end": []
  }
 }
-// number: [monthly price, district, size, listed for rent]
 export const PLOTS = {"1": [65, "Market", "Medium", 1], "2": [58, "Market", "Medium", 1], "3": [72, "Market", "Medium", 1], "4": [55, "Market", "Medium", 0], "5": [68, "Market", "Medium", 1], "6": [62, "Market", "Medium", 1], "7": [59, "Market", "Medium", 0], "8": [75, "Market", "Medium", 1], "9": [53, "Market", "Medium", 1], "10": [70, "Market", "Medium", 1], "11": [64, "Market", "Medium", 1], "12": [57, "Market", "Medium", 1], "13": [73, "Central", "Small", 1], "14": [56, "Central", "Small", 1], "15": [69, "Central", "Small", 1], "16": [78, "Central", "Small", 1], "17": [71, "Central", "Small", 1], "18": [80, "Central", "Small", 1], "19": [67, "Central", "Small", 1], "20": [76, "Central", "Small", 1], "21": [74, "Central", "Small", 0], "22": [79, "Central", "Small", 1], "23": [81, "Central", "Small", 0], "24": [66, "Central", "Large", 1], "25": [77, "Central", "Large", 1], "26": [72, "Central", "Large", 1], "27": [75, "Central", "Large", 1], "28": [82, "Central", "Large", 1], "29": [65, "Arts", "Small", 1], "30": [78, "Arts", "Small", 0], "31": [85, "Arts", "Medium", 1], "32": [88, "Arts", "Small", 1], "33": [90, "Arts", "Medium", 1], "34": [83, "Arts", "Small", 1], "35": [87, "Arts", "Medium", 1], "36": [84, "Arts", "Small", 1], "37": [89, "Arts", "Medium", 1], "38": [92, "Arts", "Small", 1], "39": [82, "Arts", "Small", 1], "40": [86, "Arts", "Small", 1], "41": [85, "Arts", "Small", 0], "42": [88, "Arts", "Small", 1], "43": [91, "Arts", "Small", 1], "44": [84, "Arts", "Medium", 1], "45": [87, "Arts", "Small", 1], "46": [83, "Arts", "Medium", 1], "47": [89, "Arts", "Small", 1], "48": [95, "Arts", "Small", 1]}
