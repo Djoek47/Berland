@@ -7,17 +7,18 @@ const pal = Object.fromEntries(Object.entries(PALETTES).map(([k, p]) => [k, { c:
 export class Stage {
   constructor(canvas, tier) {
     this.tier = tier; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false
-    const C = () => ({ value: new THREE.Color() }); this.u = { uTop: C(), uMid: C(), uHor: C(), uGnd: C(), uSunC: C(), uSunD: { value: new THREE.Vector3(0, .1, -1) }, uStars: { value: 0 }, uTime: { value: 0 }, uBox: { value: 2 }, uScene: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uLod: { value: 1 } }
+    const C = () => ({ value: new THREE.Color() }); this.u = { uTop: C(), uMid: C(), uHor: C(), uGnd: C(), uSunC: C(), uSunD: { value: new THREE.Vector3(0, .1, -1) }, uStars: { value: 0 }, uAur: { value: 0 }, uTime: { value: 0 }, uBox: { value: 2 }, uScene: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uLod: { value: 1 } }
     this.cl = { uLit: C(), uShd: C() }; this.ink = 1; this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; this.cam = new THREE.PerspectiveCamera(30, 1, .1, 900); this.quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.qs = new THREE.Scene(); this.qs.add(this.quad)
     this.setPalette('dusk', 1); this.buildSky(); this.buildPost()
   }
-  setPalette(name, k) { const p = pal[name], u = this.u; ['uTop', 'uMid', 'uHor', 'uGnd', 'uSunC'].forEach((n, i) => u[n].value.lerp(p.c[i], k)); this.cl.uLit.value.lerp(p.c[5], k); this.cl.uShd.value.lerp(p.c[6], k); u.uSunD.value.lerp(p.d, k).normalize(); u.uStars.value += (p.stars - u.uStars.value) * k; u.uBox.value += (p.box - u.uBox.value) * k; this.inkTarget = p.ink }
+  setPalette(name, k) { const p = pal[name], u = this.u; ['uTop', 'uMid', 'uHor', 'uGnd', 'uSunC'].forEach((n, i) => u[n].value.lerp(p.c[i], k)); this.cl.uLit.value.lerp(p.c[5], k); this.cl.uShd.value.lerp(p.c[6], k); u.uSunD.value.lerp(p.d, k).normalize(); u.uStars.value += (p.stars - u.uStars.value) * k; u.uBox.value += (p.box - u.uBox.value) * k; u.uAur.value += ((name === 'aurora' ? 1.5 : name === 'night' ? .45 : 0) - u.uAur.value) * k; this.inkTarget = p.ink }
   buildSky() {
     this.skyM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { ...this.u, uIV: { value: new THREE.Matrix4() } }, vertexShader: 'varying vec3 vD; uniform mat4 uIV; void main(){ vec4 a=uIV*vec4(position.xy,1.,1.); vD=a.xyz/a.w-cameraPosition; gl_Position=vec4(position.xy,1.,1.); }', fragmentShader: `${COMMON}
 varying vec3 vD; uniform sampler2D uClouds; uniform vec2 uRes; void main(){ vec3 d=normalize(vD); vec3 c=sky(d.y<.05?normalize(vec3(d.x,.05,d.z)):d,0.); 
  float hz=fbm(vec2(atan(d.x,-d.z)*3.,d.y*14.)+uTime*.008); c+=uSunC*.10*smoothstep(.45,.9,hz)*smoothstep(.0,.12,d.y)*smoothstep(.55,.1,d.y);
  if(uStars>.02&&d.y>0.){ vec2 q=vec2(atan(d.x,-d.z)*160.,asin(d.y)*200.); vec2 id=floor(q); float r=h21(id); vec2 o=h22(id)*.7+.15; float s=smoothstep(.16,.0,length(fract(q)-o))*step(.965,r); c+=s*(.5+.5*sin(uTime*2.+r*90.))*uStars*smoothstep(.05,.4,d.y)*vec3(.9,.95,1.)*1.6; }
- vec2 cu=gl_FragCoord.xy/uRes,ct=1./vec2(textureSize(uClouds,0)); vec4 k=texture2D(uClouds,cu),kb=(texture2D(uClouds,cu+vec2(ct.x,0.))+texture2D(uClouds,cu-vec2(ct.x,0.))+texture2D(uClouds,cu+vec2(0.,ct.y))+texture2D(uClouds,cu-vec2(0.,ct.y)))*.25; k=max(vec4(0.),k+(k-kb)*.9); k.a=min(k.a,1.); c=c*(1.-k.a)+k.rgb;
+
+ vec2 cu=gl_FragCoord.xy/uRes,ct=1./vec2(textureSize(uClouds,0)); vec4 k=texture2D(uClouds,cu),kb=(texture2D(uClouds,cu+vec2(ct.x,0.))+texture2D(uClouds,cu-vec2(ct.x,0.))+texture2D(uClouds,cu+vec2(0.,ct.y))+texture2D(uClouds,cu-vec2(0.,ct.y)))*.25; k=max(vec4(0.),k+(k-kb)*.9); k.a=min(k.a,1.); c=c*(1.-k.a)+k.rgb; if(uAur>.01) c+=aur(d)*uAur*(1.-k.a*.55);
  gl_FragColor=vec4(c,1.); }` }); this.sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.skyM); this.sky.frustumCulled = false; this.sky.renderOrder = -10; this.scene.add(this.sky)
     this.clouds = new Clouds(this); this.skyM.uniforms.uClouds = this.clouds.out
   }

@@ -19,7 +19,7 @@ function shell(y0, y1, seg, rows) {
 const GV = /* glsl */`varying vec3 vO,vN,vW,vNw; varying vec4 vC; uniform mat3 uEN; void main(){ vO=position; vN=normal; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vNw=normalize(mat3(modelMatrix)*normal); vC=projectionMatrix*viewMatrix*w; gl_Position=vC; }`
 const GF = /* glsl */`
 ${COMMON}
-uniform sampler2D uScene; uniform vec2 uRes; uniform vec3 uTint,uLine; uniform float uStyle,uEtch,uAlpha,uDay,uLod,uIn,uRel; uniform mat4 uInv; uniform mat4 uMod;
+uniform sampler2D uScene; uniform vec2 uRes; uniform vec3 uTint,uLine; uniform float uDeep,uStyle,uEtch,uAlpha,uDay,uLod,uIn,uRel; uniform mat4 uInv; uniform mat4 uMod;
 varying vec3 vO,vN,vW,vNw; varying vec4 vC;
 layout(location=0) out highp vec4 oC;
 #define PI 3.14159265
@@ -52,7 +52,7 @@ void main(){
   // light bouncing on the inner wall
   vec3 lo=(uInv*vec4(vW,1.)).xyz, ldn=normalize((uInv*vec4(-V,0.)).xyz); vec3 rd=normalize(refract(ldn,normalize(vN),.9)+1e-5); float t=hit(lo,rd,(lo.y+rd.y*9.)>0.?17.54:11.5); vec3 inner=vec3(0.);
   if(t>0.){ vec3 bp=lo+rd*t; vec3 bn=-normalize(bp/vec3(118.8,bp.y>0.?307.7:132.3,118.8)); float fb=.05+.95*pow(1.-max(0.,dot(-rd,bn)),4.); vec3 w=normalize((uMod*vec4(reflect(rd,bn),0.)).xyz); inner=env(w,.06)*fb*.55; }
-  float th=1./(nvg*.9+.1)-1.; vec3 tr=exp(-(1.-uTint)*(.10+th*.42)); 
+  float th=1./(nvg*.9+.1)-1.; vec3 tr=exp(-(1.-uTint)*(.10+th*.42)*uDeep); 
   vec3 film=.5+.5*cos(6.2831*(vec3(1.,.82,.66)*(1.35*nvg+.12*vO.y*.12)+vec3(0.,.08,.2))); 
   vec3 rfl=env(reflect(-V,N),.012); vec3 col=sc*tr*(1.-F*.85)+inner*tr*uIn+rfl*F*1.15*mix(vec3(1.),film*1.5,.16)+studio(reflect(-V,N),.0)*.20;
   col+=uTint*env(-V,.6)*edge*.32; col+=uLine*e.y*(.16+.5*pow(max(0.,dot(reflect(-V,N),uSunD)),2.)+.22*(1.-uDay));
@@ -77,7 +77,7 @@ void main(){ vec3 V=normalize(cameraPosition-vW),n=normalize(vNw); vec3 p=normal
 export class Egg {
   constructor(shared, { style = 0, tint = '#eaf6ff', line = '#fff1cc', scale = 1, star, high = true, name, sun: o_sun }) {
     this.name = name; this.root = new THREE.Group(); this.root.scale.setScalar(scale); this.spinner = new THREE.Group(); this.root.add(this.spinner); this.shell = new THREE.Group(); this.root.add(this.shell); this.shellA = 0; this.s = { open: 0, day: 0, grow: 1.6, alpha: 1 }; this.scale = scale; this.shared = shared; this.drag = 0; this.angle = 0; this.parts = []
-    const g = geometry(high); this.glassU = { uTint: { value: new THREE.Color(tint) }, uLine: { value: new THREE.Color(line) }, uStyle: { value: style }, uEtch: { value: 1 }, uAlpha: { value: 1 }, uDay: { value: 0 }, uIn: { value: 1 }, uRel: { value: high ? 1 : 0 } }
+    const g = geometry(high); this.glassU = { uTint: { value: new THREE.Color(tint) }, uLine: { value: new THREE.Color(line) }, uStyle: { value: style }, uEtch: { value: 1 }, uDeep: { value: 1 }, uAlpha: { value: 1 }, uDay: { value: 0 }, uIn: { value: 1 }, uRel: { value: high ? 1 : 0 } }
     const mk = side => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: GV, fragmentShader: GF, side, transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: side === THREE.BackSide ? THREE.OneFactor : THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { ...shared, ...this.glassU, uInv: { value: new THREE.Matrix4() }, uMod: { value: new THREE.Matrix4() } } })
     this.glass = []; this.lid = new THREE.Group(); this.lid.position.set(0, 0, -R); const lidIn = new THREE.Group(); lidIn.position.z = R; this.lid.add(lidIn); this.shell.add(this.lid)
     const add = (geo, parent) => { for (const side of [THREE.BackSide, THREE.FrontSide]) { const m = new THREE.Mesh(geo, mk(side)); m.layers.set(1); m.renderOrder = side === THREE.BackSide ? 0 : 1; m.frustumCulled = false; m.onBeforeRender = () => { m.material.uniforms.uMod.value.copy(m.matrixWorld); m.material.uniforms.uInv.value.copy(m.matrixWorld).invert(); m.material.uniformsNeedUpdate = true }; parent.add(m); this.glass.push(m) } }

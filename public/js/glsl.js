@@ -1,7 +1,7 @@
 // Shared shader code: sky and studio light, noise. One analytic environment feeds glass, gold, water and windows.
 export const COMMON = /* glsl */`
 precision highp float;
-uniform vec3 uTop,uMid,uHor,uGnd,uSunC,uSunD; uniform float uStars,uTime,uBox;
+uniform vec3 uTop,uMid,uHor,uGnd,uSunC,uSunD; uniform float uStars,uTime,uBox,uAur;
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
@@ -23,7 +23,13 @@ vec3 studio(vec3 d,float r){ // long soft boxes, only seen in reflections
   s+=strip(a,-1.31,.012,e)*smoothstep(-.7-e,-.3,y)*smoothstep(.88+e,.55,y)*.6;
   s+=strip(abs(a),2.55,.10,e)*smoothstep(-.3,.0,y)*smoothstep(.8,.5,y)*.4;
   return vec3(1.,.985,.95)*s*uBox/(1.+r*2.5); }
-vec3 env(vec3 d,float r){return sky(d,r)+studio(d,r);}
+vec3 aur(vec3 d){ // northern lights: three curtains that sway above the horizon
+  if(d.y<.01) return vec3(0.); float a=atan(d.x,-d.z); vec3 c=vec3(0.);
+  for(int i=0;i<3;i++){ float k=float(i),q=a+k*1.7; float h=.075+.075*k+.035*sin(q*2.6+uTime*.07+k*2.)+.03*sin(q*6.1-uTime*.11)+.02*vn(vec2(q*9.,uTime*.12+k)); float y=d.y-h;
+    float v=smoothstep(-.012,.012,y)*exp(-max(0.,y)*(9.5-k*1.6)); float ray=.30+.70*vn(vec2(q*46.+vn(vec2(q*5.,uTime*.2))*5.,uTime*.35+k*9.)); float gate=smoothstep(.22,.62,vn(vec2(q*1.5+k*4.,uTime*.045+k)));
+    c+=mix(vec3(.10,1.,.55),vec3(.55,.28,1.),smoothstep(.0,.26,y))*v*ray*gate*(1.15-k*.22); }
+  return c; }
+vec3 env(vec3 d,float r){vec3 c=sky(d,r)+studio(d,r); if(uAur>.01) c+=aur(d)*uAur*.8; return c;}
 `
 export const PALETTES = {
   // top, mid, horizon, ground, sun colour, sun direction, stars, studio light, cloud lit, cloud shade, ink (1 = light text)
@@ -38,5 +44,7 @@ export const PALETTES = {
   snow:   ['#06162c','#1c4468','#8fc4dc','#163049','#cfe6ff',[.4,.4,-.82],.9,1.8,'#cfe4f1','#2f5a7c',1],
   forest: ['#07231f','#1d5448','#c7dca0','#123a32','#ffe9a8',[.5,.22,-.83],.2,1.9,'#dcebc4','#2b6155',1],
   pearl:  ['#9fc3d6','#dcebf0','#ffffff','#d5e2e6','#fff3dc',[-.4,.42,-.8],0,1.6,'#ffffff','#bfe0f2',0],
+  aurora: ['#020a1a','#0a3340','#2f9a8c','#0a2430','#9fffe0',[.35,.42,-.84],1,1.7,'#79c9c0','#123c4c',1],
+  party:  ['#050618','#1b1f55','#8a4a86','#141736','#ffc27a',[-.3,.10,-.95],1,1.9,'#a985c8','#23265c',1],
   stage:  ['#0d0a1c','#40204a','#ff5c4a','#1c1026','#ff7a4d',[0.,.06,-1.],.5,2.1,'#ff9b80','#3a1f42',1],
 }

@@ -13,7 +13,7 @@ const read = { readOnlyHint: true, openWorldHint: false }
 const text = (maxLength: number, description: string) => ({ type: "string", minLength: 1, maxLength, description })
 
 export const TOOLS = [
-  { name: "list_worlds", title: "List the worlds", description: "The ten worlds of Faberland, with what each is and where it stands.", inputSchema: schema(), annotations: read },
+  { name: "list_worlds", title: "List the worlds", description: "The seventeen worlds of Faberland, with what each is and where it stands.", inputSchema: schema(), annotations: read },
   { name: "get_world", title: "Look inside a world", description: "What is inside one world.", inputSchema: schema({ world: text(40, "The world's id from list_worlds, such as desert") }, ["world"]), annotations: read },
   { name: "list_spaces", title: "List spaces to rent", description: "Spaces open for rent today, with district, size and monthly price in US dollars.", inputSchema: schema({ district: { type: "string", enum: ["Market", "Central", "Arts"] }, max_price: { type: "number", minimum: 0, description: "Highest monthly price in US dollars" } }), annotations: read },
   { name: "get_selling_guide", title: "How to sell", description: "What a seller sends, how to measure clothing, and the steps to a store.", inputSchema: schema(), annotations: read },
@@ -27,7 +27,7 @@ const plain = (b: Block) => [
 const answer = (body: string, isError = false) => ({ content: [{ type: "text", text: body }], ...(isError ? { isError: true } : {}) })
 
 export async function callTool(name: string, args: Record<string, unknown>, mayTry: () => Promise<boolean>) {
-  if (name === "list_worlds") return answer(pages.worlds.sections[0].blocks[0].cards!.map((c) => `- ${c.a!.slice(7)}: ${c.t}. ${c.b} ${c.s}.`).join("\n") + `\n${pages.worlds.note}`)
+  if (name === "list_worlds") return answer(pages.worlds.sections.flatMap((s) => s.blocks[0].cards!).map((c) => `- ${c.a!.slice(7)}: ${c.t}. ${c.b} ${c.s}.`).join("\n") + `\n${pages.worlds.note}`)
   if (name === "get_world") {
     const id = `worlds-${String(args.world ?? "")}`, p = Object.hasOwn(pages, id) ? pages[id] : null
     return p ? answer([p.h1, p.lead, ...p.sections.flatMap((s) => [s.h, ...s.blocks.flatMap(plain)]), `Status: ${p.sections[0].blocks.find((b) => b.status)?.status?.[1] ?? "Planned"}`, `${SITE_URL}/worlds/${id.slice(7)}`].join("\n")) : answer("There is no world with that id. Use list_worlds.", true)
