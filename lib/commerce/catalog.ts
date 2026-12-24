@@ -5,6 +5,7 @@ export interface SkuDisplay {
   image?: string; // https or ipfs:// picture
   packageCid?: string; // IPFS CID of the item's game package (virtual items)
   category?: "merch" | "skin" | "access" | "other";
+  store?: string; // which in-world store sells it, e.g. "fashion-district" or a seller's store id
 }
 
 export type Sku = SkuDisplay & (
@@ -39,7 +40,7 @@ export class Catalog {
   publicList() {
     return this.all().map((s) => ({
       sku: s.sku, kind: s.kind, name: s.name, priceUsdCents: s.priceUsdCents,
-      description: s.description, image: s.image, category: s.category,
+      description: s.description, image: s.image, category: s.category, store: s.store,
       variants: s.kind === "merch" ? Object.keys(s.printify.variantIds) : undefined,
       needsWallet: s.kind !== "merch",
       needsShipping: s.kind === "merch",

@@ -2,8 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import MetaverseNavbar from "@/components/metaverse-navbar"
-import MetaverseFooter from "@/components/metaverse-footer"
+import { ShopFrame } from "@/components/shop/frame"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -83,29 +82,29 @@ function Checkout() {
     } catch (e: any) { setError(e.shortMessage || e.message); setBusy("") }
   }
 
-  if (!item) return <p className={error ? "text-red-400" : "text-zinc-500"}>{error || "Loading…"}</p>
+  if (!item) return <p className={error ? "text-red-400" : "text-[var(--fl-ter)]"}>{error || "Loading…"}</p>
 
   return (
     <div className="grid gap-10 md:grid-cols-2">
       <div>
-        <h1 className="mb-2 text-3xl font-bold text-amber-400">{item.name}</h1>
-        {item.description && <p className="mb-6 text-zinc-400">{item.description}</p>}
-        <p className="text-2xl font-semibold">{money(item.priceUsdCents)}{item.needsShipping && <span className="text-base text-zinc-400"> + shipping</span>}</p>
-        {item.kind === "item" && <p className="mt-4 text-sm text-zinc-400">You'll find it in Faberland on the wallet below.</p>}
-        {item.kind === "rental" && <p className="mt-4 text-sm text-zinc-400">Only the wallet below can enter. Nothing renews automatically.</p>}
+        <h1 className="fl-h2 mb-4">{item.name}</h1>
+        {item.description && <p className="mb-6 text-[var(--fl-sec)]">{item.description}</p>}
+        <p className="text-2xl font-semibold">{money(item.priceUsdCents)}{item.needsShipping && <span className="text-base text-[var(--fl-sec)]"> + shipping</span>}</p>
+        {item.kind === "item" && <p className="mt-4 text-sm text-[var(--fl-sec)]">You'll find it in Faberland on the wallet below.</p>}
+        {item.kind === "rental" && <p className="mt-4 text-sm text-[var(--fl-sec)]">Only the wallet below can enter. Nothing renews automatically.</p>}
       </div>
 
       <div className="space-y-5">
         {item.kind !== "rental" && (
           <div>
             <Label htmlFor="qty">Quantity</Label>
-            <Input id="qty" type="number" min={1} max={20} value={quantity} onChange={(e) => setQuantity(Math.min(20, Math.max(1, Number(e.target.value) || 1)))} className="bg-zinc-900" />
+            <Input id="qty" type="number" min={1} max={20} value={quantity} onChange={(e) => setQuantity(Math.min(20, Math.max(1, Number(e.target.value) || 1)))} className="bg-[var(--fl-surface)]" />
           </div>
         )}
         {item.variants && (
           <div>
             <Label htmlFor="variant">Size and colour</Label>
-            <select id="variant" value={variant} onChange={(e) => setVariant(e.target.value)} className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 p-2">
+            <select id="variant" value={variant} onChange={(e) => setVariant(e.target.value)} className="mt-1 w-full rounded-md border border-[var(--fl-border-strong)] bg-[var(--fl-surface)] p-2">
               {item.variants.map((v) => <option key={v}>{v}</option>)}
             </select>
           </div>
@@ -113,7 +112,7 @@ function Checkout() {
         <div>
           <Label>Wallet {item.needsWallet ? "(receives it)" : "(optional, gets the version you can wear in Faberland)"}</Label>
           <div className="mt-1 flex gap-2">
-            <Input value={wallet} onChange={(e) => setWallet(e.target.value.trim())} placeholder="0x…" className="bg-zinc-900 font-mono" />
+            <Input value={wallet} onChange={(e) => setWallet(e.target.value.trim())} placeholder="0x…" className="bg-[var(--fl-surface)] font-mono" />
             <Button type="button" variant="outline" onClick={async () => { try { setWallet(await connectWallet()) } catch (e: any) { setError(e.message) } }}>Connect</Button>
           </div>
         </div>
@@ -122,16 +121,16 @@ function Checkout() {
             {FIELDS.map(([k, l, req]) => (
               <div key={k} className={k === "address1" || k === "email" ? "col-span-2" : ""}>
                 <Label htmlFor={k}>{l}{req ? "" : " (optional)"}</Label>
-                <Input id={k} value={shipping[k] ?? ""} onChange={(e) => setShipping({ ...shipping, [k]: e.target.value })} className="bg-zinc-900" autoComplete={k === "address1" ? "address-line1" : k === "zip" ? "postal-code" : k} />
+                <Input id={k} value={shipping[k] ?? ""} onChange={(e) => setShipping({ ...shipping, [k]: e.target.value })} className="bg-[var(--fl-surface)]" autoComplete={k === "address1" ? "address-line1" : k === "zip" ? "postal-code" : k} />
               </div>
             ))}
-            <p className="col-span-2 text-xs text-zinc-500">Shipping is worked out by our printer and added before you pay.</p>
+            <p className="col-span-2 text-xs text-[var(--fl-ter)]">Shipping is worked out by our printer and added before you pay.</p>
           </div>
         )}
         {error && <p className="text-red-400">{error}</p>}
-        {busy && <p className="text-amber-300">{busy}</p>}
+        {busy && <p className="text-[var(--fl-gold)]">{busy}</p>}
         <div className="flex flex-col gap-3">
-          <Button disabled={!!missing || !!busy} onClick={payByCard} className="bg-amber-500 text-black hover:bg-amber-400">Pay by card</Button>
+          <Button disabled={!!missing || !!busy} onClick={payByCard} className="bg-[var(--fl-gold)] text-[var(--fl-on-gold)] hover:bg-[var(--fl-gold-hover)]">Pay by card</Button>
           {cryptoEnabled && (
             <Button disabled={!!missing || !!busy || !wallet} variant="outline" onClick={payByCrypto}>Pay with USDC (test network)</Button>
           )}
@@ -143,14 +142,10 @@ function Checkout() {
 
 export default function CheckoutPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-black text-white">
-      <MetaverseNavbar />
-      <main className="container flex-1 px-4 py-16">
-        <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+    <ShopFrame>
+        <Suspense fallback={<p className="text-[var(--fl-ter)]">Loading…</p>}>
           <Checkout />
         </Suspense>
-      </main>
-      <MetaverseFooter />
-    </div>
+      </ShopFrame>
   )
 }

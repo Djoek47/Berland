@@ -2,8 +2,8 @@
 
 import { Suspense, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import MetaverseNavbar from "@/components/metaverse-navbar"
-import MetaverseFooter from "@/components/metaverse-footer"
+import NextLink from "next/link"
+import { ShopFrame } from "@/components/shop/frame"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { connectWallet, signText } from "@/lib/commerce/walletClient"
@@ -38,15 +38,16 @@ function Link() {
 
   return (
     <div className="mx-auto max-w-md space-y-5">
-      <h1 className="text-3xl font-bold text-amber-400">Link your headset</h1>
+      <h1 className="fl-h2 mb-4">Link your headset</h1>
       {step !== "done" && (
         <>
-          <p className="text-zinc-400">Check that the code matches the one in your headset, then sign in with your wallet.</p>
-          <Input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().trim())} placeholder="Code from the headset" className="bg-zinc-900 text-center font-mono text-2xl tracking-widest" maxLength={8} />
-          <Button disabled={code.length !== 8 || step === "busy"} onClick={approve} className="w-full bg-amber-500 text-black hover:bg-amber-400">Sign in with my wallet</Button>
+          <p className="text-[var(--fl-sec)]">Check that the code matches the one in your headset, then sign in with your wallet.</p>
+          <Input value={code} onChange={(e) => setCode(e.target.value.toUpperCase().trim())} placeholder="Code from the headset" className="bg-[var(--fl-surface)] text-center font-mono text-2xl tracking-widest" maxLength={8} />
+          <Button disabled={code.length !== 8 || step === "busy"} onClick={approve} className="w-full bg-[var(--fl-gold)] text-[var(--fl-on-gold)] hover:bg-[var(--fl-gold-hover)]">Sign in with my wallet</Button>
         </>
       )}
-      {message && <p className={step === "done" ? "text-lg text-green-400" : "text-amber-300"}>{message}</p>}
+      {step === "done" && <p><NextLink href="/cart">See your cart</NextLink></p>}
+      {message && <p className={step === "done" ? "text-lg text-green-400" : "text-[var(--fl-gold)]"}>{message}</p>}
       {error && <p className="text-red-400">{error}</p>}
     </div>
   )
@@ -54,14 +55,10 @@ function Link() {
 
 export default function LinkPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-black text-white">
-      <MetaverseNavbar />
-      <main className="container flex-1 px-4 py-16">
-        <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+    <ShopFrame>
+        <Suspense fallback={<p className="text-[var(--fl-ter)]">Loading…</p>}>
           <Link />
         </Suspense>
-      </main>
-      <MetaverseFooter />
-    </div>
+      </ShopFrame>
   )
 }

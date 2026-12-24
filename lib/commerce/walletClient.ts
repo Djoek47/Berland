@@ -72,3 +72,18 @@ export async function payQuote(quote: QuoteJson, signature: Hex, onStep: (s: str
   if (receipt.status !== "success") throw new Error("The payment transaction failed")
   return hash
 }
+
+/** Signs in to the website by signing a free message; the server then keeps the player signed in for 12 hours. */
+export async function signInToSite(): Promise<`0x${string}`> {
+  const address = await connectWallet()
+  const post = async (url: string, body: unknown) => {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    const d = await r.json()
+    if (!r.ok) throw new Error(d.error || "Couldn't sign in")
+    return d
+  }
+  const { message } = await post("/api/auth/challenge", { wallet: address })
+  const signature = await signText(address, message)
+  await post("/api/cart/session", { message, signature })
+  return address
+}

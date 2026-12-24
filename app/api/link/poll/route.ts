@@ -1,5 +1,5 @@
-import { route } from "@/lib/commerce/shop"
+import { linkPoll } from "@/lib/commerce/web"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
-export const POST = route("linkPoll")
+export const POST = linkPoll

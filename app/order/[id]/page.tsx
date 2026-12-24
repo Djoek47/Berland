@@ -2,8 +2,7 @@
 
 import { use, useEffect, useState } from "react"
 import Link from "next/link"
-import MetaverseNavbar from "@/components/metaverse-navbar"
-import MetaverseFooter from "@/components/metaverse-footer"
+import { ShopFrame } from "@/components/shop/frame"
 
 type Order = { status: string; name: string; kind: string; quantity: number; variant?: string; method: string; amountUsdCents: number; tracking?: { url?: string; number?: string } | null }
 
@@ -40,23 +39,19 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
   }, [id])
 
   return (
-    <div className="flex min-h-screen flex-col bg-black text-white">
-      <MetaverseNavbar />
-      <main className="container flex-1 px-4 py-16">
-        <h1 className="mb-6 text-3xl font-bold text-amber-400">Your order</h1>
+    <ShopFrame>
+        <h1 className="fl-h2 mb-4">Your order</h1>
         {error && <p className="text-red-400">{error}</p>}
-        {!order && !error && <p className="text-zinc-500">Loading…</p>}
+        {!order && !error && <p className="text-[var(--fl-ter)]">Loading…</p>}
         {order && (
           <div className="space-y-3">
             <p className="text-xl">{order.name}{order.variant ? `, ${order.variant}` : ""} × {order.quantity}</p>
-            <p className="text-zinc-400">${(order.amountUsdCents / 100).toFixed(2)}, paid by {order.method === "card" ? "card" : "crypto"}</p>
+            <p className="text-[var(--fl-sec)]">${(order.amountUsdCents / 100).toFixed(2)}, paid by {order.method === "card" ? "card" : "crypto"}</p>
             <p className="text-lg">{TEXT[order.status] ?? order.status}</p>
-            {order.tracking?.url && <p><a className="text-amber-400 underline" href={order.tracking.url} target="_blank" rel="noreferrer">Track the parcel</a></p>}
-            <p className="pt-6"><Link href="/shop" className="text-amber-400 hover:text-amber-300">Back to the shop</Link></p>
+            {order.tracking?.url && <p><a className="text-[var(--fl-gold)] underline" href={order.tracking.url} target="_blank" rel="noreferrer">Track the parcel</a></p>}
+            <p className="pt-6"><Link href="/shop" className="text-[var(--fl-gold)] hover:text-[var(--fl-gold-hover)]">Back to the shop</Link></p>
           </div>
         )}
-      </main>
-      <MetaverseFooter />
-    </div>
+      </ShopFrame>
   )
 }

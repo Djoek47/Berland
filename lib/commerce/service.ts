@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { getAddress, isAddress, type Hex } from "viem";
 import { Catalog, HttpError, centsToUsdc, type Sku } from "./catalog";
 import { Action, type ChainPort, type Purchase } from "./chain";
+import type { CartStore } from "./cart";
 import type { Order, OrderStore, ShippingAddress } from "./orders";
 import type { PrintifyPort } from "./printify";
 
@@ -12,10 +13,13 @@ import type { PrintifyPort } from "./printify";
 
 export interface StripePort {
   createCheckoutSession(p: {
-    orderId: string;
+    orderId?: string;
+    cartId?: string;
     name: string;
     amountCents: number;
     quantity: number;
+    /** One line per cart item; replaces name/amountCents/quantity on the Stripe page. */
+    lines?: { name: string; amountCents: number; quantity: number }[];
     email?: string;
     successUrl: string;
     cancelUrl: string;
@@ -40,6 +44,7 @@ export interface Deps {
   publicBaseUrl: string;
   printifySendToProduction: boolean;
   quoteTtlSeconds?: number;
+  carts?: CartStore;
   log?: (msg: string, extra?: unknown) => void;
 }
 
@@ -104,11 +109,67 @@ export class Commerce {
     return { orderId: order.id, url: session.url };
   }
 
+  /**
+   * One card payment for a whole cart. Each line becomes its own order (so delivery stays per item),
+   * all paid by the same Stripe session.
+   */
+  async startCartCheckout(wallet: string, lines: CheckoutRequest[]): Promise<{ cartId: string; url: string; orderIds: string[] }> {
+    if (!this.d.carts) throw new Error("No cart store");
+    if (!lines.length) throw new HttpError(400, "Your cart is empty");
+    const cartId = newOrderId();
+    const made: { order: Order; sku: Sku; totalCents: number }[] = [];
+    for (const line of lines) made.push(await this.newOrder({ ...line, wallet }, "card"));
+    const orderIds = made.map((m) => m.order.id);
+    const amountUsdCents = made.reduce((n, m) => n + m.totalCents, 0);
+    await this.d.carts.saveCheckout({
+      id: cartId, wallet: made[0].order.wallet!, orderIds, amountUsdCents,
+      lines: lines.map((l) => ({ sku: l.sku, variant: l.variant, quantity: l.quantity ?? 1 })),
+    });
+    const session = await this.d.stripe.createCheckoutSession({
+      cartId,
+      name: "Faberland cart",
+      amountCents: amountUsdCents,
+      quantity: 1,
+      // Shipping is folded into each merch line, so the Stripe total matches the orders exactly.
+      lines: made.map((m) => ({
+        name: `${m.sku.name}${m.order.variant ? `, ${m.order.variant}` : ""}${m.order.quantity > 1 ? ` x ${m.order.quantity}` : ""}${m.order.shippingUsdCents ? " (shipping included)" : ""}`,
+        amountCents: m.totalCents,
+        quantity: 1,
+      })),
+      email: lines.find((l) => l.shipping?.email)?.shipping?.email,
+      successUrl: `${this.d.publicBaseUrl}/cart?paid=1`,
+      cancelUrl: `${this.d.publicBaseUrl}/cart?canceled=1`,
+    });
+    for (const id of orderIds) await this.d.orders.update(id, { stripeSessionId: session.id });
+    await this.d.carts.addOrders(made[0].order.wallet!, orderIds);
+    return { cartId, url: session.url, orderIds };
+  }
+
+  private async onCartPaid(cartId: string, s: { id: string; amount_total: number; currency?: string }) {
+    const checkout = await this.d.carts?.getCheckout(cartId);
+    if (!checkout) return this.log("Stripe paid an unknown cart", cartId);
+    if (s.amount_total !== checkout.amountUsdCents || (s.currency ?? "usd") !== "usd") {
+      for (const id of checkout.orderIds) {
+        await this.d.orders.transition(id, ["awaiting_payment"], "failed", { error: `Cart paid ${s.amount_total} ${s.currency}, expected ${checkout.amountUsdCents} usd` });
+      }
+      return;
+    }
+    // Each step only moves an order forward once, so a repeated or half-finished notice is safe to redo.
+    for (const id of checkout.orderIds) {
+      if (await this.d.orders.transition(id, ["awaiting_payment"], "paid", { stripeSessionId: s.id })) await this.fulfil(id);
+    }
+    // Take what was bought out of the cart, once. Anything added since stays.
+    if (await this.d.carts!.markSettled(cartId)) {
+      for (const l of checkout.lines) await this.d.carts!.change(checkout.wallet, l.sku, l.variant, "add", -l.quantity);
+    }
+  }
+
   /** Called with a verified Stripe event (see handlers.ts). */
   async onStripeEvent(event: { type: string; data: { object: any } }): Promise<void> {
     if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.async_payment_succeeded") return;
     const s = event.data.object;
     if (s.payment_status !== "paid") return;
+    if (s.metadata?.cartId) return this.onCartPaid(s.metadata.cartId as string, s);
     const orderId = s.metadata?.orderId as string | undefined;
     if (!orderId) return;
     const order = await this.d.orders.get(orderId);

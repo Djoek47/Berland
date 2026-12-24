@@ -19,7 +19,27 @@ the shop's payment code refuses live Stripe keys and mainnet chains on purpose.
   `/api/user-plots` no longer returns the email saved with a rental.
 - Renewals no longer prefill a fake email at Stripe.
 
-## New: the Faberland shop
+## The cart (metaverse to website)
+The cart belongs to the player's wallet. The game adds to it with the headset's pass; `/cart` shows the same
+cart after the player signs in with that wallet (or approves the headset link on their phone), and refreshes
+every few seconds. Prices are never stored in the cart.
+
+| Route | Who | What |
+| --- | --- | --- |
+| `GET /api/cart` | game or site | lines, subtotal, and the player's paid orders |
+| `POST /api/cart/items` `{sku, variant?, quantity?}` | game or site | add |
+| `PUT /api/cart/items` `{sku, variant?, quantity, newVariant?}` | game or site | set quantity (0 removes), change size |
+| `DELETE /api/cart` | game or site | empty |
+| `POST /api/cart/checkout` `{shipping?}` | game or site | `{url}`: one Stripe test payment for the whole cart |
+| `POST` / `DELETE /api/cart/session` | site | sign in with `{message, signature}` / sign out |
+
+The game sends `Authorization: Bearer <pass>` (from `/api/link/poll`). The site uses an HttpOnly cookie.
+Sign-in, link and cart need only `PASS_SECRET` and `REDIS_URL`; checkout needs the full list below.
+
+For the seller side: the cart only knows SKUs, so anything added to the catalog can be put in a cart. An entry
+may carry `"store"` so an in-world store can show only its own things.
+
+## The shop pages
 | Page / route | What it does |
 | --- | --- |
 | `/shop` | Everything for sale, from the catalog |

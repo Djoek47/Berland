@@ -8,6 +8,8 @@ import { ThemeToggle } from "@/components/site/theme-toggle"
 const NAV = [
   { href: "/spaces", label: "Spaces" },
   { href: "/showcase", label: "Showcase" },
+  { href: "/shop", label: "Shop" },
+  { href: "/cart", label: "Cart" },
   { href: "/company", label: "Company" },
   { href: "/get-started", label: "Get started" },
 ]
@@ -120,6 +122,8 @@ export function SiteFooter() {
           <div style={{ display: "flex", gap: 21, fontSize: 14, color: "var(--fl-sec)", flexWrap: "wrap" }}>
             <Link href="/spaces" style={{ color: "var(--fl-sec)" }}>Spaces</Link>
             <Link href="/showcase" style={{ color: "var(--fl-sec)" }}>Showcase</Link>
+            <Link href="/shop" style={{ color: "var(--fl-sec)" }}>Shop</Link>
+            <Link href="/cart" style={{ color: "var(--fl-sec)" }}>Cart</Link>
             <Link href="/company" style={{ color: "var(--fl-sec)" }}>Company</Link>
             <Link href="/get-started" style={{ color: "var(--fl-sec)" }}>Get started</Link>
             <Link href="/eggs" style={{ color: "var(--fl-sec)" }}>Faberland Estates</Link>
