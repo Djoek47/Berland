@@ -5,6 +5,11 @@ export const titleOf = id => id === 'home' ? 'Faberland, a city you walk into' :
 // How long a space can be rented: months paid for, days given, percent off. The server charges from this same table.
 export const TERMS = { month: [1, 30, 0], quarter: [3, 90, 10], year: [12, 365, 20] }
 export const totalCents = (price, term) => Math.round(price * TERMS[term][0] * (100 - TERMS[term][2]))
+// Real footage of the finished worlds. Put the files in public/media and add one line for each world, for example
+//   desert: { video: 'media/desert.mp4', still: 'media/desert.webp' },
+// That world's page then gets a "See the real place" button: the camera flies into the egg and the real place opens up. Only a still works too.
+// "video" is an MP4 (H.264, 16:9, no sound needed), "still" a WebP or JPG of the same moment.
+export const FOOTAGE = {}
 export const PAGES = {
  "worlds": {
   "title": "Worlds",

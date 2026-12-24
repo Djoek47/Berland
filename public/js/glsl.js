@@ -28,8 +28,8 @@ vec3 env(vec3 d,float r){return sky(d,r)+studio(d,r);}
 export const PALETTES = {
   // top, mid, horizon, ground, sun colour, sun direction, stars, studio light, cloud lit, cloud shade, ink (1 = light text)
   dusk:   ['#0b2c55','#3f7fa0','#ff9d5c','#2c5568','#ff8a3a',[-.50,.055,-.86],.35,2.4,'#ffc79a','#38667f',1],
-  morning:['#1c6fbe','#7cc4ea','#ffe9c4','#86b7cc','#ffdf9c',[-.45,.34,-.72],0,2.0,'#fffaf0','#8fc0d8',0],
-  noon:   ['#2583d3','#8fd0f2','#eefaff','#a3cfe2','#fff0cf',[.4,.55,-.6],0,1.8,'#ffffff','#a7d0e4',0],
+  morning:['#1560b4','#5fb5ea','#ffeed6','#86b7cc','#ffdf9c',[-.45,.34,-.72],0,2.0,'#fffdf6','#a6d8f6',0],
+  noon:   ['#2583d3','#8fd0f2','#eefaff','#a3cfe2','#fff0cf',[.4,.55,-.6],0,1.8,'#ffffff','#b4def7',0],
   golden: ['#2b5872','#c79264','#ffd58c','#7a6a58','#ffb04d',[.62,.16,-.76],0,2.1,'#ffe3b4','#b98a68',1],
   night:  ['#02070f','#0a2233','#1d5160','#05141d','#9fd0ff',[.5,.45,-.74],1,1.5,'#3c6d80','#0b2430',1],
   desert: ['#1f5a78','#dba070','#ffe0a6','#a07350','#ffbe66',[-.6,.2,-.77],0,2.,'#ffe7c4','#c99770',1],
@@ -37,6 +37,6 @@ export const PALETTES = {
   rose:   ['#5b2f52','#d9839a','#ffd9cf','#9a6076','#ffc0a8',[-.5,.2,-.84],.1,2.1,'#fff0ea','#cd8ba0',1],
   snow:   ['#06162c','#1c4468','#8fc4dc','#163049','#cfe6ff',[.4,.4,-.82],.9,1.8,'#cfe4f1','#2f5a7c',1],
   forest: ['#07231f','#1d5448','#c7dca0','#123a32','#ffe9a8',[.5,.22,-.83],.2,1.9,'#dcebc4','#2b6155',1],
-  pearl:  ['#9fc3d6','#dcebf0','#ffffff','#d5e2e6','#fff3dc',[-.4,.42,-.8],0,1.6,'#ffffff','#d3e0e5',0],
+  pearl:  ['#9fc3d6','#dcebf0','#ffffff','#d5e2e6','#fff3dc',[-.4,.42,-.8],0,1.6,'#ffffff','#bfe0f2',0],
   stage:  ['#0d0a1c','#40204a','#ff5c4a','#1c1026','#ff7a4d',[0.,.06,-1.],.5,2.1,'#ff9b80','#3a1f42',1],
 }

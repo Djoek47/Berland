@@ -5,9 +5,14 @@ import { worldMaterial } from './world.js'
 // Outline measured on the user's own Blender egg (radius at 49 heights, bottom to top; height is 2.664 radii, widest at 39.6 %).
 const PROFILE = [0, .3837, .494, .5805, .6502, .7099, .7624, .807, .8484, .8803, .9067, .9315, .95, .966, .9784, .9868, .9936, .9982, .9995, 1, .9993, .9966, .9916, .9857, .9784, .97, .9591, .9482, .9341, .9194, .9034, .8843, .8638, .8429, .8217, .7979, .7746, .7486, .7187, .6882, .6558, .6225, .5821, .5365, .4891, .4294, .3678, .2828, 0]
 export const R = 10.9, HB = 11.5, HT = 17.54
-export const radius = y => { const q = Math.min(47.999, Math.max(0, (y + HB) / (HB + HT) * 48)), i = Math.floor(q), k = q - i, a = PROFILE[i], b = PROFILE[i + 1]; return R * (i === 0 ? Math.sqrt(k) * b : i === 47 ? Math.sqrt(1 - k) * a : a + (b - a) * k) }
+// The squares of the radii run almost straight at both ends, so they are smoothed and joined with a curve: no facets in the reflections.
+let SQ = PROFILE.map(v => v * v); for (let t = 0; t < 4; t++) SQ = SQ.map((v, i) => i && i < 48 ? (SQ[i - 1] + 2 * v + SQ[i + 1]) / 4 : v)
+const sq = i => i < 0 ? -SQ[-i] : i > 48 ? -SQ[96 - i] : SQ[i]
+const square = y => { const q = Math.min(48, Math.max(0, (y + HB) / (HB + HT) * 48)), i = Math.min(47, Math.floor(q)), k = q - i, a = sq(i - 1), b = sq(i), c = sq(i + 1), d = sq(i + 2); return R * R * (b + .5 * k * (c - a + k * (2 * a - 5 * b + 4 * c - d + k * (3 * (b - c) + d - a)))) }
+export const radius = y => Math.sqrt(Math.max(0, square(y)))
+const slope = y => { const e = .35, a = Math.max(-HB, y - e), b = Math.min(HT, y + e); return (square(b) - square(a)) / (b - a) / 2 } // r times dr/dy
 function shell(y0, y1, seg, rows) {
-  const p = [], n = [], idx = []; for (let j = 0; j <= rows; j++) { const k = j / rows, y = y0 < 0 ? y0 * Math.cos(k * Math.PI / 2) : y1 * Math.sin(k * Math.PI / 2); const r = radius(y), e = .01, dr = (radius(Math.min(y1, y + e)) - radius(Math.max(y0, y - e))) / (Math.min(y1, y + e) - Math.max(y0, y - e)); for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2; p.push(Math.sin(a) * r, y, Math.cos(a) * r); const l = r < .02 ? 0 : 1, N = new THREE.Vector3(Math.sin(a) * l, l ? -dr : Math.sign(y), Math.cos(a) * l).normalize(); n.push(N.x, N.y, N.z) } }
+  const p = [], n = [], idx = []; for (let j = 0; j <= rows; j++) { const k = j / rows, y = y0 < 0 ? y0 * Math.cos(k * Math.PI / 2) : y1 * Math.sin(k * Math.PI / 2); const r = radius(y), dr = slope(y); for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2; p.push(Math.sin(a) * r, y, Math.cos(a) * r); const l = r < .02 ? 0 : 1, N = l ? new THREE.Vector3(Math.sin(a) * r, -dr, Math.cos(a) * r).normalize() : new THREE.Vector3(0, Math.sign(y), 0); n.push(N.x, N.y, N.z) } }
   for (let j = 0; j < rows; j++) for (let i = 0; i < seg; i++) { const q = j * (seg + 1) + i; idx.push(q, q + 1, q + seg + 1, q + 1, q + seg + 2, q + seg + 1) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex(idx); return g
 }
@@ -55,9 +60,9 @@ void main(){
   oC=vec4(col,uAlpha); }`.replace(/R0/g, '10.9')
 const MF = /* glsl */`
 ${COMMON}
-uniform vec3 uCol; uniform float uRough,uEmit,uBev; varying vec3 vO,vN,vW,vNw; varying vec4 vC; layout(location=0) out highp vec4 oC;
-void main(){ vec3 V=normalize(cameraPosition-vW),N=normalize(vNw); if(!gl_FrontFacing)N=-N; float b=sin(vO.y*40.)*.0; vec3 r=reflect(-V,N); float F=pow(1.-max(0.,dot(N,V)),5.); vec3 e=env(r,uRough); e=mix(vec3(dot(e,vec3(.45,.45,.1)))*vec3(1.06,1.,.9),e,.25); e*=.55+.75*smoothstep(-.5,.6,r.y); vec3 c=e*mix(uCol,vec3(1.),F)*1.15; c+=uCol*.10; float bev=smoothstep(.97,.55,abs(vN.z)); c=mix(c,c*vec3(1.25,.30,.07)+vec3(.55,.05,.0)*uEmit,bev*uBev); c+=uCol*uEmit; oC=vec4(c,1.); }`
-export function metal(shared, color = '#ffd58c', rough = .16) { return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: GV, fragmentShader: MF, side: THREE.DoubleSide, uniforms: { ...shared, uCol: { value: new THREE.Color(color) }, uRough: { value: rough }, uEmit: { value: .03 }, uBev: { value: 0 } } }) }
+uniform vec3 uCol; uniform float uRough,uEmit,uBev,uMidY,uPil; varying vec3 vO,vN,vW,vNw; varying vec4 vC; layout(location=0) out highp vec4 oC;
+void main(){ vec3 V=normalize(cameraPosition-vW),N=normalize(vNw); if(!gl_FrontFacing)N=-N; if(uBev>.5) N=normalize(N+vec3((vn(vO.xy*1.1+3.)-.5)*.22,(vO.y-uMidY)*uPil+(vn(vO.xy*1.4)-.5)*.16,0.)*step(.9,abs(vN.z))); vec3 r=reflect(-V,N); float F=pow(1.-max(0.,dot(N,V)),5.); vec3 e=env(r,uRough); e=mix(vec3(dot(e,vec3(.45,.45,.1)))*vec3(1.06,1.,.9),e,.25); e*=.55+.75*smoothstep(-.5,.6,r.y); vec3 c=e*mix(uCol,vec3(1.),F)*1.15; c+=uCol*.10; float bev=smoothstep(.97,.55,abs(vN.z)); c=mix(c,c*vec3(1.25,.30,.07)+vec3(.55,.05,.0)*uEmit,bev*uBev); c+=uCol*uEmit; if(uBev>.5){ float g=fract(uTime*.05)*36.-18.-vO.x-vO.y*.9; c+=vec3(1.7,1.05,.28)*exp(-g*g*1.6)*.8; } oC=vec4(c,1.); }`
+export function metal(shared, color = '#ffd58c', rough = .16) { return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: GV, fragmentShader: MF, side: THREE.DoubleSide, uniforms: { ...shared, uCol: { value: new THREE.Color(color) }, uRough: { value: rough }, uEmit: { value: .03 }, uBev: { value: 0 }, uMidY: { value: 0 }, uPil: { value: 0 } } }) }
 let geos
 function geometry(q) {
   if (geos) return geos; const seg = q ? 128 : 72, rows = q ? 56 : 32

@@ -1,5 +1,5 @@
 // 3D Gaussian splats: every point is a small stretched, coloured gaussian, sorted back to front and blended.
-// The cloud is sampled from our own city model (surface-aligned gaussians), not trained from a camera capture. load() takes a captured .splat file too.
+// The cloud is sampled from our own city model (surface-aligned gaussians) rather than trained from a camera capture.
 import * as THREE from './three.module.min.js'
 import { COMMON } from './glsl.js'
 const W = 1024
