@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
     const { plotId: rawPlotId, plotName, selectedTerm, userEmail, userAddress, isRenewal, currentEndDate, plotImage } = body
     // The price always comes from the server's price table; anything the browser sends is ignored.
     const plotId = Number(rawPlotId)
-    if (!Number.isInteger(plotId) || plotId < 1 || plotId > 47) {
+    if (!Number.isInteger(plotId) || plotId < 1 || plotId > 48) {
       return NextResponse.json({ error: 'Invalid plot' }, { status: 400 })
     }
     const monthlyRent = getFaberplotPrice(plotId)
