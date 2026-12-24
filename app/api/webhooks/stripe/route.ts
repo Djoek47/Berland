@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { PlotDatabase } from '@/lib/database'
 import { getStripe } from '@/lib/stripe'
+import { claimStripeSession, releaseStripeSession } from '@/lib/processed-sessions'
 
 export async function POST(request: NextRequest) {
   const stripe = getStripe()
@@ -27,13 +28,13 @@ export async function POST(request: NextRequest) {
         // Extract metadata with enhanced validation
         const plotId = session.metadata?.plotId
         const userAddress = session.metadata?.userAddress
-        const userEmail = session.customer_email || session.metadata?.userEmail
+        const userEmail = session.customer_email || session.customer_details?.email || session.metadata?.userEmail
         const rentalTerm = session.metadata?.selectedTerm || session.metadata?.rentalTerm || 'monthly'
         const isRenewal = session.metadata?.isRenewal === 'true'
 
         console.log('Webhook: Extracted metadata:', { plotId, userAddress, userEmail, rentalTerm, isRenewal })
 
-        if (!plotId || !userAddress || !userEmail) {
+        if (!plotId || !userAddress || (!userEmail && !isRenewal)) {
           console.error('Webhook: Missing required metadata:', { plotId, userAddress, userEmail })
           return NextResponse.json({ error: 'Missing metadata' }, { status: 400 })
         }
@@ -46,6 +47,15 @@ export async function POST(request: NextRequest) {
 
         console.log('Webhook: Processing checkout completion for plot:', plotId)
 
+        if (session.payment_status !== 'paid') {
+          console.log('Webhook: session not paid yet, ignoring:', session.id)
+          break
+        }
+        if (!(await claimStripeSession(session.id))) {
+          console.log('Webhook: session already applied:', session.id)
+          break
+        }
+
         try {
           if (isRenewal) {
             // Extend existing rental
@@ -56,12 +66,13 @@ export async function POST(request: NextRequest) {
             await PlotDatabase.markPlotAsSold(
               parseInt(plotId),
               userAddress,
-              userEmail,
+              userEmail as string,
               rentalTerm as 'monthly' | 'quarterly' | 'yearly'
             )
             console.log('Webhook: Plot marked as sold successfully')
           }
         } catch (dbError) {
+          await releaseStripeSession(session.id)
           console.error('Webhook: Database operation failed:', dbError)
           return NextResponse.json({ error: 'Database operation failed' }, { status: 500 })
         }

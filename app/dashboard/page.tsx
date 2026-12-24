@@ -265,13 +265,7 @@ export default function DashboardPage() {
             headers: {
               'Content-Type': 'application/json',
             },
-            body: JSON.stringify({
-              plotId: parseInt(plotId),
-              userAddress: address,
-              userEmail: 'user@email.com',
-              rentalTerm: term as 'monthly' | 'quarterly' | 'yearly',
-              isRenewal: isRenewal
-            }),
+            body: JSON.stringify({ sessionId }),
           })
 
           if (response.ok) {
@@ -325,7 +319,6 @@ export default function DashboardPage() {
           monthlyRent: plot.monthlyRent,
           selectedTerm: plot.selectedTerm,
           userAddress: address, // Add wallet address
-          userEmail: 'user@email.com', // Add email (could be made dynamic)
           isRenewal: true,
           currentEndDate: plot.rentalEndDate
         }),

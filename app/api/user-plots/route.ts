@@ -13,7 +13,8 @@ export async function GET(request: NextRequest) {
     // Get user plots using async method
     const userPlots = await PlotDatabase.getUserPlots(address)
     
-    return NextResponse.json(userPlots)
+    // Anyone can ask about any wallet, so never return the email stored with a rental.
+    return NextResponse.json(Array.isArray(userPlots) ? userPlots.map(({ userEmail, ...rest }: any) => rest) : userPlots)
   } catch (error) {
     console.error('User plots: Error:', error)
     return NextResponse.json({ error: 'Failed to get user plots' }, { status: 500 })

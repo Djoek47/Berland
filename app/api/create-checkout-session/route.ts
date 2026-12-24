@@ -1,14 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { stripe, calculateAmount } from '@/lib/stripe'
 import { PlotDatabase } from '@/lib/database'
+import { getFaberplotPrice } from '@/lib/plot-prices'
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { plotId, plotName, selectedTerm, monthlyRent, userEmail, userAddress, isRenewal, currentEndDate, plotImage } = body
+    const { plotId: rawPlotId, plotName, selectedTerm, userEmail, userAddress, isRenewal, currentEndDate, plotImage } = body
+    // The price always comes from the server's price table; anything the browser sends is ignored.
+    const plotId = Number(rawPlotId)
+    if (!Number.isInteger(plotId) || plotId < 1 || plotId > 48) {
+      return NextResponse.json({ error: 'Invalid plot' }, { status: 400 })
+    }
+    const monthlyRent = getFaberplotPrice(plotId)
+    if (userAddress && !/^0x[0-9a-fA-F]{40}$/.test(userAddress)) {
+      return NextResponse.json({ error: 'Invalid wallet address' }, { status: 400 })
+    }
 
     // Enhanced validation
-    if (!plotId || !plotName || !monthlyRent) {
+    if (!plotName || typeof plotName !== 'string' || plotName.length > 80) {
       console.error('Checkout: Missing required fields:', { plotId, plotName, monthlyRent })
       return NextResponse.json(
         { error: 'Missing required fields' },
@@ -116,8 +126,8 @@ export async function POST(request: NextRequest) {
         custom_text: {
           submit: {
             message: isRenewal 
-              ? `Renew your ${term} rental for ${plotName}. You'll be charged ${term === 'monthly' ? 'monthly' : term === 'quarterly' ? 'every 3 months' : 'annually'}.`
-              : `Complete your ${term} rental for ${plotName}. You'll be charged ${term === 'monthly' ? 'monthly' : term === 'quarterly' ? 'every 3 months' : 'annually'}.`,
+              ? `One payment that extends ${plotName} by ${term === 'monthly' ? '1 month' : term === 'quarterly' ? '3 months' : '12 months'}. Nothing renews automatically.`
+              : `One payment for ${term === 'monthly' ? '1 month' : term === 'quarterly' ? '3 months' : '12 months'} of ${plotName}. Nothing renews automatically; you can renew from your dashboard.`,
           },
         },
         metadata: {
@@ -169,8 +179,8 @@ export async function POST(request: NextRequest) {
           custom_text: {
             submit: {
               message: isRenewal 
-                ? `Renew your ${term} rental for ${plotName}. You'll be charged ${term === 'monthly' ? 'monthly' : term === 'quarterly' ? 'every 3 months' : 'annually'}.`
-                : `Complete your ${term} rental for ${plotName}. You'll be charged ${term === 'monthly' ? 'monthly' : term === 'quarterly' ? 'every 3 months' : 'annually'}.`,
+                ? `One payment that extends ${plotName} by ${term === 'monthly' ? '1 month' : term === 'quarterly' ? '3 months' : '12 months'}. Nothing renews automatically.`
+                : `One payment for ${term === 'monthly' ? '1 month' : term === 'quarterly' ? '3 months' : '12 months'} of ${plotName}. Nothing renews automatically; you can renew from your dashboard.`,
             },
           },
           metadata: {
