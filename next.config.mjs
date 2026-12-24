@@ -1,66 +1,13 @@
+const old = { "/marketplace": "/spaces", "/about": "/company", "/discover": "/", "/screenshots": "/showcase", "/business-advantages": "/spaces", "/roadmap": "/progress", "/installation-guide": "/get-started", "/dashboard": "/account", "/success": "/account", "/faberplot/:id": "/map", "/manage-plot/:id": "/account" }
+const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  webpack: (config, { isServer }) => {
-    // Exclude Redis and Node.js modules from client-side bundling
-    if (!isServer) {
-      config.resolve.fallback = {
-        ...config.resolve.fallback,
-        redis: false,
-        crypto: false,
-        events: false,
-        net: false,
-        tls: false,
-        timers: false,
-        fs: false,
-        path: false,
-      }
-    }
-    return config
-  },
-  serverExternalPackages: ['redis'],
-  
-  async redirects() {
-    return [
-      { source: "/marketplace", destination: "/spaces", permanent: true },
-      { source: "/about", destination: "/company", permanent: true },
-      { source: "/discover", destination: "/", permanent: true },
-      { source: "/screenshots", destination: "/showcase", permanent: true },
-      { source: "/business-advantages", destination: "/spaces", permanent: true },
-      { source: "/roadmap", destination: "/get-started", permanent: true },
-      { source: "/installation-guide", destination: "/get-started", permanent: true },
-    ]
-  },
-
-  // Security headers
-  async headers() {
-    return [
-      {
-        source: '/(.*)',
-        headers: [
-          {
-            key: 'X-Frame-Options',
-            value: 'DENY'
-          },
-          {
-            key: 'X-Content-Type-Options',
-            value: 'nosniff'
-          },
-          {
-            key: 'Referrer-Policy',
-            value: 'origin-when-cross-origin'
-          },
-          {
-            key: 'X-XSS-Protection',
-            value: '1; mode=block'
-          },
-          {
-            key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=()'
-          }
-        ]
-      }
-    ]
-  }
+export default {
+  poweredByHeader: false,
+  serverExternalPackages: ["redis", "stripe"],
+  redirects: async () => Object.entries(old).map(([source, destination]) => ({ source, destination, permanent: true })),
+  headers: async () => [
+    { source: "/(.*)", headers: Object.entries({ "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Content-Security-Policy": csp }).map(([key, value]) => ({ key, value })) },
+    { source: "/(data|fonts|img)/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+  ],
 }
-
-export default nextConfig

@@ -1,0 +1,105 @@
+// The glass egg: a lower bowl that carries a world, an upper lid that opens. To use the final Blender egg, replace shell() with its geometry.
+import * as THREE from './three.module.min.js'
+import { COMMON } from './glsl.js'
+import { worldMaterial } from './world.js'
+// Outline measured on the user's own Blender egg (radius at 49 heights, bottom to top; height is 2.664 radii, widest at 39.6 %).
+const PROFILE = [0, .3837, .494, .5805, .6502, .7099, .7624, .807, .8484, .8803, .9067, .9315, .95, .966, .9784, .9868, .9936, .9982, .9995, 1, .9993, .9966, .9916, .9857, .9784, .97, .9591, .9482, .9341, .9194, .9034, .8843, .8638, .8429, .8217, .7979, .7746, .7486, .7187, .6882, .6558, .6225, .5821, .5365, .4891, .4294, .3678, .2828, 0]
+export const R = 10.9, HB = 11.5, HT = 17.54
+export const radius = y => { const q = Math.min(47.999, Math.max(0, (y + HB) / (HB + HT) * 48)), i = Math.floor(q), k = q - i, a = PROFILE[i], b = PROFILE[i + 1]; return R * (i === 0 ? Math.sqrt(k) * b : i === 47 ? Math.sqrt(1 - k) * a : a + (b - a) * k) }
+function shell(y0, y1, seg, rows) {
+  const p = [], n = [], idx = []; for (let j = 0; j <= rows; j++) { const k = j / rows, y = y0 < 0 ? y0 * Math.cos(k * Math.PI / 2) : y1 * Math.sin(k * Math.PI / 2); const r = radius(y), e = .01, dr = (radius(Math.min(y1, y + e)) - radius(Math.max(y0, y - e))) / (Math.min(y1, y + e) - Math.max(y0, y - e)); for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2; p.push(Math.sin(a) * r, y, Math.cos(a) * r); const l = r < .02 ? 0 : 1, N = new THREE.Vector3(Math.sin(a) * l, l ? -dr : Math.sign(y), Math.cos(a) * l).normalize(); n.push(N.x, N.y, N.z) } }
+  for (let j = 0; j < rows; j++) for (let i = 0; i < seg; i++) { const q = j * (seg + 1) + i; idx.push(q, q + 1, q + seg + 1, q + 1, q + seg + 2, q + seg + 1) }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setIndex(idx); return g
+}
+const GV = /* glsl */`varying vec3 vO,vN,vW,vNw; varying vec4 vC; uniform mat3 uEN; void main(){ vO=position; vN=normal; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vNw=normalize(mat3(modelMatrix)*normal); vC=projectionMatrix*viewMatrix*w; gl_Position=vC; }`
+const GF = /* glsl */`
+${COMMON}
+uniform sampler2D uScene; uniform vec2 uRes; uniform vec3 uTint,uLine; uniform float uStyle,uEtch,uAlpha,uDay,uLod,uIn,uRel; uniform mat4 uInv; uniform mat4 uMod;
+varying vec3 vO,vN,vW,vNw; varying vec4 vC;
+layout(location=0) out highp vec4 oC;
+#define PI 3.14159265
+float ln(float d,float w){ float f=fwidth(d)+1e-5; return smoothstep(w+f,w-f*.2,abs(d))*min(1.,w*2.2/f+.12); }
+// engraving height and drawn lines: x = relief, y = line
+// The engraving of the user's Blender egg: distance to a lattice of points in the egg's bounding box, cut into rings, with seams where two cells meet.
+vec2 rings(vec3 o,vec3 K,float F,float warp,float wid){ vec3 q=vec3(o.x/21.8+.5,(o.y+11.5)/29.04,o.z/21.8+.5); if(warp>0.) q+=warp*(vec3(vn(o.xy*.23+3.),vn(o.yz*.23+7.),vn(o.zx*.23))-.5);
+  vec3 p=q*K, f=p-floor(p+.5); float d=length(f/K*max(K.x,K.z)); float h=abs(fract(d*F)-.5); vec2 r; r.y=ln(.5-h,wid*F); r.x=smoothstep(0.,.5,h)*.12;
+  vec3 e=abs(abs(f)-.5)/K*22.; float sm=min(min(e.x,e.y*1.33),e.z); float seam=ln(sm,.018); r.y=max(r.y*.8,seam*.9); r.x+=smoothstep(.0,.25,sm)*.10; return r; }
+vec2 etch(vec3 o){
+  float a=atan(o.x,o.z), y=o.y; vec2 r=vec2(0.); float s=uStyle;
+  if(s<.5) r=rings(o,vec3(1.),17.,0.,.0011);                 // the file as sent: arcs around the corners, seams at the equator and meridians
+  else if(s<1.5) r=rings(o,vec3(1.),15.,.35,.0012);            // the same arcs, pushed by noise
+  else if(s<2.5){ vec2 q=vec2(a*2.6,y*.23); float f=fbm(q+fbm(q*1.3)*1.2)*8.; r.x=sin(f*6.283)*.22; r.y=ln(.5-abs(fract(f)-.5),.011); } // flowing lines
+  else if(s<3.5) r=rings(o,vec3(3.,4.,3.),4.5,0.,.004);       // roundels
+  else if(s<4.5){ vec2 g=vec2(a/(2.*PI)*20.,y*.40); vec2 id=floor(g),f=fract(g); float m1=9.,m2=9.; vec2 c=vec2(0.); for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ vec2 b=vec2(i,j); vec2 ii=id+b; ii.x=mod(ii.x,20.); vec2 q=b+h22(ii)-f; float d=dot(q,q); if(d<m1){m2=m1;m1=d;c=ii;}else if(d<m2)m2=d; } r.y=ln(sqrt(m2)-sqrt(m1),.012); r.x=(h21(c)*2.-1.)*(dot(f-.5,h22(c)-.5))*1.6; }
+  else r=rings(o,vec3(1.,2.,1.),13.,0.,.0014);                // doubled arcs
+  r.y*=smoothstep(.0,.35,abs(y)-.25); return r; }
+float hit(vec3 o,vec3 d,float H){ vec3 k=vec3(1./10.9,1./H,1./10.9); o*=k; vec3 q=d*k; float A=dot(q,q),B=dot(o,q),C=dot(o,o)-1.; float D=B*B-A*C; return D<0.?-1.:(-B+sqrt(D))/A; }
+void main(){
+  vec3 V=normalize(cameraPosition-vW), Nw=normalize(vNw); bool back=!gl_FrontFacing; if(back) Nw=-Nw;
+  vec3 oN=normalize(vN), t1=normalize(vec3(vO.z,0.,-vO.x)+1e-5), t2=normalize(cross(t1,oN)); vec2 e=etch(vO)*uEtch; vec3 N=Nw;
+  if(uRel>.5){ const float ep=.06; vec2 g=vec2(etch(vO+t1*ep).x,etch(vO+t2*ep).x)*uEtch-e.x; float px=length(fwidth(vO)); g*=smoothstep(.30,.05,px)/ep*.10; vec3 on=normalize(oN-t1*g.x-t2*g.y); N=normalize(mat3(uMod)*on); if(back)N=-N; }
+  float nv=max(.001,dot(N,V)),nvg=max(.001,dot(Nw,V)); float F=.04+.96*pow(1.-nv,5.);
+  vec2 uv=vC.xy/vC.w*.5+.5; vec3 vn3=normalize((viewMatrix*vec4(N,0.)).xyz); float edge=pow(1.-nvg,2.6);
+  if(back){ // far wall, only its shine
+    vec3 rf=env(reflect(-V,N),.03)*F*.5+uLine*e.y*(.18+.25*(1.-uDay)); oC=vec4(rf*uAlpha,e.y*.12*uAlpha); return; }
+  float dist=clamp(38./length(cameraPosition-vW),.12,2.); vec2 off=-vn3.xy*(.012+.20*edge)*dist*vec2(uRes.y/uRes.x,1.); float lod=uLod*(edge*2.2+e.y*2.5);
+  vec3 sc; float ca=.07+.16*edge; sc.r=textureLod(uScene,uv+off*(1.-ca),lod).r; sc.g=textureLod(uScene,uv+off,lod).g; sc.b=textureLod(uScene,uv+off*(1.+ca),lod).b;
+  // light bouncing on the inner wall
+  vec3 lo=(uInv*vec4(vW,1.)).xyz, ldn=normalize((uInv*vec4(-V,0.)).xyz); vec3 rd=normalize(refract(ldn,normalize(vN),.9)+1e-5); float t=hit(lo,rd,(lo.y+rd.y*9.)>0.?17.54:11.5); vec3 inner=vec3(0.);
+  if(t>0.){ vec3 bp=lo+rd*t; vec3 bn=-normalize(bp/vec3(118.8,bp.y>0.?307.7:132.3,118.8)); float fb=.05+.95*pow(1.-max(0.,dot(-rd,bn)),4.); vec3 w=normalize((uMod*vec4(reflect(rd,bn),0.)).xyz); inner=env(w,.06)*fb*.55; }
+  float th=1./(nvg*.9+.1)-1.; vec3 tr=exp(-(1.-uTint)*(.10+th*.42)); 
+  vec3 film=.5+.5*cos(6.2831*(vec3(1.,.82,.66)*(1.35*nvg+.12*vO.y*.12)+vec3(0.,.08,.2))); 
+  vec3 rfl=env(reflect(-V,N),.012); vec3 col=sc*tr*(1.-F*.85)+inner*tr*uIn+rfl*F*1.15*mix(vec3(1.),film*1.5,.16)+studio(reflect(-V,N),.0)*.20;
+  col+=uTint*env(-V,.6)*edge*.32; col+=uLine*e.y*(.16+.5*pow(max(0.,dot(reflect(-V,N),uSunD)),2.)+.22*(1.-uDay));
+  float ed=smoothstep(.16,.0,nvg); col=mix(col,env(refract(-V,N,.7),.1)*uTint*.8+rfl*.35,ed*.55);
+  oC=vec4(col,uAlpha); }`.replace(/R0/g, '10.9')
+const MF = /* glsl */`
+${COMMON}
+uniform vec3 uCol; uniform float uRough,uEmit,uBev; varying vec3 vO,vN,vW,vNw; varying vec4 vC; layout(location=0) out highp vec4 oC;
+void main(){ vec3 V=normalize(cameraPosition-vW),N=normalize(vNw); if(!gl_FrontFacing)N=-N; float b=sin(vO.y*40.)*.0; vec3 r=reflect(-V,N); float F=pow(1.-max(0.,dot(N,V)),5.); vec3 e=env(r,uRough); e=mix(vec3(dot(e,vec3(.45,.45,.1)))*vec3(1.06,1.,.9),e,.25); e*=.55+.75*smoothstep(-.5,.6,r.y); vec3 c=e*mix(uCol,vec3(1.),F)*1.15; c+=uCol*.10; float bev=smoothstep(.97,.55,abs(vN.z)); c=mix(c,c*vec3(1.25,.30,.07)+vec3(.55,.05,.0)*uEmit,bev*uBev); c+=uCol*uEmit; oC=vec4(c,1.); }`
+export function metal(shared, color = '#ffd58c', rough = .16) { return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: GV, fragmentShader: MF, side: THREE.DoubleSide, uniforms: { ...shared, uCol: { value: new THREE.Color(color) }, uRough: { value: rough }, uEmit: { value: .03 }, uBev: { value: 0 } } }) }
+let geos
+function geometry(q) {
+  if (geos) return geos; const seg = q ? 128 : 72, rows = q ? 56 : 32
+  const rib = (pr, n = 180) => { const p = [], N = [], I = []; for (let k = 0; k < pr.length; k++) { const a = pr[k], b = pr[(k + 1) % pr.length]; const nx = b[1] - a[1], ny = -(b[0] - a[0]), l = Math.hypot(nx, ny), o = p.length / 3; for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2, s = Math.sin(t), c = Math.cos(t); for (const v of [a, b]) { p.push(s * v[0], v[1], c * v[0]); N.push(s * nx / l, ny / l, c * nx / l) } } for (let i = 0; i < n; i++) { const z = o + i * 2; I.push(z, z + 2, z + 1, z + 1, z + 2, z + 3) } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g }
+  const circ = (r, y, w, h, m = 10) => [...Array(m)].map((_, i) => { const a = -i / m * Math.PI * 2; return [r + Math.cos(a) * w, y + Math.sin(a) * h] })
+  geos = { bowl: shell(-HB, 0, seg, rows), lid: shell(0, HT, seg, rows), ringB: rib(circ(R - .02, -.17, .2, .17)), ringL: rib(circ(R - .02, .17, .17, .15)), bead: new THREE.SphereGeometry(.1, 10, 8), knob: new THREE.SphereGeometry(1, 32, 20), hinge: new THREE.CylinderGeometry(.34, .34, 2.4, 24).rotateZ(Math.PI / 2) }
+  return geos
+}
+const SUNF = `${COMMON}
+varying vec3 vO,vN,vW,vNw; varying vec4 vC; uniform float uUp; layout(location=0) out highp vec4 oC; float n3(vec3 p){ return (vn(p.xy)+vn(p.yz+17.)+vn(p.zx+31.))/3.; }
+void main(){ vec3 V=normalize(cameraPosition-vW),n=normalize(vNw); vec3 p=normalize(vO)*4.; float t=uTime*.12; float a=n3(p*1.2+t)*.5+n3(p*3.1-t*1.4)*.3+n3(p*8.+t*2.)*.2; float hot=smoothstep(.38,.66,a); float nv=max(0.,dot(n,V)); vec3 c=mix(vec3(1.9,.42,.04),vec3(4.6,2.5,.72),hot); c*=.55+.75*pow(nv,.6); oC=vec4(c*uUp,1.); }`
+export class Egg {
+  constructor(shared, { style = 0, tint = '#eaf6ff', line = '#fff1cc', scale = 1, star, high = true, name, sun: o_sun }) {
+    this.name = name; this.root = new THREE.Group(); this.root.scale.setScalar(scale); this.spinner = new THREE.Group(); this.root.add(this.spinner); this.shell = new THREE.Group(); this.root.add(this.shell); this.shellA = 0; this.s = { open: 0, day: 0, grow: 1.6, alpha: 1 }; this.scale = scale; this.shared = shared; this.drag = 0; this.angle = 0; this.parts = []
+    const g = geometry(high); this.glassU = { uTint: { value: new THREE.Color(tint) }, uLine: { value: new THREE.Color(line) }, uStyle: { value: style }, uEtch: { value: 1 }, uAlpha: { value: 1 }, uDay: { value: 0 }, uIn: { value: 1 }, uRel: { value: high ? 1 : 0 } }
+    const mk = side => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: GV, fragmentShader: GF, side, transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: side === THREE.BackSide ? THREE.OneFactor : THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { ...shared, ...this.glassU, uInv: { value: new THREE.Matrix4() }, uMod: { value: new THREE.Matrix4() } } })
+    this.glass = []; this.lid = new THREE.Group(); this.lid.position.set(0, 0, -R); const lidIn = new THREE.Group(); lidIn.position.z = R; this.lid.add(lidIn); this.shell.add(this.lid)
+    const add = (geo, parent) => { for (const side of [THREE.BackSide, THREE.FrontSide]) { const m = new THREE.Mesh(geo, mk(side)); m.layers.set(1); m.renderOrder = side === THREE.BackSide ? 0 : 1; m.frustumCulled = false; m.onBeforeRender = () => { m.material.uniforms.uMod.value.copy(m.matrixWorld); m.material.uniforms.uInv.value.copy(m.matrixWorld).invert(); m.material.uniformsNeedUpdate = true }; parent.add(m); this.glass.push(m) } }
+    add(g.bowl, this.shell); add(g.lid, lidIn)
+    this.gold = metal(shared); this.goldMeshes = []; const gm = (geo, parent, x = 0, y = 0, z = 0, s = 1) => { const m = new THREE.Mesh(geo, this.gold); m.position.set(x, y, z); m.scale.setScalar(s); m.frustumCulled = false; parent.add(m); this.goldMeshes.push(m); return m }
+    gm(g.ringB, this.shell); gm(g.ringL, lidIn); gm(g.hinge, this.shell, 0, 0, -R - .12)
+    const beads = new THREE.InstancedMesh(g.bead, new THREE.MeshBasicMaterial(), 0); beads.dispose()
+    if (o_sun) { this.sun = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: GV, fragmentShader: SUNF, uniforms: { ...shared, uUp: { value: 1 } } })); this.sun.scale.setScalar(1.75); this.sun.frustumCulled = false; this.root.add(this.sun) }
+    if (star) { const st = new THREE.Mesh(star, this.gold); st.scale.setScalar(1.15); st.position.y = HT + 1.35; lidIn.add(st); this.star = st; gm(g.knob, lidIn, 0, HT + .02, 0, .34); gm(g.knob, this.shell, 0, -HB - .1, 0, .5) }
+  }
+  setWorld(w, renderer) { // attach baked world
+    this.world = w; const m = this.wm = worldMaterial(this.shared); m.uniforms.uMn.value.fromArray(w.head.mn); m.uniforms.uSz.value.fromArray(w.head.sz); m.uniforms.uSeed.value = (this.name || 'x').length * 1.37; this.holder = new THREE.Group(); this.holder.position.y = -.12; this.spinner.add(this.holder)
+    const nm = new THREE.Matrix3(), I4 = new THREE.Matrix4(), I3 = new THREE.Matrix3(); const mesh = (geo, part) => { const q = new THREE.Mesh(geo, m); q.frustumCulled = false; q.onBeforeRender = () => { nm.setFromMatrix4(q.matrixWorld); m.uniforms.uNM.value.copy(nm).multiplyScalar(1 / (this.scale * (this.root.parent?.scale.x || 1))); m.uniforms.uPart.value.copy(part ? part.m : I4); part ? m.uniforms.uPartN.value.setFromMatrix4(part.m) : m.uniforms.uPartN.value.copy(I3); m.uniformsNeedUpdate = true }; this.holder.add(q); return q }
+    this.main = mesh(w.geo); this.parts = w.parts.map(p => { const o = { ...p, m: new THREE.Matrix4(), ax: new THREE.Vector3(...p.axis) }; o.mesh = mesh(p.geo, o); return o })
+  }
+  bakeShadow(renderer, size) {
+    const w = this.world; if (!w || this.sh) return; const rt = this.sh = new THREE.WebGLRenderTarget(size, size, { depthTexture: new THREE.DepthTexture(size, size, THREE.UnsignedIntType) }); rt.depthTexture.compareFunction = THREE.LessEqualCompare; rt.depthTexture.magFilter = rt.depthTexture.minFilter = THREE.LinearFilter
+    const cam = new THREE.OrthographicCamera(-10.6, 10.6, 10.6, -10.6, 1, 60), d = new THREE.Vector3(.55, .72, .42).normalize(); cam.position.copy(d).multiplyScalar(30).add(new THREE.Vector3(0, 1.4, 0)); cam.lookAt(0, 1.4, 0); cam.updateMatrixWorld()
+    const mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uMn: this.wm.uniforms.uMn, uSz: this.wm.uniforms.uSz }, vertexShader: 'uniform vec3 uMn,uSz; void main(){ gl_Position=projectionMatrix*viewMatrix*vec4(uMn+position*uSz,1.); }', fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }' }), sc = new THREE.Scene(), me = new THREE.Mesh(w.geo, mat); me.frustumCulled = false; sc.add(me); const old = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(old)
+    this.wm.uniforms.uShM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.wm.uniforms.uSh.value = rt.depthTexture; this.wm.uniforms.uShOn.value = 1
+  }
+  tick(dt, t, yaw = 0) {
+    const s = this.s, e = s.open * s.open * (3 - 2 * s.open); this.spinner.rotation.y = this.angle; this.lid.rotation.x = -e * 2.25; this.lid.position.y = e * .5
+    if (s.open > .015 || this.opening) { const q = yaw + Math.round((this.shellA - yaw) / 6.28318) * 6.28318; this.shellA += (q - this.shellA) * (1 - Math.exp(-dt * 2.6)) } else this.shellA += dt * .07; this.shell.rotation.y = this.shellA
+    this.glassU.uDay.value = s.day; this.glassU.uAlpha.value = s.alpha; const u = this.wm?.uniforms; if (u) { u.uDay.value = s.day; u.uGrow.value = s.grow }
+    if (this.star) this.star.rotation.y = t * .6
+    if (this.sun) { this.sun.position.set(Math.sin(t * .21) * .5, 11.2 + Math.sin(t * .4) * .25 + e * 30, Math.cos(t * .17) * .4 - e * 34); this.sun.visible = s.open < .97 && s.sun !== 0 }
+    for (const p of this.parts) { if (p.kind === 'spin') { p.m.makeTranslation(...p.pivot).multiply(new THREE.Matrix4().makeRotationAxis(p.ax, t * p.speed)).multiply(new THREE.Matrix4().makeTranslation(-p.pivot[0], -p.pivot[1], -p.pivot[2])) } else if (p.kind === 'bob') p.m.makeTranslation(0, Math.sin(t * p.speed + p.pivot[0]) * p.axis[1], 0) }
+  }
+}
