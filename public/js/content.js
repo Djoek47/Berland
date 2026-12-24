@@ -1922,15 +1922,6 @@ export const PAGES = {
   "actions": [],
   "sections": [
    {
-    "h": "Feel the engine",
-    "p": "Hold the pedal, then try the gears. Change down too early and a newer car makes you wait.",
-    "blocks": [
-     {
-      "demo": "rev"
-     }
-    ]
-   },
-   {
     "h": "In the car",
     "p": "",
     "blocks": [
