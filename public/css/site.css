@@ -169,3 +169,42 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:9px;font-wei
 [data-page=stores] .open::before,[data-page=paying] .open::before,[data-page=sellers] .open::before{opacity:1!important;background:linear-gradient(90deg,rgba(5,16,26,.74),rgba(5,16,26,.6) 45%,transparent)}
 @media(max-width:900px){[data-page=stores] .open::before,[data-page=paying] .open::before,[data-page=sellers] .open::before{background:linear-gradient(transparent,rgba(5,16,26,.76) 38%)}}
 @media(min-width:901px){.beat.ring .txt{padding-bottom:34px}.pick .ln{margin-top:4px}}
+
+/* the opening: an egg draws itself, then parts to show the city */
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 45%,#12344a,#06111a 70%);transition:opacity .7s .35s,visibility 0s 1.05s;animation:introgone .6s 10s forwards}
+#intro .mark{display:grid;justify-items:center;gap:22px}#intro svg{overflow:visible}
+#intro path{stroke:#ffc21c;stroke-width:2.5;stroke-linejoin:round;fill:rgba(255,194,28,0);stroke-dasharray:1;stroke-dashoffset:1;transition:transform .9s cubic-bezier(.6,0,.2,1);animation:draw 1.1s cubic-bezier(.5,0,.2,1) forwards,fill .8s .8s forwards}
+#intro .star{stroke:none;fill:#fff3c4;stroke-dasharray:none;transform-origin:60px 90px;transform-box:view-box;animation:star .7s .6s cubic-bezier(.3,1.6,.4,1) both}
+#intro img{animation:fade .8s .5s both}
+#intro b{display:block;width:130px;height:2px;border-radius:2px;background:#ffffff26;overflow:hidden}#intro i{display:block;height:100%;width:0;background:#ffc21c;transition:width .4s}
+#intro.open{opacity:0;visibility:hidden;pointer-events:none}#intro.open .top{transform:translateY(-46px)}#intro.open .bot{transform:translateY(34px)}#intro.open .star{animation:none;transform:scale(2.6);transition:transform .9s}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fill{to{fill:rgba(255,194,28,.14)}}@keyframes star{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}@keyframes introgone{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}}
+
+/* phones: every main page one tap away, and the egg kept clear of the words */
+@media(max-width:900px){
+  #top{flex-wrap:wrap;row-gap:8px;padding-top:max(12px,env(safe-area-inset-top))}
+  #top nav{display:flex;order:3;width:calc(100% + 32px);margin:0 -16px;padding:0 16px;gap:6px;overflow-x:auto;scrollbar-width:none}
+  #top nav::-webkit-scrollbar{display:none}
+  #top nav a:nth-child(n){display:block;flex:none;white-space:nowrap;padding:9px 13px;font-size:14px;background:var(--pane)}
+  .menuopen #top nav{display:none}
+  #lid span{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:nowrap}#lid i{display:none}
+  #lid,#burger{font-size:14px;padding:0 13px}
+  #menu{padding-top:84px}
+  .ringhead{top:136px}
+}
+@media(max-width:900px) and (orientation:portrait){
+  .orbit .stagepage{justify-content:flex-start;padding:57vh 0 24px;padding-top:57svh;pointer-events:none}
+  .orbit .wv{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:0 16px;pointer-events:none}
+  .orbit .wv>div:first-child{display:contents}
+  .orbit .wv .st,.orbit .wv h1,.orbit .wv .in,.orbit .wv .acts,.orbit .wv .lead,.orbit .wv .pics{pointer-events:auto}
+  .orbit .wv .st{order:1;align-self:flex-start;margin:0}
+  .orbit .wv h1{order:2;margin:-6px 0 0;font-size:clamp(28px,8.4vw,40px)}
+  .orbit .wv .in{order:3;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+  .orbit .wv .in li{flex:none;white-space:nowrap}
+  .orbit .wv .acts{order:4;flex-wrap:nowrap;margin:0;gap:8px}
+  .orbit .wv .acts .btn{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;justify-content:center}
+  .orbit .wv .lead{order:5;margin:6px 0 0;font-size:16px}
+  .orbit .wv .pics{order:6}
+  .orbit .wv::before{content:"";display:block;position:absolute;inset:-40px 0 -30px;z-index:-1;background:linear-gradient(transparent,var(--shade) 60px,var(--shade));opacity:.8;pointer-events:none}
+}

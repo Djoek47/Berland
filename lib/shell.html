@@ -8,9 +8,33 @@
 <link rel="icon" href="img/mark-star.png">
 <link rel="preload" href="fonts/geologica-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
+<link rel="modulepreload" href="js/content.js">
+<link rel="modulepreload" href="js/shop.js">
+<link rel="modulepreload" href="js/demos.js">
+<link rel="modulepreload" href="js/live.js">
+<link rel="modulepreload" href="js/universe.js">
+<link rel="modulepreload" href="js/stage.js">
+<link rel="modulepreload" href="js/egg.js">
+<link rel="modulepreload" href="js/world.js">
+<link rel="modulepreload" href="js/splats.js">
+<link rel="modulepreload" href="js/clouds.js">
+<link rel="modulepreload" href="js/glsl.js">
+<link rel="modulepreload" href="js/three.module.min.js">
+<link rel="modulepreload" href="js/three.core.min.js">
 </head>
 <body class="loading">
 <a class="skip" href="#content">Skip to the text</a>
+<div id="intro" aria-hidden="true">
+  <div class="mark">
+    <svg viewBox="0 0 120 156" width="120" height="156">
+      <path class="top" pathLength="1" d="M8 90C8 47 33 6 60 6s52 41 52 84z"/>
+      <path class="bot" pathLength="1" d="M8 90c0 36 22 60 52 60s52-24 52-60z"/>
+      <path class="star" d="M60 66l7 17 17 7-17 7-7 17-7-17-17-7 17-7z"/>
+    </svg>
+    <img src="img/faberland-gold.png" alt="" width="145" height="26">
+    <b><i></i></b>
+  </div>
+</div>
 <canvas id="world" aria-hidden="true"></canvas>
 <div id="labels" aria-hidden="true"></div>
 <header id="top">

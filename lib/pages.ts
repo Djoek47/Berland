@@ -44,7 +44,7 @@ ${HIDDEN.has(id) ? '<meta name="robots" content="noindex">' : `<link rel="canoni
     .replace('<html lang="en">', '<html lang="en" data-live>')
     .replace(/<title>.*?<\/title>\s*<meta name="claude:search"[^>]*>/s, () => head)
     .replace(/(<main id="content"[^>]*>).*?(<\/main>)/s, (_, a, b) => a + words(id) + b)
-    .replace(/<noscript>.*?<\/noscript>/s, "<noscript><style>#load{display:none}.words{position:static!important;width:auto!important;height:auto!important;clip-path:none!important;padding:24px 5vw 80px}</style></noscript>")
+    .replace(/<noscript>.*?<\/noscript>/s, "<noscript><style>#load,#intro{display:none}.words{position:static!important;width:auto!important;height:auto!important;clip-path:none!important;padding:24px 5vw 80px}</style></noscript>")
     .replace(/(href|src)="(img|css|fonts|js)\//g, '$1="/$2/')
     .replace(/href="#([\w-]+)"/g, (m, to) => (to === "content" ? m : `href="${pathOf(to)}"`))
     .replace("</body>", `${stats}</body>`)
