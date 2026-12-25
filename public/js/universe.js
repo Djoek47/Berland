@@ -6,27 +6,27 @@ import { Egg, metal, R } from './egg.js'
 import { loadWorld } from './world.js'
 import { Splats } from './splats.js'
 export const WORLDS = [
-  { id: 'hub-plaza', bin: 'hub', style: 5, tint: '#eef7ff', line: '#ffe2a0', pal: 'dusk' },
-  { id: 'private-room', bin: 'room', style: 1, tint: '#e6e9ee', line: '#ffffff', pal: 'morning' },
-  { id: 'desert', bin: 'desert', style: 1, tint: '#ffe0c0', line: '#ffcf8a', pal: 'desert' },
-  { id: 'city-of-brass', bin: 'brass', style: 0, tint: '#fff0cc', line: '#ffcb55', pal: 'brass' },
-  { id: 'dealership', bin: 'dealer', style: 5, tint: '#dfe6ec', line: '#e8f4ff', pal: 'golden' },
-  { id: 'fashion-district', bin: 'fashion', style: 1, tint: '#ffdfe6', line: '#fff0f2', pal: 'rose' },
-  { id: 'streamer-studio', bin: 'studio', style: 4, tint: '#ffd9d6', line: '#ffb09a', pal: 'stage' },
-  { id: 'christmas-snow-globe', bin: 'snow', style: 0, tint: '#eaf6ff', line: '#ffffff', pal: 'snow' },
-  { id: 'library', bin: 'library', style: 3, tint: '#d9f2df', line: '#ffdf8a', pal: 'forest' },
-  { id: 'museum', bin: 'museum', style: 2, tint: '#dcebf8', line: '#d8f3ff', pal: 'pearl' },
+  { id: 'hub-plaza', bin: 'hub', style: 5, tint: '#fff3da', line: '#ffe2a0', pal: 'dusk' },
+  { id: 'private-room', bin: 'room', style: 1, tint: '#dfe8fb', line: '#d8e4ff', pal: 'morning' },
+  { id: 'desert', bin: 'desert', style: 1, tint: '#ffe0bd', line: '#ffc27a', pal: 'desert' },
+  { id: 'city-of-brass', bin: 'brass', style: 0, tint: '#ffe3da', line: '#ffcb55', pal: 'brass' },
+  { id: 'dealership', bin: 'dealer', style: 5, tint: '#ffe4e0', line: '#ffd2cc', pal: 'golden' },
+  { id: 'fashion-district', bin: 'fashion', style: 1, tint: '#ffe2dc', line: '#fff0e4', pal: 'rose' },
+  { id: 'streamer-studio', bin: 'studio', style: 4, tint: '#e9defc', line: '#cdb4ff', pal: 'stage' },
+  { id: 'christmas-snow-globe', bin: 'snow', style: 0, tint: '#ecf6ff', line: '#ffffff', pal: 'snow' },
+  { id: 'library', bin: 'library', style: 6, enamel: true, shell: 'libshell', tint: '#fff3dc', line: '#ffdf8a', pal: 'golden' },
+  { id: 'museum', bin: 'museum', style: 2, tint: '#e8eefb', line: '#c8dcff', pal: 'pearl' },
   // the seven that come later: they load only when the ring or their own page shows them
   { id: 'oak-forest', bin: 'forest', style: 3, tint: '#dff2d4', line: '#d8f0a0', pal: 'forest' },
-  { id: 'shooting-range', bin: 'range', style: 5, tint: '#d8e8f0', line: '#a8e4ff', pal: 'noon' },
-  { id: 'garden', bin: 'garden', style: 1, tint: '#ffe4f0', line: '#ffc4de', pal: 'morning' },
-  { id: 'new-years-countdown', bin: 'newyear', style: 4, tint: '#dcdcff', line: '#ffd880', pal: 'party' },
-  { id: 'aurora-glass', bin: 'aurora', style: 2, tint: '#d4fff2', line: '#a8ffe6', pal: 'aurora' },
-  { id: 'sky-falls', bin: 'falls', style: 0, tint: '#ffeed4', line: '#ffe0a0', pal: 'golden' },
-  { id: 'the-atelier', bin: 'atelier', style: 0, tint: '#d4f4ea', line: '#ffcf60', pal: 'brass' },
+  { id: 'shooting-range', bin: 'range', style: 5, tint: '#dfe6fb', line: '#b8c8ff', pal: 'noon' },
+  { id: 'garden', bin: 'garden', style: 1, tint: '#e2f6ea', line: '#ffc4de', pal: 'morning' },
+  { id: 'new-years-countdown', bin: 'newyear', style: 4, tint: '#dbe2f8', line: '#ffd880', pal: 'party' },
+  { id: 'aurora-glass', bin: 'aurora', style: 2, tint: '#d8f6f2', line: '#c4b8ff', pal: 'aurora' },
+  { id: 'sky-falls', bin: 'falls', style: 0, tint: '#d8f4f4', line: '#ffe9b8', pal: 'golden' },
+  { id: 'the-atelier', bin: 'atelier', style: 0, tint: '#ecdcfa', line: '#ffcf60', pal: 'brass' },
 ]
 export const FIRST = 10, N = WORLDS.length
-const HERO = [[-31, 15, -16, .5], [31, -6, 6, .42], [41, 17, -34, .62], [-47, -4, -40, .66], [-22, -13, 16, .3], [18, 26, -72, .7], [-84, 25, -100, .95], [78, 6, -92, .95], [22, -16, 20, .2], [-12, 30, -90, .6]]
+const HERO = [[-31, 15, -16, .5], [31, -6, 6, .42], [22, -16, 20, .2], [-47, -4, -40, .66], [-22, -13, 16, .3], [18, 26, -72, .7], [-84, 25, -100, .95], [78, 6, -92, .95], [41, 17, -34, .62], [-12, 30, -90, .6]]
 const RING = 64, SC = .62, lerp = (a, b, k) => a + (b - a) * k, ease = (r, dt) => 1 - Math.exp(-r * dt)
 export class Universe {
   constructor(canvas, tier) {
@@ -51,7 +51,7 @@ export class Universe {
   give(e, w) { e.setWorld(w); e.wm.uniforms.uSh.value = this.noShadow.depthTexture; if (this.tier > 1) e.bakeShadow(this.stage.r, e === this.city ? (this.tier > 2 ? 2048 : 1536) : 1024) }
   loadRest() { // near the camera first
     return WORLDS.slice(0, FIRST).reduce((p, w, i) => p.then(() => loadWorld(w.bin)).then(d => { const e = this.eggs[i]; if (e.world) return; this.give(e, d); e.s.grow = 0 }).catch(() => {}), Promise.resolve()) }
-  async need(i) { const e = this.eggs[i]; if (e && !e.world) { const d = await loadWorld(WORLDS[i].bin).catch(() => null); if (d && !e.world) { this.give(e, d); e.s.grow = 0 } } }
+  async need(i) { const e = this.eggs[i]; if (e && !e.world) { const d = await loadWorld(WORLDS[i].bin).catch(() => null); if (d && !e.world) { this.give(e, d); e.s.grow = 0 } } if (WORLDS[i]?.shell && this.tier > 1 && !e.real) { const d = await loadWorld(WORLDS[i].shell).catch(() => null); if (d) e.setShell(d) } }
   buildTraffic(h) {
     const g = new THREE.BufferGeometry(), P = [], N = [], T = [], I = []; const box = (x, y, z, w, hh, d, t, tp = 1) => { const v = [[-1, 0], [1, 0], [1, 1], [-1, 1]]; const f = [[0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0], [0, 1, 0]]; for (const n of f) { const o = P.length / 3; for (const [a, b] of v) { let q; if (n[1]) q = [a * w / 2 * tp, hh, (b * 2 - 1) * -d / 2 * tp]; else { const s = b ? tp : 1; q = n[2] ? [a * n[2] * w / 2 * s, b * hh, n[2] * d / 2 * s] : [n[0] * w / 2 * s, b * hh, -a * n[0] * d / 2 * s] } P.push(x + q[0], y + q[1], z + q[2]); N.push(...n); T.push(t) } I.push(o, o + 1, o + 2, o, o + 2, o + 3) } }
     const loft = (R, na, t) => { const o = P.length / 3, S = (v, e) => Math.sign(v) * Math.abs(v) ** e; for (const [z, w, y0, h] of R) for (let k = 0; k <= na; k++) { const a = (k / na - .5) * Math.PI; P.push(S(Math.sin(a), .55) * w, y0 + h * Math.abs(Math.cos(a)) ** .55, z); N.push(0, 0, 0); T.push(t) } const W = na + 1, u = new THREE.Vector3(), v = new THREE.Vector3(), q = i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]; for (let r = 0; r < R.length - 1; r++) for (let k = 0; k < na; k++) { const a = o + r * W + k, f = [a, a + W, a + 1, a + 1, a + W, a + W + 1]; I.push(...f); const A = q(a), B = q(a + 1), C = q(a + W), D = q(a + W + 1); u.set(D[0] - A[0], D[1] - A[1], D[2] - A[2]); v.set(C[0] - B[0], C[1] - B[1], C[2] - B[2]); u.cross(v).normalize(); for (const i of [a, a + 1, a + W, a + W + 1]) { N[i * 3] -= u.x; N[i * 3 + 1] -= u.y; N[i * 3 + 2] -= u.z } } }

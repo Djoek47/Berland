@@ -10,14 +10,17 @@ export const totalCents = (price, term) => Math.round(price * TERMS[term][0] * (
 // That world's page then gets a "See the real place" button: the camera flies into the egg and the real place opens up. Only a still works too.
 // "video" is an MP4 (H.264, 16:9, no sound needed), "still" a WebP or JPG of the same moment.
 export const FOOTAGE = {}
+// Pictures of an egg that has been designed: name of the file in img/<world>/ (name.webp and a small name-s.webp) and what it shows.
+export const PICS = { library: [["day", "The whole egg by day, with its lid open."], ["night", "At night the lid closes and the book lights the glass from inside."], ["book", "The open book. Its windows are set like lines of type."], ["hall", "The reading hall, with six rings of shelves."], ["hall-night", "The same hall at night."], ["arrival", "Where you arrive, at the foot of the red bookmark."], ["oak", "Story time, under the great oak."], ["above", "The city from above."], ["cut", "The egg cut in half, with the vault under the lake."]] }
 export const PAGES = {
  "worlds": {
   "title": "Worlds",
   "h1": "Seventeen worlds.",
-  "lead": "Each world is an egg with its own place inside. The Hub Plaza has a portal to each of the others.",
+  "lead": "Each world is an egg with its own place inside. The Hub has a portal to each of the others.",
   "note": "Worlds are still being designed and built, so details can change.",
   "actions": [],
   "sections": [
+{"h": "The first egg is designed", "p": "", "blocks": [{"band": "img/library/day.webp", "alt": "The Library egg, open in the clouds: a tower like an open book, a red ribbon and a green glass shell", "p": "The Library is an open book 89 metres tall, inside an egg of stained glass.", "a": [["Fly into The Library", "worlds-library"]]}]},
    {
     "h": "The first ten",
     "p": "Being designed and built now.",
@@ -27,7 +30,7 @@ export const PAGES = {
        {
         "k": "planned",
         "s": "Planned",
-        "t": "Hub Plaza",
+        "t": "The Hub",
         "b": "Where everyone arrives.",
         "m": "Look inside",
         "a": "worlds-hub-plaza"
@@ -35,7 +38,7 @@ export const PAGES = {
        {
         "k": "planned",
         "s": "Planned",
-        "t": "Private Room",
+        "t": "Room 101",
         "b": "A room that is yours.",
         "m": "Look inside",
         "a": "worlds-private-room"
@@ -43,7 +46,7 @@ export const PAGES = {
        {
         "k": "building",
         "s": "Being built",
-        "t": "Desert Egg",
+        "t": "The Desert",
         "b": "The driving world.",
         "m": "Look inside",
         "a": "worlds-desert"
@@ -51,7 +54,7 @@ export const PAGES = {
        {
         "k": "planned",
         "s": "Planned",
-        "t": "City of Brass",
+        "t": "The City of Brass",
         "b": "A city of riddles.",
         "m": "Look inside",
         "a": "worlds-city-of-brass"
@@ -59,7 +62,7 @@ export const PAGES = {
        {
         "k": "planned",
         "s": "Planned",
-        "t": "Dealership",
+        "t": "The Dealership",
         "b": "Used and classic cars.",
         "m": "Look inside",
         "a": "worlds-dealership"
@@ -67,7 +70,7 @@ export const PAGES = {
        {
         "k": "planned",
         "s": "Planned",
-        "t": "Fashion District",
+        "t": "The Fashion District",
         "b": "Clothes and brand stores.",
         "m": "Look inside",
         "a": "worlds-fashion-district"
@@ -75,7 +78,7 @@ export const PAGES = {
        {
         "k": "planned",
         "s": "Planned",
-        "t": "Streamer Studio",
+        "t": "Streamer World",
         "b": "Broadcast from inside.",
         "m": "Look inside",
         "a": "worlds-streamer-studio"
@@ -83,14 +86,14 @@ export const PAGES = {
        {
         "k": "planned",
         "s": "Planned",
-        "t": "Christmas Snow Globe",
+        "t": "The Snow Globe",
         "b": "A winter market in a globe.",
         "m": "Look inside",
         "a": "worlds-christmas-snow-globe"
        },
        {
-        "k": "planned",
-        "s": "Planned",
+        "k": "building",
+        "s": "Being built",
         "t": "The Library",
         "b": "Free books, read together.",
         "m": "Look inside",
@@ -117,7 +120,7 @@ export const PAGES = {
        {
         "k": "later",
         "s": "Coming later",
-        "t": "Oak Forest",
+        "t": "The Oak Forest",
         "b": "A quiet road through the trees.",
         "m": "Look inside",
         "a": "worlds-oak-forest"
@@ -125,7 +128,7 @@ export const PAGES = {
        {
         "k": "later",
         "s": "Coming later",
-        "t": "Shooting Range",
+        "t": "Nine Rings",
         "b": "Lanes, targets and a score.",
         "m": "Look inside",
         "a": "worlds-shooting-range"
@@ -141,7 +144,7 @@ export const PAGES = {
        {
         "k": "later",
         "s": "Coming later",
-        "t": "New Year's Countdown",
+        "t": "The Last Second",
         "b": "Midnight, all together.",
         "m": "Look inside",
         "a": "worlds-new-years-countdown"
@@ -187,8 +190,9 @@ export const PAGES = {
   ]
  },
  "worlds-hub-plaza": {
-  "title": "World: Hub Plaza",
-  "h1": "Hub Plaza",
+  "idea": "A flower of light with seventeen ribs, one for each world. Your rib lights up and leads you to its portal.",
+  "title": "World: The Hub",
+  "h1": "The Hub",
   "lead": "The first place you land. It shows you around and has one portal to each of the other worlds.",
   "note": "",
   "actions": [],
@@ -216,7 +220,7 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Next: Private Room",
+    "Next: Room 101",
     "worlds-private-room"
    ],
    [
@@ -226,8 +230,9 @@ export const PAGES = {
   ]
  },
  "worlds-private-room": {
-  "title": "World: Private Room",
-  "h1": "Private Room",
+  "idea": "A glass cube on a cliff of air. The room behind its door is far bigger than the house.",
+  "title": "World: Room 101",
+  "h1": "Room 101",
   "lead": "An apartment with a terrace over the clouds. Only the key holder and their guests get in.",
   "note": "",
   "actions": [],
@@ -254,7 +259,7 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Next: Desert Egg",
+    "Next: The Desert",
     "worlds-desert"
    ],
    [
@@ -264,8 +269,9 @@ export const PAGES = {
   ]
  },
  "worlds-desert": {
-  "title": "World: Desert Egg",
-  "h1": "Desert Egg",
+  "idea": "A driving road of fifty corners, tied in a knot across real desert hills.",
+  "title": "World: The Desert",
+  "h1": "The Desert",
   "lead": "A closed loop of fifty corners through desert hills, inspired by the great mountain roads.",
   "note": "",
   "actions": [],
@@ -292,7 +298,7 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Next: City of Brass",
+    "Next: The City of Brass",
     "worlds-city-of-brass"
    ],
    [
@@ -302,8 +308,9 @@ export const PAGES = {
   ]
  },
  "worlds-city-of-brass": {
-  "title": "World: City of Brass",
-  "h1": "City of Brass",
+  "idea": "A brass city that runs like a clock, where the streets are the riddle.",
+  "title": "World: The City of Brass",
+  "h1": "The City of Brass",
   "lead": "Streets and gates that hide enigmas. Solve the first one to win the Brass Blade, a sword you keep in Faberland.",
   "note": "",
   "actions": [],
@@ -330,7 +337,7 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Next: Dealership",
+    "Next: The Dealership",
     "worlds-dealership"
    ],
    [
@@ -340,8 +347,9 @@ export const PAGES = {
   ]
  },
  "worlds-dealership": {
-  "title": "World: Dealership",
-  "h1": "Dealership",
+  "idea": "One long ribbon that is floor, wall and roof, with cars parked all the way round.",
+  "title": "World: The Dealership",
+  "h1": "The Dealership",
   "lead": "A glass showroom. Walk around each car, open its doors, and find the real one it is linked to.",
   "note": "",
   "actions": [],
@@ -368,7 +376,7 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Next: Fashion District",
+    "Next: The Fashion District",
     "worlds-fashion-district"
    ],
    [
@@ -378,8 +386,9 @@ export const PAGES = {
   ]
  },
  "worlds-fashion-district": {
-  "title": "World: Fashion District",
-  "h1": "Fashion District",
+  "idea": "A flagship store shaped like a ball gown, and its train is the runway.",
+  "title": "World: The Fashion District",
+  "h1": "The Fashion District",
   "lead": "A curved street of storefronts around a runway, with Faberland's own store at the head of it.",
   "note": "",
   "actions": [],
@@ -406,7 +415,7 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Next: Streamer Studio",
+    "Next: Streamer World",
     "worlds-streamer-studio"
    ],
    [
@@ -416,8 +425,9 @@ export const PAGES = {
   ]
  },
  "worlds-streamer-studio": {
-  "title": "World: Streamer Studio",
-  "h1": "Streamer Studio",
+  "idea": "A city under a sky of live screens, where every streamer has a house of their own.",
+  "title": "World: Streamer World",
+  "h1": "Streamer World",
   "lead": "A stage with soft light and a camera your viewers see through, with seats for a live audience.",
   "note": "",
   "actions": [],
@@ -444,7 +454,7 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Next: Christmas Snow Globe",
+    "Next: The Snow Globe",
     "worlds-christmas-snow-globe"
    ],
    [
@@ -454,8 +464,9 @@ export const PAGES = {
   ]
  },
  "worlds-christmas-snow-globe": {
-  "title": "World: Christmas Snow Globe",
-  "h1": "Christmas Snow Globe",
+  "idea": "A village inside a snow globe, with a tree you can slide down.",
+  "title": "World: The Snow Globe",
+  "h1": "The Snow Globe",
   "lead": "Snow falls only inside the egg. At night it is a snow globe, by day a bright winter market.",
   "note": "",
   "actions": [],
@@ -494,7 +505,7 @@ export const PAGES = {
  "worlds-library": {
   "title": "World: The Library",
   "h1": "The Library",
-  "lead": "A tall reading hall with books that are free to share, and books given by the people who hold their rights.",
+  "lead": "An open book 89 metres tall, standing in a lake of ink. You walk in along the page that fell out, under a red silk bookmark.",
   "note": "",
   "actions": [],
   "sections": [
@@ -503,16 +514,12 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "Fifty free books to start with",
-       "Story time and book clubs",
-       "A donation desk, with every book checked by a person"
-      ]
+      "list": ["A reading hall with free books to start with","A red bookmark that shows you the way in","Story time under a great oak","A ring road, and a letterbox you walk into"]
      },
      {
       "status": [
-       "planned",
-       "Planned"
+       "building",
+       "Being built"
       ]
      }
     ]
@@ -530,6 +537,7 @@ export const PAGES = {
   ]
  },
  "worlds-museum": {
+  "idea": "A shell that adds a room each time it needs one, each bigger than the last.",
   "title": "World: The Museum",
   "h1": "The Museum",
   "lead": "Works that museums already share for free, then living artists who say yes.",
@@ -558,7 +566,7 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Next: Oak Forest",
+    "Next: The Oak Forest",
     "worlds-oak-forest"
    ],
    [
@@ -568,8 +576,9 @@ export const PAGES = {
   ]
  },
  "worlds-oak-forest": {
-  "title": "World: Oak Forest",
-  "h1": "Oak Forest",
+  "idea": "A quiet forest with a real road through it, and a lodge that grew instead of being built.",
+  "title": "World: The Oak Forest",
+  "h1": "The Oak Forest",
   "lead": "A forest road built like a real one, made for slow drives, low flying and an evening at the lodge.",
   "note": "",
   "actions": [],
@@ -596,7 +605,7 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Next: Shooting Range",
+    "Next: Nine Rings",
     "worlds-shooting-range"
    ],
    [
@@ -606,8 +615,9 @@ export const PAGES = {
   ]
  },
  "worlds-shooting-range": {
-  "title": "World: Shooting Range",
-  "h1": "Shooting Range",
+  "idea": "A target you can walk into. The building is nine rings, and you play from the middle.",
+  "title": "World: Nine Rings",
+  "h1": "Nine Rings",
   "lead": "Pick a lane, aim and compare scores. What you use here stays here, so it never reaches the streets or the stores.",
   "note": "",
   "actions": [],
@@ -644,6 +654,7 @@ export const PAGES = {
   ]
  },
  "worlds-garden": {
+  "idea": "A glass flower that opens in the morning, with a garden that helps you breathe.",
   "title": "World: The Garden",
   "h1": "The Garden",
   "lead": "Giant flowers, winding paths and a pond, for classes and quiet talks with other people.",
@@ -672,7 +683,7 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Next: New Year's Countdown",
+    "Next: The Last Second",
     "worlds-new-years-countdown"
    ],
    [
@@ -682,8 +693,9 @@ export const PAGES = {
   ]
  },
  "worlds-new-years-countdown": {
-  "title": "World: New Year's Countdown",
-  "h1": "New Year's Countdown",
+  "idea": "An arena built around one second.",
+  "title": "World: The Last Second",
+  "h1": "The Last Second",
   "lead": "A night square with a giant clock. Everyone counts down together, the egg opens at twelve and the fireworks start.",
   "note": "",
   "actions": [],
@@ -721,6 +733,7 @@ export const PAGES = {
   ]
  },
  "worlds-aurora-glass": {
+  "idea": "Thirteen splinters of ice on a mirror, under a moving green sky.",
   "title": "World: Aurora Glass",
   "h1": "Aurora Glass",
   "lead": "Thin towers of glass and ice around a frozen lake, with northern lights moving across the open sky.",
@@ -759,6 +772,7 @@ export const PAGES = {
   ]
  },
  "worlds-sky-falls": {
+  "idea": "Five islands at five heights, with rivers falling off the edge of the world.",
   "title": "World: Sky Falls",
   "h1": "Sky Falls",
   "lead": "Floating islands at golden hour, with rivers that run over the rim and fall into the clouds.",
@@ -797,6 +811,7 @@ export const PAGES = {
   ]
  },
  "worlds-the-atelier": {
+  "idea": "The inside of a jewelled egg, where new worlds are made and shown.",
   "title": "World: The Atelier",
   "h1": "The Atelier",
   "lead": "The inside of a jewelled egg: gold, enamel and slow clockwork. New worlds and collections are shown here first.",
@@ -825,7 +840,7 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Next: Hub Plaza",
+    "Next: The Hub",
     "worlds-hub-plaza"
    ],
    [
@@ -902,7 +917,7 @@ export const PAGES = {
         "s": "Planned",
         "t": "Your own room",
         "b": "Let guests in with your key.",
-        "m": "The Private Room",
+        "m": "Room 101",
         "a": "worlds-private-room"
        },
        {
@@ -988,8 +1003,8 @@ export const PAGES = {
         "k": "building",
         "s": "Being built",
         "t": "Between worlds",
-        "b": "A ring of portals in the Hub Plaza, and one back home in every egg.",
-        "m": "The Hub Plaza",
+        "b": "A ring of portals in the Hub, and one back home in every egg.",
+        "m": "The Hub",
         "a": "worlds-hub-plaza"
        },
        {
@@ -1069,7 +1084,7 @@ export const PAGES = {
        {
         "k": "planned",
         "s": "Planned",
-        "t": "The Private Room",
+        "t": "Room 101",
         "b": "An apartment with a terrace over the clouds. Your key opens it, and guests come in with you.",
         "m": "Look inside",
         "a": "worlds-private-room"
@@ -1408,7 +1423,7 @@ export const PAGES = {
         "s": "Being built",
         "t": "The mountain loop",
         "b": "Fifty corners in the desert, and a clock at the finish.",
-        "m": "The Desert Egg",
+        "m": "The Desert",
         "a": "worlds-desert"
        },
        {
@@ -1416,7 +1431,7 @@ export const PAGES = {
         "s": "Planned",
         "t": "The trading floor",
         "b": "Argue about markets as loudly as you like. Nothing is bought or sold there.",
-        "m": "The Hub Plaza",
+        "m": "The Hub",
         "a": "worlds-hub-plaza"
        },
        {
@@ -1432,7 +1447,7 @@ export const PAGES = {
         "s": "Coming later",
         "t": "The range",
         "b": "Lanes, targets that reset and a score board.",
-        "m": "The Shooting Range",
+        "m": "Nine Rings",
         "a": "worlds-shooting-range"
        }
       ]
@@ -1481,7 +1496,7 @@ export const PAGES = {
         "s": "Planned",
         "t": "Live from the Studio",
         "b": "Sit in the stands while a streamer performs in front of you.",
-        "m": "The Streamer Studio",
+        "m": "Streamer World",
         "a": "worlds-streamer-studio"
        },
        {
@@ -1503,7 +1518,7 @@ export const PAGES = {
        {
         "k": "later",
         "s": "Coming later",
-        "t": "New Year's Countdown",
+        "t": "The Last Second",
         "b": "One clock, one crowd, and fireworks when the egg opens at midnight.",
         "m": "Look inside",
         "a": "worlds-new-years-countdown"
@@ -1627,7 +1642,7 @@ export const PAGES = {
         "s": "Planned",
         "t": "Faberland's own store",
         "b": "At the head of the Fashion District.",
-        "m": "Fashion District",
+        "m": "The Fashion District",
         "a": "worlds-fashion-district"
        },
        {
@@ -2022,7 +2037,7 @@ export const PAGES = {
         "s": "Being built",
         "t": "The Desert loop",
         "b": "Fifty corners through dry hills.",
-        "m": "The Desert Egg",
+        "m": "The Desert",
         "a": "worlds-desert"
        },
        {
@@ -2038,7 +2053,7 @@ export const PAGES = {
         "s": "Coming later",
         "t": "The forest road",
         "b": "Slow, green and quiet, with a bridge over the creek.",
-        "m": "Oak Forest",
+        "m": "The Oak Forest",
         "a": "worlds-oak-forest"
        }
       ]
@@ -2231,7 +2246,7 @@ export const PAGES = {
         "s": "Planned",
         "t": "Things for your room",
         "b": "Furniture, lights and art for the walls of your own place.",
-        "m": "The Private Room",
+        "m": "Room 101",
         "a": "worlds-private-room"
        },
        {
@@ -3267,7 +3282,7 @@ export const PAGES = {
        {
         "k": "planned",
         "s": "Planned",
-        "t": "Arrive at the Hub Plaza",
+        "t": "Arrive at the Hub",
         "b": "The pavilion shows you how to move and what is open.",
         "m": ""
        },
@@ -3534,7 +3549,7 @@ export const PAGES = {
      {
       "list": [
        "Clear some floor, and sit down if you prefer.",
-       "Start in the Hub Plaza and walk before you fly.",
+       "Start in the Hub and walk before you fly.",
        "Take a break the moment you feel unwell. The city will still be there."
       ]
      }
@@ -4055,7 +4070,7 @@ export const PAGES = {
         "k": "planned",
         "s": "Planned",
         "t": "The first ten worlds",
-        "b": "From the Hub Plaza to the Museum.",
+        "b": "From the Hub to the Museum.",
         "m": "See the worlds",
         "a": "worlds"
        },
@@ -4164,10 +4179,11 @@ export const PAGES = {
  "showcase": {
   "title": "Pictures",
   "h1": "What it looks like.",
-  "lead": "Pictures from the current VR build. It is still changing.",
+  "lead": "The design of the first egg, and pictures from the current VR build. All of it is still changing.",
   "note": "",
   "actions": [],
   "sections": [
+{"h": "The first egg: The Library", "p": "The design of the first world, by day and at night.", "blocks": [{"pics": "library"}]},
    {
     "h": "Inside a store",
     "p": "",

@@ -27,20 +27,20 @@ function decode(buf) {
 }
 const VERT = /* glsl */`
 ${COMMON}
-attribute vec2 aN,aUv; attribute vec4 aDay,aNight,aCol; uniform vec3 uMn,uSz; uniform mat4 uShM; uniform mat3 uPartN; uniform mat4 uPart; uniform float uGrow;
+attribute vec2 aN,aUv; attribute vec4 aDay,aNight,aCol; uniform vec3 uMn,uSz; uniform mat4 uShM; uniform mat3 uPartN; uniform mat4 uPart; uniform float uGrow,uMir;
 varying vec3 vP,vN,vW,vDay,vNight,vC; varying vec2 vUv; varying float vSun,vM,vK; varying vec4 vSh;
 void main(){
   vec3 p=uMn+position*uSz; vec3 n=vec3(aN.x,1.-abs(aN.x)-abs(aN.y),aN.y); if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x<0.?-1.:1.,n.z<0.?-1.:1.); n=normalize(n);
   vM=floor(aCol.a*255.+.5); vK=aNight.a*255.; vUv=aUv/512.;
   if(vM==6.) p.xz+=vec2(sin(uTime*1.3+p.x*2.+p.y*4.),cos(uTime*1.1+p.z*2.3))*.012*smoothstep(.05,.8,p.y);
   p=(uPart*vec4(p,1.)).xyz; n=uPartN*n;
-  float d=length(p.xz); float g=smoothstep(d*.075,d*.075+.3,uGrow); if(p.y>.03) p.y=.03+(p.y-.03)*(g*(1.+.12*sin(g*3.1416)));
+  float d=length(p.xz); float g=smoothstep(d*.075,d*.075+.3,uGrow); float gy=g*(1.+.12*sin(g*3.1416)); if(p.y>.03) p.y=.03+(p.y-.03)*gy;
   vP=p; vC=aCol.rgb*aCol.rgb; vDay=aDay.rgb*aDay.rgb*2.; vNight=aNight.rgb*aNight.rgb*3.; vSun=aDay.a;
-  vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=n; vSh=uShM*vec4(p,1.); gl_Position=projectionMatrix*viewMatrix*w; }`
+  if(uMir>.5) p.y=-p.y; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=n; vSh=uShM*vec4(p,1.); gl_Position=projectionMatrix*viewMatrix*w; }`
 const FRAG = /* glsl */`
 ${COMMON}
 precision highp sampler2DShadow;
-uniform sampler2DShadow uSh; uniform float uShOn,uDay,uFog,uSeed; uniform vec3 uSunL; uniform mat3 uNM; uniform vec3 uSunCol,uAmb; uniform float uPick; uniform vec4 uPickR;
+uniform sampler2DShadow uSh; uniform float uShOn,uDay,uFog,uSeed,uMir,uTwo; uniform vec3 uSunL; uniform mat3 uNM; uniform vec3 uSunCol,uAmb; uniform float uPick; uniform vec4 uPickR;
 varying vec3 vP,vN,vW,vDay,vNight,vC; varying vec2 vUv; varying float vSun,vM,vK; varying vec4 vSh;
 layout(location=0) out highp vec4 oC;
 // filtered window mask: 1 inside the pane
@@ -58,7 +58,7 @@ vec3 room(vec2 uv,vec2 cell,vec3 vd,vec3 n,float deep,float seed,out float lamp)
 float shadow(){ vec3 s=vSh.xyz/vSh.w*.5+.5; if(uShOn<.5||s.x<0.||s.x>1.||s.y<0.||s.y>1.) return vSun; float a=0.; vec2 t=1./vec2(textureSize(uSh,0)); float r=h21(gl_FragCoord.xy)*6.28; mat2 R=mat2(cos(r),sin(r),-sin(r),cos(r));
   a+=texture(uSh,vec3(s.xy+R*vec2(1.3,.4)*t,s.z-.0012)); a+=texture(uSh,vec3(s.xy+R*vec2(-.5,1.4)*t,s.z-.0012)); a+=texture(uSh,vec3(s.xy+R*vec2(-1.2,-.7)*t,s.z-.0012)); a+=texture(uSh,vec3(s.xy+R*vec2(.6,-1.3)*t,s.z-.0012)); return a*.25; }
 void main(){
-  int m=int(vM+.5); vec3 n=normalize(vN); vec3 wn=normalize(uNM*n), V=normalize(cameraPosition-vW), ld=transpose(uNM)*(-V); ld=normalize(ld);
+  int m=int(vM+.5); vec3 n=normalize(vN); if(uTwo>.5&&gl_FrontFacing==(uMir>.5)) n=-n; vec3 wn=normalize(uNM*n), V=normalize(cameraPosition-vW)*vec3(1.,uMir>.5?-1.:1.,1.), ld=transpose(uNM)*(-V); ld=normalize(ld);
   vec3 alb=vC, emit=vec3(0.), refl=vec3(0.); float spec=0., rough=.5, metal=0.; float nite=1.-uDay;
   if(m==1){ float style=floor(vK+.5); vec2 cell,gap; vec3 glassC=vec3(.16,.23,.27);
     if(style<.5){cell=vec2(.115,.19);gap=vec2(.1,.13);} else if(style<1.5){cell=vec2(.17,.2);gap=vec2(.42,.42);} else if(style<2.5){cell=vec2(.6,.2);gap=vec2(.02,.42);} else if(style<3.5){cell=vec2(.09,.4);gap=vec2(.34,.1);} else {cell=vec2(.235,.2);gap=vec2(.34,.36);}
@@ -68,6 +68,7 @@ void main(){
     emit+=rm*warm*lit*pn*mix(.05,1.9,nite); alb=mix(vC,glassC*.35,pn); }
   else if(m==7){ vec2 cell=vec2(.42,.33); vec2 w=pane(vUv+vec2(.0,.0),vec2(.42,.33),vec2(.07,.16)); vec2 w2=pane(vUv,vec2(.14,.33),vec2(.06,0.)); float pn=w.x*w.y*mix(1.,w2.x,.7); float lp; vec3 rm=room(vUv,cell,ld,n,.55,floor(vK+.5)+uSeed,lp); float F=.05+.95*pow(1.-max(0.,dot(V,wn)),5.);
     emit+=rm*vec3(1.,.79,.54)*pn*mix(.62,2.3,nite); refl+=env(reflect(-V,wn),.02)*mix(.12,1.,F)*pn*(.3+.7*uDay); alb=mix(vC*.7,vec3(.02),pn); }
+  else if(m==14){ float F=.05+.95*pow(1.-max(0.,dot(V,wn)),5.); refl+=env(reflect(-V,wn),.05)*mix(.16,1.,F)*(.3+.7*uDay); emit+=vec3(1.,.66,.30)*(.75+.5*h21(floor(vP.xz*3.)+floor(vP.y*5.)))*mix(.06,2.7,nite); } // windows that read as words
   else if(m==2){ float F=.08+.92*pow(1.-max(0.,dot(V,wn)),4.); refl+=env(reflect(-V,wn),.02)*(.35+F); alb=vC*.25; }
   else if(m==3){ metal=1.; rough=vK/255.*.8+.12; }
   else if(m==4){ vec2 q=vP.xz*3.; float t=uTime*.35; vec2 g=vec2(vn(q+t)-vn(q+vec2(.12,0.)+t)+.5*(vn(q*2.7-t*1.4)-vn(q*2.7+vec2(.12,0.)-t*1.4)),vn(q+t)-vn(q+vec2(0.,.12)+t)+.5*(vn(q*2.7-t*1.4)-vn(q*2.7+vec2(0.,.12)-t*1.4))); vec3 wn2=normalize(wn+uNM*vec3(g.x,0.,g.y)*.55); float F=.03+.97*pow(1.-max(0.,dot(V,wn2)),5.); refl+=env(reflect(-V,wn2),.03)*F*1.1; alb=vC*(.7+.3*vn(vP.xz*2.)); spec=1.; }
@@ -86,10 +87,11 @@ void main(){
   if(metal>.5){ vec3 rf=reflect(-V,wn); float ao=clamp(dot(vDay,vec3(.4))+.25,0.,1.); vec3 f0=vC; col=(env(rf,rough)*mix(f0,vec3(1.),pow(1.-max(0.,dot(V,wn)),5.)))*ao*(.35+.65*uDay+.3*nite)+f0*L*.35+f0*vNight*nite; }
   else col=alb*L+emit+refl*mix(1.,clamp(dot(vDay,vec3(.5))+.2,0.,1.),.8);
   if(uPick>0.){ vec2 q=abs(vP.xz-uPickR.xy)-uPickR.zw; float d=max(q.x,q.y); float k=smoothstep(.02,-.01,d)*step(.02,vP.y)*uPick; col=mix(col,col*.55+vec3(1.,.62,.08)*(1.1+.35*sin(uTime*3.)),k*.75); }
+  if(uMir>.5) col=col*vec3(.30,.33,.37)+vec3(.002,.004,.008);
   float dist=length(cameraPosition-vW); col=mix(col,mix(uHor,uMid,.35),(1.-exp(-dist*uFog))*.6);
   oC=vec4(col,1.); }`
 export const worldShared = { uniforms: null }
 export function worldMaterial(shared) {
   return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG.replace('precision highp sampler2DShadow;', 'precision highp sampler2DShadow;'),
-    uniforms: { ...shared, uMn: { value: new THREE.Vector3() }, uSz: { value: new THREE.Vector3(1, 1, 1) }, uShM: { value: new THREE.Matrix4() }, uSh: { value: null }, uShOn: { value: 0 }, uDay: { value: 1 }, uFog: { value: .0012 }, uSeed: { value: 0 }, uGrow: { value: 1.5 }, uSunL: { value: new THREE.Vector3(.55, .72, .42).normalize() }, uNM: { value: new THREE.Matrix3() }, uSunCol: { value: new THREE.Color(1.95, 1.62, 1.2) }, uAmb: { value: new THREE.Color(.74, .77, .82) }, uPart: { value: new THREE.Matrix4() }, uPartN: { value: new THREE.Matrix3() }, uPick: { value: 0 }, uPickR: { value: new THREE.Vector4() } } })
+    uniforms: { ...shared, uMn: { value: new THREE.Vector3() }, uSz: { value: new THREE.Vector3(1, 1, 1) }, uShM: { value: new THREE.Matrix4() }, uSh: { value: null }, uShOn: { value: 0 }, uDay: { value: 1 }, uFog: { value: .0012 }, uSeed: { value: 0 }, uGrow: { value: 1.5 }, uSunL: { value: new THREE.Vector3(.55, .72, .42).normalize() }, uNM: { value: new THREE.Matrix3() }, uSunCol: { value: new THREE.Color(1.95, 1.62, 1.2) }, uAmb: { value: new THREE.Color(.74, .77, .82) }, uPart: { value: new THREE.Matrix4() }, uPartN: { value: new THREE.Matrix3() }, uPick: { value: 0 }, uMir: { value: 0 }, uTwo: { value: 0 }, uPickR: { value: new THREE.Vector4() } } })
 }
