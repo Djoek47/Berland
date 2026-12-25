@@ -224,3 +224,12 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:9px;font-wei
   .orbit .wv.more::before{background:linear-gradient(transparent,var(--shade) 50px,var(--shade))}
 }
 @keyframes hint{12%,80%{opacity:.9}}
+
+/* the showcase: everything steps back but the egg */
+#cap{display:none;position:fixed;left:16px;right:16px;bottom:max(84px,env(safe-area-inset-bottom));z-index:15;margin:0;text-align:center;font-size:16px;font-weight:500;color:#fff;text-shadow:0 1px 12px #000,0 0 4px #000;pointer-events:none}
+.touring #cap{display:block}
+.wv h1,.wv .st,.wv .lead,.wv .idea,.wv .in,.wv .pics,.wv .acts .btn,#top{transition:opacity .6s}
+.touring .wv h1,.touring .wv .st,.touring .wv .lead,.touring .wv .idea,.touring .wv .in,.touring .wv .pics,.touring .wv .acts .btn:not(.tourbtn),.touring .wv .hint,.touring #top{opacity:0;pointer-events:none}
+.touring .wv::before,.touring .open::before{opacity:0}
+.tourbtn{min-width:48px;justify-content:center}
+@media(max-width:900px) and (orientation:portrait){.orbit .wv .acts .tourbtn{width:44px;min-width:44px;padding:0}.touring .orbit .wv::before,.touring.orbit .wv::before{opacity:0}.touring #cap{bottom:max(76px,env(safe-area-inset-bottom))}}
