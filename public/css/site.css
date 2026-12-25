@@ -181,43 +181,46 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:9px;font-wei
 @keyframes draw{to{stroke-dashoffset:0}}@keyframes fill{to{fill:rgba(255,194,28,.14)}}@keyframes star{from{opacity:0;transform:scale(0) rotate(-90deg)}to{opacity:1;transform:none}}@keyframes introgone{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#intro{display:none}}
 
-/* phones: one bar at the bottom to get around, and only what is needed on screen */
+/* phones: the egg is the page. Words and buttons only where they are needed */
 #tabs,.wv .more,.wv .hint{display:none}
 @media(max-width:900px){
-  #tabs{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:18;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:5px;border-radius:99px;background:#07121ad9;backdrop-filter:blur(18px);color:#fff}
-  #tabs a{display:grid;place-items:center;min-height:44px;border-radius:99px;font-size:14px;font-weight:500;text-decoration:none}
-  #tabs a[aria-current]{background:#ffc62a;color:#221500}
-  .menuopen #tabs{display:none}
-  #lid span{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:nowrap}#lid i{display:none}
-  #lid,#burger{font-size:14px;padding:0 13px}
-  .open,.beat .txt,.beat.right .txt{padding-bottom:96px}
-  .beat.hero .txt{padding-bottom:96px}.hero .lead{display:none}
-  .open .acts .btn:not(.go),.beat .acts .btn:not(.go){background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding:0 10px}
-  .pick{padding-bottom:88px!important}
-  footer{padding-bottom:90px!important}
-  .mapui{padding-bottom:90px!important}
-  #toast,#load{bottom:88px}
+  #tabs{position:fixed;left:50%;translate:-50% 0;width:min(300px,calc(100% - 40px));bottom:max(10px,env(safe-area-inset-bottom));z-index:18;display:grid;grid-template-columns:repeat(4,1fr);padding:4px;border-radius:99px;background:#07121ab3;backdrop-filter:blur(18px);color:#fff}
+  #tabs a{display:grid;place-items:center;min-height:42px;border-radius:99px;font-size:13px;font-weight:500;text-decoration:none}
+  #tabs a[aria-current]{background:#ffffff26}
+  .menuopen #tabs,.orbit #tabs{display:none}
+  #lid{display:none}#burger{font-size:14px;padding:0 13px}
+  .open,.beat .txt,.beat.right .txt{padding-bottom:84px}
+  .beat.hero .txt{padding-bottom:84px}.beat.hero .lead,.beat.hero .acts .btn.go{display:none}
+  .beat.hero h1{font-size:30px;text-align:center;margin-inline:auto}.beat.hero .acts{justify-content:center}
+  .open .acts .btn:not(.go),.beat:not(.hero) .acts .btn:not(.go){background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding:0 10px}
+  .ringhead,[data-ln]{display:none}
+  .pick{padding-bottom:80px!important}
+  footer{padding-bottom:84px!important}
+  .mapui{padding-bottom:84px!important}
+  #toast,#load{bottom:80px}
 }
 @media(max-width:900px) and (orientation:portrait){
-  .orbit .stagepage{justify-content:flex-start;padding:64vh 0 96px;padding-top:64svh;pointer-events:none}
-  .orbit .wv{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:0 16px;pointer-events:none}
+  .orbit .stagepage{justify-content:flex-end;padding:0 0 max(18px,env(safe-area-inset-bottom));pointer-events:none}
+  .orbit .stagepage:has(.wv.more){padding-top:62vh;padding-top:62svh}
+  .orbit .wv{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:0 16px;pointer-events:none}
   .orbit .wv>div:first-child{display:contents}
-  .orbit .wv .st,.orbit .wv h1,.orbit .wv .in,.orbit .wv .acts,.orbit .wv .lead,.orbit .wv .idea,.orbit .wv .pics{pointer-events:auto}
-  .orbit .wv .st{order:1;align-self:flex-start;margin:0}
-  .orbit .wv h1{order:2;margin:-6px 0 0;font-size:clamp(28px,8.4vw,40px)}
-  .orbit .wv .in{order:3;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:0 -16px;padding:0 16px;scrollbar-width:none}
-  .orbit .wv .in li{flex:none;white-space:nowrap}
-  .orbit .wv .acts{order:4;flex-wrap:nowrap;margin:0;gap:8px}
-  .orbit .wv .acts .btn{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;justify-content:center}
-  .orbit .wv .acts .btn.go{flex:1}
-  .orbit .wv .more{display:inline-flex;align-items:center;order:2}
-  .orbit .wv .acts .all{display:none}
-  .orbit .wv .hint{display:block;position:absolute;left:0;right:0;top:-30px;text-align:center;font-size:13px;opacity:0;animation:hint 5s 1.5s}
-  .orbit .wv .lead,.orbit .wv .idea,.orbit .wv .pics{display:none}
-  .orbit .wv.more .lead{display:block;order:5;margin:6px 0 0;font-size:16px}
-  .orbit .wv.more .idea{display:block;order:6;margin:0}
-  .orbit .wv.more .pics{display:grid;order:7}
-  .orbit .wv{position:relative}
-  .orbit .wv::before{content:"";display:block;position:absolute;inset:-30px 0 -100px;z-index:-1;background:linear-gradient(transparent,var(--shade) 50px,var(--shade));opacity:.75;pointer-events:none}
+  .orbit .wv h1,.orbit .wv .acts .btn,.orbit .wv .in,.orbit .wv .lead,.orbit .wv .idea,.orbit .wv .pics{pointer-events:auto}
+  .orbit .wv h1{order:1;flex:1;min-width:0;margin:0;font-size:22px;line-height:1.15}
+  .orbit .wv .acts{order:2;display:flex;flex-wrap:nowrap;margin:0;gap:8px}
+  .orbit .wv .more{display:inline-flex;align-items:center}
+  .orbit .wv .acts .btn{min-height:44px;font-size:14px;padding:0 15px;white-space:nowrap}
+  .orbit .wv .acts .next{order:3;width:44px;padding:0;justify-content:center;font-size:0}.orbit .wv .acts .next::after{content:"→";font-size:20px}
+  .orbit .wv .st,.orbit .wv .in,.orbit .wv .lead,.orbit .wv .idea,.orbit .wv .pics,.orbit .wv .acts .all,.orbit .wv .acts [data-film]{display:none}
+  .orbit .wv.more .acts{order:9;width:100%;flex-wrap:wrap}
+  .orbit .wv.more .acts .all,.orbit .wv.more .acts [data-film]{display:inline-flex;align-items:center}
+  .orbit .wv.more .st{display:flex;order:0;width:100%;margin:0}
+  .orbit .wv.more .lead{display:block;order:3;margin:0;font-size:16px}
+  .orbit .wv.more .in{display:flex;order:4;width:calc(100% + 32px);overflow-x:auto;gap:8px;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+  .orbit .wv.more .in li{flex:none;white-space:nowrap}
+  .orbit .wv.more .idea{display:block;order:5;margin:0;width:100%}
+  .orbit .wv.more .pics{display:grid;order:6}
+  .orbit .wv .hint{display:block;position:absolute;left:0;right:0;top:-34px;text-align:center;font-size:13px;opacity:0;animation:hint 5s 1.5s}
+  .orbit .wv::before{content:"";display:block;position:absolute;inset:-24px 0 -40px;z-index:-1;background:linear-gradient(transparent,var(--shade));opacity:.7;pointer-events:none}
+  .orbit .wv.more::before{background:linear-gradient(transparent,var(--shade) 50px,var(--shade))}
 }
 @keyframes hint{12%,80%{opacity:.9}}
