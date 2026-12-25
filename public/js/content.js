@@ -4896,8 +4896,8 @@ export const PAGES = {
  },
  "testers": {
   "title": "Testers: password",
-  "h1": "Tester access",
-  "lead": "",
+  "h1": "Tester access.",
+  "lead": "Enter the password you were sent and the Windows build is yours to download.",
   "note": "",
   "actions": [],
   "sections": [],
