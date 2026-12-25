@@ -27,7 +27,7 @@ function decode(buf) {
 }
 const VERT = /* glsl */`
 ${COMMON}
-attribute vec2 aN,aUv; attribute vec4 aDay,aNight,aCol; uniform vec3 uMn,uSz; uniform mat4 uShM; uniform mat3 uPartN; uniform mat4 uPart; uniform float uGrow,uMir;
+attribute vec2 aN,aUv; attribute vec4 aDay,aNight,aCol; uniform vec3 uMn,uSz; uniform mat4 uShM; uniform mat3 uPartN; uniform mat4 uPart; uniform float uGrow,uMir,uTwo;
 varying vec3 vP,vN,vW,vDay,vNight,vC; varying vec2 vUv; varying float vSun,vM,vK; varying vec4 vSh;
 void main(){
   vec3 p=uMn+position*uSz; vec3 n=vec3(aN.x,1.-abs(aN.x)-abs(aN.y),aN.y); if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x<0.?-1.:1.,n.z<0.?-1.:1.); n=normalize(n);
@@ -36,7 +36,7 @@ void main(){
   p=(uPart*vec4(p,1.)).xyz; n=uPartN*n;
   float d=length(p.xz); float g=smoothstep(d*.075,d*.075+.3,uGrow); float gy=g*(1.+.12*sin(g*3.1416)); if(p.y>.03) p.y=.03+(p.y-.03)*gy;
   vP=p; vC=aCol.rgb*aCol.rgb; vDay=aDay.rgb*aDay.rgb*2.; vNight=aNight.rgb*aNight.rgb*3.; vSun=aDay.a;
-  if(uMir>.5) p.y=-p.y; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=n; vSh=uShM*vec4(p,1.); gl_Position=projectionMatrix*viewMatrix*w; }`
+  if(uMir>.5) p.y=-p.y; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=n; vSh=uShM*vec4(p+n*uTwo*.045,1.); /* thin sheets step off their own shadow */ gl_Position=projectionMatrix*viewMatrix*w; }`
 const FRAG = /* glsl */`
 ${COMMON}
 precision highp sampler2DShadow;

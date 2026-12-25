@@ -11,16 +11,16 @@ export const totalCents = (price, term) => Math.round(price * TERMS[term][0] * (
 // "video" is an MP4 (H.264, 16:9, no sound needed), "still" a WebP or JPG of the same moment.
 export const FOOTAGE = {}
 // Pictures of an egg that has been designed: name of the file in img/<world>/ (name.webp and a small name-s.webp) and what it shows.
-export const PICS = { library: [["day", "The whole egg by day, with its lid open."], ["night", "At night the lid closes and the book lights the glass from inside."], ["book", "The open book. Its windows are set like lines of type."], ["hall", "The reading hall, with six rings of shelves."], ["hall-night", "The same hall at night."], ["arrival", "Where you arrive, at the foot of the red bookmark."], ["oak", "Story time, under the great oak."], ["above", "The city from above."], ["cut", "The egg cut in half, with the vault under the lake."]] }
+export const PICS = {"library": [["day", "The whole egg by day, with its lid open."], ["night", "At night the lid closes and the book lights the glass from inside."], ["book", "The open book. Its windows are set like lines of type."], ["hall", "The reading hall, with six rings of shelves."], ["hall-night", "The same hall at night."], ["arrival", "Where you arrive, at the foot of the red bookmark."], ["oak", "Story time, under the great oak."], ["above", "The city from above."], ["cut", "The egg cut in half, with the vault under the lake."]], "hub-plaza": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a01", "The Seventeen. Landmark and signpost: each rib lights to guide you to its world."], ["a02", "The Sunflower. One portal for each other egg, name and preview on each."], ["a05", "The Shouting Bowl. Trading floor: loud market talk, no real trades. The bell rings when everyone agrees, so nearly never."], ["a10", "Notice Stalk. What's on today, in every egg."], ["a03", "The Question Mark. Help desk. From the air the building is a question mark, and the desk is its dot."], ["a04", "The Handshake. Wallet and key desk. Two arms almost touch, and light closes the gap when your wallet links."], ["a06", "The Nine Doors. Rooms to own or rent. Eight open with a key. The ninth is painted on, or so it seems."], ["a07", "The Unwrapping. Parcel hall: collect orders and open boxes on a stage."], ["a08", "Valet Under the Seeds. Parking for 34 cars on two decks, up a spiral."], ["n01", "The Seventeen, at night."], ["n01", "The Seventeen, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "private-room": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a01", "The Door. Your key opens it, your guest list applies, everyone else rings."], ["a02", "The Cube Within. Living space for the owner and guests."], ["a04", "The Wall of You. Shows what you own: clothes, cars, rewards."], ["a03", "The Terrace. Beauty, and drinks with friends."], ["a05", "The Lift. Your car rises into the room."], ["a06", "The Hatch. Parcels arrive here, and you unwrap them at the table."], ["a07", "The Fitting Mirror. Try on what you bought."], ["n02", "The Cube Within, at night."], ["n04", "The Wall of You, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "desert": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a01", "The Slipstream. Pit, start and finish, lap times, test drives from the Dealership."], ["a03", "First Leaf: The Staircase. Eleven hairpins."], ["a05", "Third Leaf: The Spine. Blind crests along the ridge."], ["a07", "The Sundial. Lookout. Its 55 m needle shades the hour."], ["a02", "The Knot. The road, one endless line with eleven hairpins on its first leaf."], ["a04", "Second Leaf: The Sweep. Fast curves of 200 m and more."], ["a06", "Nine Rings Range. Your existing shooting range, now with targets at 9 distances."], ["a08", "The Mirage. A joke and an enigma: the petrol station."], ["a09", "Last Billboard. Three giant panels you drive into, each opening in a store's garage."], ["n01", "The Slipstream, at night."], ["n02", "The Knot, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "city-of-brass": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a01", "The Square. Arrival, and where solvers gather."], ["a02", "The Clock Gate. The first enigma."], ["a06", "The Vault. Holds the Brass Blade. Lets in only those who solved it."], ["a07", "Liar's Row. Two identical houses. One doorman always lies."], ["a03", "Fountain of Brass Fish. Beauty, and a clue."], ["a04", "Lantern Bazaar. Two small stores, and a clue."], ["a05", "The Golden Arch. Beauty, and a clue."], ["a08", "Museum of Failed Keys. A joke: every wrong key, with its excuse."], ["a09", "Clockmaker's Shop. Sells watches and small machines."], ["n02", "The Clock Gate, at night."], ["n04", "Lantern Bazaar, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "dealership": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a14", "The Leap. The building itself: the landmark you see from far away, and the roof over everything."], ["a01", "The Endless Garage. Holds every car of every maker, and never fills up."], ["a04", "Floating Cars. The brand you picked circles above you, so you can compare."], ["a05", "The One-Sided Road. 14 cars on a road with one side that circles the Leap, some upside down."], ["a02", "The Landing. Where the car you chose builds itself out of small hexagons."], ["a03", "The Comb of Names. Pick any brand: touch its cell and its cars come up."], ["a06", "The Shrinking Gate. Cars come in here: each hoop makes them smaller."], ["a07", "Five Turntables. Walk round, open every door, change the paint. The Landing is the sixth."], ["a08", "Five Listing Posts. The real car behind each one: year, facts, link."], ["n01", "The Endless Garage, at night."], ["n02", "The Landing, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "fashion-district": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a01", "The Gown. Faberland's own flagship: the collections, and fittings on your own measurements."], ["a02", "The Train. The runway for shows and new drops. The silk train of the dress."], ["a03", "The Size Room. Faberland's shoe resale store. Enter your size, and only your pairs push out of the walls."], ["a13", "The Emperor's Shop. A joke and an enigma."], ["a04", "Unemployed. A tower that called in sick and lies on a pillow."], ["a05", "The Unboxing. Packaging and parcels: orders arrive, get wrapped, and open on a stage."], ["a06", "The Grand Boulevard. Independent houses such as Hermès and Chanel. The cruising road for cars."], ["a07", "Seven Streets. The brand museums, by owner group. Each has its own building, its story, stands for its biggest hits and a door to its real website."], ["a08", "Three Crescents. The second row, facing the gardens: sport, street, everyday and Chinese houses."], ["n01", "The Gown, at night."], ["n02", "The Train, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "streamer-studio": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a01", "The Iris. Main stage. Opens when someone goes live."], ["a02", "Tower One. Wall of live streams: games."], ["a05", "Four Streets. 34 houses, each built for one streamer: their room, their jokes, their shop."], ["a09", "Stunt Ring. Cars, bikes and bad ideas."], ["a03", "Tower Two. Wall of live streams: talk and real life."], ["a04", "Tower Three. Wall of live streams: music and sport."], ["a06", "The Snack Street. What streamers sell: cereal, drinks, snacks, clothes, shoes."], ["a07", "Go Live Desk. Anyone can book the stage or a booth."], ["a08", "Green Room. Quiet, voice off, for guests."], ["n01", "The Iris, at night."], ["n05", "Four Streets, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "christmas-snow-globe": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a01", "The Tree. Centrepiece. A lift inside, a sled run outside."], ["a02", "The Market. Six stalls for gifts and merch."], ["a03", "Mirror Rink. Skating."], ["a08", "Complaints to Santa. A joke: a very long queue rope, and nobody in it."], ["a04", "Gift House. A new gift each day."], ["a05", "Sled Hill. A second, slower run."], ["a06", "The Sorting Office. Parcels, wrapped by machines that sing."], ["a07", "Snowball Fort. Mini game, two teams."], ["a09", "Eleven Eleven. The wish bell."], ["n01", "The Tree, at night."], ["n02", "The Market, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "museum": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a01", "Rooms 1 to 9. Free masterpieces, by theme, starting with Light."], ["a02", "Rooms 10 to 16. Living artists who said yes."], ["a04", "The Curl. Sculpture garden in the middle."], ["a09", "The Guard. Enigma."], ["a03", "Room 17. Always empty. You draw on the walls."], ["a05", "Study Room. Talks and classes."], ["a06", "The Gift Shop You Must Exit Through. The joke is the name. Prints on merch."], ["a07", "Art Handling. Parking, deliveries, drive-in panel."], ["a08", "Nine Vaults. Private collections, with a key."], ["n02", "Rooms 10 to 16, at night."], ["n04", "The Curl, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "oak-forest": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a01", "The Crown Lodge. Meeting place around a fire, for voice chat."], ["a02", "The Forest Road. Slow drives and convoys."], ["a03", "The Twist. Bridge over the creek shaped as two strands that never touch."], ["a04", "The Needle Tower. Lookout and flying start."], ["a05", "The Hollow. The zombie game, for one or many."], ["a06", "Ranger Post. Rents bikes, bows and torches."], ["a07", "The Post Oak. Parcels, delivered to a hole in a tree."], ["a08", "Drive-in. Films and trailers from the car. Screens are the adverts."], ["a09", "Four Clearings. Picnic, music, stargazing, silence."], ["n01", "The Crown Lodge, at night."], ["n02", "The Forest Road, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "shooting-range": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a01", "The Bullseye. Main range, shooting outwards from the centre."], ["a02", "The Armoury. Pick a pistol, rifle, bow, spear or blade."], ["a03", "Long Shot. Targets far out over the clouds, up to 233 m."], ["a06", "Darts Pub. Darts, and loud opinions."], ["a04", "The Dojo. Swords and spears."], ["a05", "Scoreboard. Today's best, squad against squad."], ["a07", "Silent Cup. A joke: the trophy for missing every time."], ["n01", "The Bullseye, at night."], ["n01", "The Bullseye, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "garden": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a01", "The Lotus. Yoga, breathing and quiet classes with a teacher."], ["a04", "The Breathing Hill. The ground rises and falls at six breaths a minute."], ["a05", "Canopy Perch. View and flying start."], ["a10", "Shy Corner. The plant that listens."], ["a02", "The Pond. Group sessions by the water."], ["a03", "Eight Paths. A guided plant walk."], ["a06", "Tea for Nine. Talk with strangers, one pot at a time."], ["a07", "The Potting Shed. Shop: seeds, plants, real garden things."], ["a08", "The Weeping Wall. Leave a worry, and the water washes it off."], ["n01", "The Lotus, at night."], ["n02", "The Pond, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "new-years-countdown": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a01", "The Flat Clock. Counts down from the server's clock, for everyone at once."], ["a03", "Three Terraces. Views and voice zones: friends, squad, everyone."], ["a04", "Twelve Barges. Fireworks, off the rim."], ["a05", "Wish Wall. Leave a short wish, kept with your account."], ["a02", "The Riser. Twelve-sided lantern that lifts at midnight."], ["a06", "Regret Shredder. A joke with a use: feed it last year."], ["a07", "Time Zone Bar. Another midnight every hour."], ["a08", "The Encore Gate. Portal home, and parcels."], ["a09", "Drop-off. Cars until eleven."], ["n01", "The Flat Clock, at night."], ["n02", "The Riser, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "aurora-glass": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, open under the northern lights."], ["a01", "The Longest Shard. Landmark. A lift of light to a room at the top."], ["a03", "The Mirror. Skating on the sky."], ["a04", "The Observatory. Stargazing with a guide."], ["a07", "Ice Hotel. Nine rooms to rent for a night."], ["a02", "Twelve Shards. Galleries, music rooms and three rooms to rent."], ["a05", "The Warm Room. The only fire for miles."], ["a06", "The Echo. Say something kind and it comes back in another language."], ["a08", "Lost Mittens. A joke: one of every pair, sold singly."], ["n01", "The Longest Shard, at night."], ["n03", "The Mirror, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "sky-falls": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a01", "Four. Arrival island, four faces."], ["a04", "Twelve. The temple with the riddle."], ["a06", "Falls Lookout. Glass floor past the rim, over the biggest fall."], ["a07", "Behind the Water. The hidden cave."], ["a02", "Six. The village: cafe, shop, rooms to rent."], ["a03", "Eight. The arena: flying races start here."], ["a05", "Twenty. The great island, forest and the road."], ["a08", "Six Bridges. Walking routes, each sways a little."], ["a09", "Barrel Service. A joke: rides over the falls. Nobody has complained."], ["n02", "Six, at night."], ["n04", "Twelve, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "the-atelier": [["day", "The whole egg by day, with its lid open."], ["night", "The same egg at night, lit from inside."], ["a01", "The Reveal. Turntable where new eggs, cars and clothes are shown."], ["a03", "The Clock Heart. Beauty. Chimes on the hour."], ["a04", "The Long Spiral. Every past collection, in order."], ["a05", "Egg Bench. Try your own egg: size, enamel, idea."], ["a02", "Magic Square. The floor, and the enigma."], ["a06", "The Setters. Watch craftspeople and machines at work."], ["a07", "First Edition. The shop for the newest collection."], ["a08", "Archive of Bad Ideas. A joke, and useful: drafts that didn't make it, with reasons."], ["a09", "Car Lift. New cars arrive here."], ["n01", "The Reveal, at night."], ["n03", "The Clock Heart, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]], "ever-mall": [["day", "The whole egg by day."], ["night", "The same egg at night, lit from inside."], ["a01", "The Crossing. Where the two loops of the 8 meet. Directory and meeting point."], ["a13", "The Upper Spirals. Every other shop for homes and machines, two spirals that climb into the lid."], ["a14", "The Lower Spirals. Books, sport, garden, pets, music, art, then the rest, two spirals that sink into the shell."], ["a15", "The Thread. The lift. One glass pipe through the middle of the egg."], ["a02", "Loop West: Home. The biggest furniture shops, then kitchens, beds and light. IKEA is the first name on the list."], ["a03", "Loop East: Machines. The biggest shops for fridges, washers, then electronics."], ["a04", "Room to Try. Put a sofa or fridge in a room of your own size."], ["a05", "See It at Home. Sends the item to your phone, real size, in your own room."], ["a06", "The Cold Street. Fridges you can open, and one that leads somewhere."], ["n02", "Loop West: Home, at night."], ["n12", "The Drum, at night."], ["above", "The egg from above."], ["cut", "The egg cut in half."]]}
 export const PAGES = {
  "worlds": {
   "title": "Worlds",
-  "h1": "Seventeen worlds.",
+  "h1": "Eighteen worlds.",
   "lead": "Each world is an egg with its own place inside. The Hub has a portal to each of the others.",
   "note": "Worlds are still being designed and built, so details can change.",
   "actions": [],
   "sections": [
-{"h": "The first egg is designed", "p": "", "blocks": [{"band": "img/library/day.webp", "alt": "The Library egg, open in the clouds: a tower like an open book, a red ribbon and a green glass shell", "p": "The Library is an open book 89 metres tall, inside an egg of stained glass.", "a": [["Fly into The Library", "worlds-library"]]}]},
+{"h": "Every egg is designed", "p": "", "blocks": [{"band": "img/dealership/day.webp", "alt": "The Dealership egg, open in the clouds: a white car 52 metres long leaping out of a red and grey shell", "p": "Each world has its own building that could stand nowhere else. The Dealership is a car in the middle of a leap.", "a": [["Fly into The Dealership", "worlds-dealership"], ["All the pictures", "showcase"]]}]},
    {
     "h": "The first ten",
     "p": "Being designed and built now.",
@@ -112,7 +112,7 @@ export const PAGES = {
     ]
    },
    {
-    "h": "Then seven more",
+    "h": "Then eight more",
     "p": "They show as locked eggs until they open.",
     "blocks": [
      {
@@ -172,7 +172,15 @@ export const PAGES = {
         "b": "A clockwork workshop inside an egg.",
         "m": "Look inside",
         "a": "worlds-the-atelier"
-       }
+       },
+        {
+         "k": "later",
+         "s": "Coming later",
+         "t": "The Ever Mall",
+         "b": "A mall with no last floor.",
+         "m": "Look inside",
+         "a": "worlds-ever-mall"
+        }
       ]
      }
     ]
@@ -190,10 +198,10 @@ export const PAGES = {
   ]
  },
  "worlds-hub-plaza": {
-  "idea": "A flower of light with seventeen ribs, one for each world. Your rib lights up and leads you to its portal.",
+  "idea": "A flower of light 89 metres tall with seventeen ribs, one for each world. The portals around it stand like seeds in a sunflower.",
   "title": "World: The Hub",
   "h1": "The Hub",
-  "lead": "The first place you land. It shows you around and has one portal to each of the other worlds.",
+  "lead": "The first place you land. One rib of the flower lights up in the colour of the world you want, and its line leads you to the right portal.",
   "note": "",
   "actions": [],
   "sections": [
@@ -202,12 +210,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "A ring of portals",
-       "A pavilion that teaches the basics",
-       "A trading floor for loud market talk, with no real trades",
-       "A notice tower for events and new stores"
-      ]
+      "list": ["The Seventeen, a flower that shows you the way", "The Sunflower, with a portal to every world", "The Shouting Bowl, for loud market talk with no real trades", "The Notice Stalk, with what's on today"]
      },
      {
       "status": [
@@ -230,10 +233,10 @@ export const PAGES = {
   ]
  },
  "worlds-private-room": {
-  "idea": "A glass cube on a cliff of air. The room behind its door is far bigger than the house.",
+  "idea": "A glass house 13 metres wide on a cliff of air. The room behind its door is 55 metres long.",
   "title": "World: Room 101",
   "h1": "Room 101",
-  "lead": "An apartment with a terrace over the clouds. Only the key holder and their guests get in.",
+  "lead": "A single door on a pier in the clouds. Only the key holder and their guests get in.",
   "note": "",
   "actions": [],
   "sections": [
@@ -242,11 +245,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "An apartment and terrace",
-       "A door that opens for your key",
-       "A wall that shows things you own"
-      ]
+      "list": ["The Door, which knows your key", "The Cube Within, your living space", "The Wall of You, with the things you own", "The Eleventh Room, which isn't on the plan"]
      },
      {
       "status": [
@@ -269,10 +268,10 @@ export const PAGES = {
   ]
  },
  "worlds-desert": {
-  "idea": "A driving road of fifty corners, tied in a knot across real desert hills.",
+  "idea": "From the air the road is one endless line with three leaves: hairpins, fast curves and a high ridge.",
   "title": "World: The Desert",
   "h1": "The Desert",
-  "lead": "A closed loop of fifty corners through desert hills, inspired by the great mountain roads.",
+  "lead": "You drive out of the pit into low sun, and the whole road lies in front of you, tied in a knot across real desert hills.",
   "note": "",
   "actions": [],
   "sections": [
@@ -281,11 +280,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "A loop of fifty corners",
-       "A start and finish pit",
-       "An oasis, and low flying over it"
-      ]
+      "list": ["The Slipstream, for the start, the finish and your lap times", "The Staircase, eleven hairpins in a row", "The Spine, blind crests along the ridge", "The Sundial, a lookout that shades the hour"]
      },
      {
       "status": [
@@ -308,7 +303,7 @@ export const PAGES = {
   ]
  },
  "worlds-city-of-brass": {
-  "idea": "A brass city that runs like a clock, where the streets are the riddle.",
+  "idea": "A brass city that runs like a clock, where the streets are the riddle. When the hour strikes, the whole city moves one notch.",
   "title": "World: The City of Brass",
   "h1": "The City of Brass",
   "lead": "Streets and gates that hide enigmas. Solve the first one to win the Brass Blade, a sword you keep in Faberland.",
@@ -320,11 +315,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "A square with a clock gate",
-       "Streets to search, step by step",
-       "A vault behind the gate"
-      ]
+      "list": ["The Square, where solvers meet", "The Clock Gate, the first enigma", "The Vault, for those who solved it", "Liar's Row, where one doorman always lies"]
      },
      {
       "status": [
@@ -347,11 +338,11 @@ export const PAGES = {
   ]
  },
  "worlds-dealership": {
-  "idea": "One long ribbon that is floor, wall and roof, with cars parked all the way round.",
+  "idea": "The car has 126 ribs, one for each maker. Every floor of the garage is a little smaller than the one above it, so there is room for every car.",
   "title": "World: The Dealership",
   "h1": "The Dealership",
-  "lead": "A glass showroom. Walk around each car, open its doors, and find the real one it is linked to.",
-  "note": "",
+  "lead": "A white car 52 metres long, caught in the middle of a leap out of the egg. Under it is a garage with no last floor.",
+  "note": "Faberland isn't partnered with any brand shown here.",
   "actions": [],
   "sections": [
    {
@@ -359,11 +350,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "Cars on turntables",
-       "Doors that open, and paint you can change",
-       "A link to each real car"
-      ]
+      "list": ["The Leap, a building shaped as a car", "The Endless Garage, floor under floor", "Floating cars, to compare what you picked", "The One-Sided Road, once around the building"]
      },
      {
       "status": [
@@ -386,11 +373,11 @@ export const PAGES = {
   ]
  },
  "worlds-fashion-district": {
-  "idea": "A flagship store shaped like a ball gown, and its train is the runway.",
+  "idea": "The gown is Faberland's own store, and its silk train is the runway. No two doors on the street match.",
   "title": "World: The Fashion District",
   "h1": "The Fashion District",
-  "lead": "A curved street of storefronts around a runway, with Faberland's own store at the head of it.",
-  "note": "",
+  "lead": "A luxury quarter of 180 small museums, one for each fashion house, around a flagship shaped as a ball gown.",
+  "note": "Faberland isn't partnered with any brand shown here.",
   "actions": [],
   "sections": [
    {
@@ -398,11 +385,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "Faberland's flagship store",
-       "Brand stores along both sides",
-       "A fitting mirror"
-      ]
+      "list": ["The Gown, Faberland's flagship", "The Train, a runway for shows and new drops", "The Size Room, where only shoes in your size push out of the wall", "The Emperor's Shop, which looks empty"]
      },
      {
       "status": [
@@ -425,11 +408,11 @@ export const PAGES = {
   ]
  },
  "worlds-streamer-studio": {
-  "idea": "A city under a sky of live screens, where every streamer has a house of their own.",
+  "idea": "A city under a sky of live screens, where every streamer has a house that could only be theirs.",
   "title": "World: Streamer World",
   "h1": "Streamer World",
-  "lead": "A stage with soft light and a camera your viewers see through, with seats for a live audience.",
-  "note": "",
+  "lead": "You come up in the pit of a huge camera eye. Ten blades open above you when someone goes live.",
+  "note": "Faberland isn't partnered with any brand shown here.",
   "actions": [],
   "sections": [
    {
@@ -437,11 +420,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "A stage, a big screen and an audience",
-       "A camera that sends the picture to OBS",
-       "A mode that hides player names"
-      ]
+      "list": ["The Iris, the main stage", "Three towers of live streams", "Four streets with 34 houses", "The Stunt Ring, for cars and bad ideas"]
      },
      {
       "status": [
@@ -464,7 +443,7 @@ export const PAGES = {
   ]
  },
  "worlds-christmas-snow-globe": {
-  "idea": "A village inside a snow globe, with a tree you can slide down.",
+  "idea": "A village around a tree 89 metres tall. The tree is one ribbon wound eleven times, and the ribbon is the sled run.",
   "title": "World: The Snow Globe",
   "h1": "The Snow Globe",
   "lead": "Snow falls only inside the egg. At night it is a snow globe, by day a bright winter market.",
@@ -476,11 +455,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "A giant tree",
-       "Market stalls",
-       "An ice rink and a sled run"
-      ]
+      "list": ["The Tree, with a lift inside and a sled run outside", "The Market, six stalls for gifts", "The Mirror Rink", "Complaints to Santa, a very long queue with nobody in it"]
      },
      {
       "status": [
@@ -537,10 +512,10 @@ export const PAGES = {
   ]
  },
  "worlds-museum": {
-  "idea": "A shell that adds a room each time it needs one, each bigger than the last.",
+  "idea": "Seventeen rooms wind outwards in a golden spiral, each bigger than the last by the same ratio, with a garden in the curl.",
   "title": "World: The Museum",
   "h1": "The Museum",
-  "lead": "Works that museums already share for free, then living artists who say yes.",
+  "lead": "You start in the smallest room, with one painting. The next room is bigger. By the ninth you need to look up.",
   "note": "",
   "actions": [],
   "sections": [
@@ -549,11 +524,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "An atrium and a first room",
-       "Living artists who say yes",
-       "Talks and guided tours"
-      ]
+      "list": ["Rooms 1 to 9, with works that are free for everyone", "Rooms 10 to 16, for living artists who say yes", "The Curl, a sculpture garden in the middle", "The Guard, who knows something"]
      },
      {
       "status": [
@@ -579,7 +550,7 @@ export const PAGES = {
   "idea": "A quiet forest with a real road through it, and a lodge that grew instead of being built.",
   "title": "World: The Oak Forest",
   "h1": "The Oak Forest",
-  "lead": "A forest road built like a real one, made for slow drives, low flying and an evening at the lodge.",
+  "lead": "You step out of a hollow oak into green light. Somewhere below there is a stream, and one car.",
   "note": "",
   "actions": [],
   "sections": [
@@ -588,11 +559,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "A road loop with a creek bridge",
-       "A lodge with a fire to talk around",
-       "A ranger tower above the trees"
-      ]
+      "list": ["The Crown Lodge, with a fire to talk around", "The Forest Road, for slow drives", "The Twist, a bridge over the creek", "The Needle Tower, above the trees"]
      },
      {
       "status": [
@@ -615,7 +582,7 @@ export const PAGES = {
   ]
  },
  "worlds-shooting-range": {
-  "idea": "A target you can walk into. The building is nine rings, and you play from the middle.",
+  "idea": "A target you can walk into. The building is nine rings, each a little lower than the last, and you play from the middle.",
   "title": "World: Nine Rings",
   "h1": "Nine Rings",
   "lead": "Pick a lane, aim and compare scores. What you use here stays here, so it never reaches the streets or the stores.",
@@ -627,11 +594,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "An indoor hall with lanes",
-       "Targets that reset and a score board",
-       "An outdoor lane over the clouds"
-      ]
+      "list": ["The Bullseye, the main range", "The Armoury, where you pick your gear", "Long Shot, with targets far out over the clouds", "The Darts Pub"]
      },
      {
       "status": [
@@ -654,10 +617,10 @@ export const PAGES = {
   ]
  },
  "worlds-garden": {
-  "idea": "A glass flower that opens in the morning, with a garden that helps you breathe.",
+  "idea": "A lotus of sixteen glass petals up to 34 metres tall, with a garden of things that help you breathe.",
   "title": "World: The Garden",
   "h1": "The Garden",
-  "lead": "Giant flowers, winding paths and a pond, for classes and quiet talks with other people.",
+  "lead": "You wake on moss. The pond is still, and the glass flower opens as you stand.",
   "note": "",
   "actions": [],
   "sections": [
@@ -666,11 +629,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "A glasshouse for yoga and breathing classes",
-       "A stage by the pond",
-       "A plant trail and a perch in the canopy"
-      ]
+      "list": ["The Lotus, for yoga and quiet classes", "The Breathing Hill, which rises and falls six times a minute", "The Canopy Perch, for the view", "The Shy Corner, with a plant that listens"]
      },
      {
       "status": [
@@ -693,10 +652,10 @@ export const PAGES = {
   ]
  },
  "worlds-new-years-countdown": {
-  "idea": "An arena built around one second.",
+  "idea": "An arena built around one second. The crowd stands on the numbers, and at midnight a twelve-sided lantern rises.",
   "title": "World: The Last Second",
   "h1": "The Last Second",
-  "lead": "A night square with a giant clock. Everyone counts down together, the egg opens at twelve and the fireworks start.",
+  "lead": "You are on a roof at night with everyone you know. Below you, a clock as wide as a square is counting down.",
   "note": "",
   "actions": [],
   "sections": [
@@ -705,12 +664,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "One clock for everyone",
-       "Terraces on three levels",
-       "Fireworks from the rim",
-       "A wall for your wish"
-      ]
+      "list": ["The Flat Clock, one count for everyone", "Three terraces: friends, squad, everyone", "Twelve barges of fireworks off the rim", "The Wish Wall"]
      },
      {
       "status": [
@@ -733,10 +687,10 @@ export const PAGES = {
   ]
  },
  "worlds-aurora-glass": {
-  "idea": "Thirteen splinters of ice on a mirror, under a moving green sky.",
+  "idea": "Thirteen splinters of ice on a mirror, under a moving green sky. No two faces of a tower are parallel.",
   "title": "World: Aurora Glass",
   "h1": "Aurora Glass",
-  "lead": "Thin towers of glass and ice around a frozen lake, with northern lights moving across the open sky.",
+  "lead": "Silence. You are standing on stars, because the lake shows the whole sky.",
   "note": "",
   "actions": [],
   "sections": [
@@ -745,11 +699,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "Skating on a mirror lake",
-       "A spire that glows with the lights",
-       "An observatory with a sky guide"
-      ]
+      "list": ["The Longest Shard, with a room at the top", "The Mirror, for skating on the sky", "The Observatory, with a sky guide", "The Ice Hotel, nine rooms for a night"]
      },
      {
       "status": [
@@ -772,10 +722,10 @@ export const PAGES = {
   ]
  },
  "worlds-sky-falls": {
-  "idea": "Five islands at five heights, with rivers falling off the edge of the world.",
+  "idea": "Five islands at five heights, each cut from one of the five perfect solids, with rivers falling over the edge.",
   "title": "World: Sky Falls",
   "h1": "Sky Falls",
-  "lead": "Floating islands at golden hour, with rivers that run over the rim and fall into the clouds.",
+  "lead": "A glass floor. Under your feet the river leaves the world and becomes cloud.",
   "note": "",
   "actions": [],
   "sections": [
@@ -784,11 +734,7 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
-      "list": [
-       "Five islands and rope bridges",
-       "A glass platform over the biggest fall",
-       "A temple with a riddle"
-      ]
+      "list": ["Four, the island where you arrive", "Twelve, a temple with a riddle", "The Falls Lookout, a glass floor past the rim", "The cave behind the water"]
      },
      {
       "status": [
@@ -811,10 +757,10 @@ export const PAGES = {
   ]
  },
  "worlds-the-atelier": {
-  "idea": "The inside of a jewelled egg, where new worlds are made and shown.",
+  "idea": "Nine gears in the ratio of a magic square turn a single golden heart, and a gallery climbs the shell in one spiral.",
   "title": "World: The Atelier",
   "h1": "The Atelier",
-  "lead": "The inside of a jewelled egg: gold, enamel and slow clockwork. New worlds and collections are shown here first.",
+  "lead": "You arrive inside the jewel, and gears the size of houses turn above you. New worlds and collections are shown here first.",
   "note": "",
   "actions": [],
   "sections": [
@@ -823,10 +769,46 @@ export const PAGES = {
     "p": "",
     "blocks": [
      {
+      "list": ["The Reveal, a turning stage", "The Clock Heart, which chimes on the hour", "The Long Spiral, with every past collection", "The Egg Bench, where you try your own egg"]
+     },
+     {
+      "status": [
+       "later",
+       "Coming later"
+      ]
+     }
+    ]
+   }
+  ],
+  "end": [
+   [
+    "Next: The Ever Mall",
+    "worlds-ever-mall"
+   ],
+   [
+    "All worlds",
+    "worlds"
+   ]
+  ]
+ },
+ "worlds-ever-mall": {
+  "idea": "The whole egg is a mall for everything except fashion. The main court is a figure of eight, and from it the shops climb and sink without end, each turn a little smaller than the last.",
+  "title": "World: The Ever Mall",
+  "h1": "The Ever Mall",
+  "lead": "You land between the two halves of a glass egg. Shops curl away above you and below you, and you can't find the last one.",
+  "note": "Faberland isn't partnered with any brand shown here.",
+  "actions": [],
+  "sections": [
+   {
+    "h": "What's inside",
+    "p": "",
+    "blocks": [
+     {
       "list": [
-       "A turning stage for unveilings",
-       "A gallery that climbs the shell",
-       "A clock that chimes, and hides a puzzle"
+       "The Crossing, in the middle of the 8",
+       "The Upper Spirals, climbing into the lid",
+       "The Lower Spirals, sinking into the shell",
+       "The Thread, a glass lift through it all"
       ]
      },
      {
@@ -3739,7 +3721,7 @@ export const PAGES = {
        {
         "k": "building",
         "s": "Being built",
-        "t": "Seventeen eggs",
+        "t": "Eighteen eggs",
         "b": "Every world is an egg: a driving desert, a city of riddles, a library, a museum and more.",
         "m": "See the worlds",
         "a": "worlds",
@@ -4183,7 +4165,24 @@ export const PAGES = {
   "note": "",
   "actions": [],
   "sections": [
-{"h": "The first egg: The Library", "p": "The design of the first world, by day and at night.", "blocks": [{"pics": "library"}]},
+{"h": "The Dealership", "p": "", "blocks": [{"pics": "dealership"}]},
+{"h": "The Ever Mall", "p": "", "blocks": [{"pics": "ever-mall"}]},
+{"h": "The Fashion District", "p": "", "blocks": [{"pics": "fashion-district"}]},
+{"h": "The Library", "p": "", "blocks": [{"pics": "library"}]},
+{"h": "The Hub", "p": "", "blocks": [{"pics": "hub-plaza"}]},
+{"h": "Room 101", "p": "", "blocks": [{"pics": "private-room"}]},
+{"h": "The Desert", "p": "", "blocks": [{"pics": "desert"}]},
+{"h": "The City of Brass", "p": "", "blocks": [{"pics": "city-of-brass"}]},
+{"h": "Streamer World", "p": "", "blocks": [{"pics": "streamer-studio"}]},
+{"h": "The Snow Globe", "p": "", "blocks": [{"pics": "christmas-snow-globe"}]},
+{"h": "The Museum", "p": "", "blocks": [{"pics": "museum"}]},
+{"h": "The Oak Forest", "p": "", "blocks": [{"pics": "oak-forest"}]},
+{"h": "Nine Rings", "p": "", "blocks": [{"pics": "shooting-range"}]},
+{"h": "The Garden", "p": "", "blocks": [{"pics": "garden"}]},
+{"h": "The Last Second", "p": "", "blocks": [{"pics": "new-years-countdown"}]},
+{"h": "Aurora Glass", "p": "", "blocks": [{"pics": "aurora-glass"}]},
+{"h": "Sky Falls", "p": "", "blocks": [{"pics": "sky-falls"}]},
+{"h": "The Atelier", "p": "", "blocks": [{"pics": "the-atelier"}]},
    {
     "h": "Inside a store",
     "p": "",

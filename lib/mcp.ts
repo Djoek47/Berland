@@ -13,7 +13,7 @@ const read = { readOnlyHint: true, openWorldHint: false }
 const text = (maxLength: number, description: string) => ({ type: "string", minLength: 1, maxLength, description })
 
 export const TOOLS = [
-  { name: "list_worlds", title: "List the worlds", description: "The seventeen worlds of Faberland, with what each is and where it stands.", inputSchema: schema(), annotations: read },
+  { name: "list_worlds", title: "List the worlds", description: "The eighteen worlds of Faberland, with what each is and where it stands.", inputSchema: schema(), annotations: read },
   { name: "get_world", title: "Look inside a world", description: "What is inside one world.", inputSchema: schema({ world: text(40, "The world's id from list_worlds, such as desert") }, ["world"]), annotations: read },
   { name: "list_spaces", title: "List spaces to rent", description: "Spaces open for rent today, with district, size and monthly price in US dollars.", inputSchema: schema({ district: { type: "string", enum: ["Market", "Central", "Arts"] }, max_price: { type: "number", minimum: 0, description: "Highest monthly price in US dollars" } }), annotations: read },
   { name: "get_selling_guide", title: "How to sell", description: "What a seller sends, how to measure clothing, and the steps to a store.", inputSchema: schema(), annotations: read },

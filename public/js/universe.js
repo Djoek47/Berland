@@ -1,29 +1,31 @@
-// Everything the visitor flies through: the city egg in the middle, ten world eggs around it, the 3D wordmark, traffic.
+// Everything the visitor flies through: the city egg in the middle, the world eggs around it, the 3D wordmark, traffic.
 import * as THREE from './three.module.min.js'
 import { COMMON } from './glsl.js'
 import { Stage } from './stage.js'
 import { Egg, metal, R } from './egg.js'
 import { loadWorld } from './world.js'
 import { Splats } from './splats.js'
+// bin is the light copy that the sky shows, bin + '-full' the fine one for the world's own page, shell the modelled lid and bowl
 export const WORLDS = [
-  { id: 'hub-plaza', bin: 'hub', style: 5, tint: '#fff3da', line: '#ffe2a0', pal: 'dusk' },
-  { id: 'private-room', bin: 'room', style: 1, tint: '#dfe8fb', line: '#d8e4ff', pal: 'morning' },
-  { id: 'desert', bin: 'desert', style: 1, tint: '#ffe0bd', line: '#ffc27a', pal: 'desert' },
-  { id: 'city-of-brass', bin: 'brass', style: 0, tint: '#ffe3da', line: '#ffcb55', pal: 'brass' },
-  { id: 'dealership', bin: 'dealer', style: 5, tint: '#ffe4e0', line: '#ffd2cc', pal: 'golden' },
-  { id: 'fashion-district', bin: 'fashion', style: 1, tint: '#ffe2dc', line: '#fff0e4', pal: 'rose' },
-  { id: 'streamer-studio', bin: 'studio', style: 4, tint: '#e9defc', line: '#cdb4ff', pal: 'stage' },
-  { id: 'christmas-snow-globe', bin: 'snow', style: 0, tint: '#ecf6ff', line: '#ffffff', pal: 'snow' },
+  { id: 'hub-plaza', bin: 'hub', style: 6, enamel: true, full: true, shell: 'hubshell', pal: 'dusk', lid: [[0.937, 0.89, 0.796, 0.46], [0.938, 0.769, 0.487, 0.31], [0.941, 0.564, 0.13, 0.23]], bowl: [[0.723, 0.687, 0.614, 0.44], [0.793, 0.753, 0.674, 0.42], [0.764, 0.477, 0.132, 0.14]] },
+  { id: 'private-room', bin: 'room', style: 6, enamel: true, full: true, shell: 'roomshell', pal: 'morning', lid: [[0.027, 0.076, 0.351, 0.56], [0.096, 0.253, 0.704, 0.33], [0.605, 0.761, 0.926, 0.1]], bowl: [[0.014, 0.025, 0.093, 0.67], [0.618, 0.435, 0.173, 0.17], [0.703, 0.496, 0.197, 0.16]] },
+  { id: 'desert', bin: 'desert', style: 6, enamel: true, full: true, shell: 'desertshell', pal: 'desert', lid: [[0.839, 0.409, 0.067, 0.42], [0.847, 0.767, 0.624, 0.31], [0.498, 0.161, 0.036, 0.27]], bowl: [[0.714, 0.208, 0.036, 0.53], [0.852, 0.52, 0.207, 0.26], [0.397, 0.093, 0.027, 0.21]] },
+  { id: 'city-of-brass', bin: 'brass', style: 6, enamel: true, full: true, shell: 'brassshell', pal: 'brass', lid: [[0.379, 0.025, 0.025, 0.42], [0.667, 0.084, 0.041, 0.31], [0.872, 0.555, 0.157, 0.27]], bowl: [[0.104, 0.073, 0.046, 0.45], [0.156, 0.108, 0.069, 0.28], [0.646, 0.411, 0.116, 0.27]] },
+  { id: 'dealership', bin: 'dealer', style: 6, enamel: true, full: true, shell: 'dealershell', pal: 'golden', lid: [[0.685, 0.018, 0.018, 0.5], [0.311, 0.006, 0.01, 0.33], [0.924, 0.887, 0.849, 0.17]], bowl: [[0.097, 0.102, 0.112, 0.67], [0.224, 0.236, 0.258, 0.17], [0.639, 0.016, 0.016, 0.17]] },
+  { id: 'fashion-district', bin: 'fashion', style: 6, enamel: true, full: true, shell: 'fashionshell', pal: 'rose', lid: [[0.926, 0.697, 0.559, 0.86], [0.825, 0.248, 0.287, 0.08], [0.763, 0.23, 0.265, 0.06]], bowl: [[0.395, 0.02, 0.075, 0.37], [0.323, 0.016, 0.061, 0.34], [0.772, 0.433, 0.262, 0.29]] },
+  { id: 'streamer-studio', bin: 'studio', style: 6, enamel: true, full: true, shell: 'studioshell', pal: 'stage', lid: [[0.21, 0.067, 0.518, 0.9], [0.815, 0.815, 0.962, 0.06], [0.692, 0.692, 0.822, 0.04]], bowl: [[0.02, 0.018, 0.033, 0.8], [0.587, 0.379, 0.137, 0.1], [0.415, 0.097, 0.917, 0.1]] },
+  { id: 'christmas-snow-globe', bin: 'snow', style: 6, enamel: true, full: true, shell: 'snowshell', pal: 'snow', lid: [[0.822, 0.9, 0.949, 0.52], [0.562, 0.019, 0.06, 0.26], [0.506, 0.016, 0.053, 0.22]], bowl: [[0.83, 0.849, 0.885, 0.48], [0.612, 0.02, 0.065, 0.28], [0.52, 0.017, 0.055, 0.24]] },
   { id: 'library', bin: 'library', style: 6, enamel: true, shell: 'libshell', tint: '#fff3dc', line: '#ffdf8a', pal: 'golden' },
-  { id: 'museum', bin: 'museum', style: 2, tint: '#e8eefb', line: '#c8dcff', pal: 'pearl' },
-  // the seven that come later: they load only when the ring or their own page shows them
-  { id: 'oak-forest', bin: 'forest', style: 3, tint: '#dff2d4', line: '#d8f0a0', pal: 'forest' },
-  { id: 'shooting-range', bin: 'range', style: 5, tint: '#dfe6fb', line: '#b8c8ff', pal: 'noon' },
-  { id: 'garden', bin: 'garden', style: 1, tint: '#e2f6ea', line: '#ffc4de', pal: 'morning' },
-  { id: 'new-years-countdown', bin: 'newyear', style: 4, tint: '#dbe2f8', line: '#ffd880', pal: 'party' },
-  { id: 'aurora-glass', bin: 'aurora', style: 2, tint: '#d8f6f2', line: '#c4b8ff', pal: 'aurora' },
-  { id: 'sky-falls', bin: 'falls', style: 0, tint: '#d8f4f4', line: '#ffe9b8', pal: 'golden' },
-  { id: 'the-atelier', bin: 'atelier', style: 0, tint: '#ecdcfa', line: '#ffcf60', pal: 'brass' },
+  { id: 'museum', bin: 'museum', style: 6, enamel: true, full: true, shell: 'museumshell', pal: 'pearl', lid: [[0.875, 0.856, 0.837, 0.57], [0.027, 0.085, 0.403, 0.3], [0.338, 0.503, 0.774, 0.13]], bowl: [[0.864, 0.844, 0.825, 0.78], [0.027, 0.086, 0.409, 0.15], [0.871, 0.599, 0.241, 0.07]] },
+  // the ones that come later: they load only when the ring or their own page shows them
+  { id: 'oak-forest', bin: 'forest', style: 6, enamel: true, full: true, shell: 'forestshell', pal: 'forest', lid: [[0.35, 0.604, 0.096, 0.49], [0.069, 0.27, 0.059, 0.38], [0.825, 0.64, 0.149, 0.13]], bowl: [[0.056, 0.154, 0.049, 0.45], [0.131, 0.243, 0.07, 0.42], [0.694, 0.536, 0.125, 0.13]] },
+  { id: 'shooting-range', bin: 'range', style: 6, enamel: true, full: true, shell: 'rangeshell', pal: 'noon', lid: [[0.155, 0.165, 0.201, 0.51], [0.03, 0.166, 0.753, 0.25], [0.025, 0.141, 0.644, 0.24]], bowl: [[0.068, 0.076, 0.099, 0.5], [0.165, 0.184, 0.239, 0.49], [0.808, 0.597, 0.245, 0.01]] },
+  { id: 'garden', bin: 'garden', style: 6, enamel: true, full: true, shell: 'gardenshell', pal: 'morning', lid: [[0.284, 0.606, 0.425, 0.46], [0.873, 0.406, 0.484, 0.29], [0.938, 0.849, 0.829, 0.25]], bowl: [[0.517, 0.681, 0.585, 0.44], [0.406, 0.587, 0.494, 0.32], [0.61, 0.766, 0.663, 0.24]] },
+  { id: 'new-years-countdown', bin: 'newyear', style: 6, enamel: true, full: true, shell: 'newyearshell', pal: 'party', lid: [[0.017, 0.035, 0.183, 0.4], [0.021, 0.042, 0.214, 0.39], [0.029, 0.054, 0.262, 0.21]], bowl: [[0.019, 0.031, 0.097, 0.41], [0.014, 0.023, 0.073, 0.34], [0.873, 0.608, 0.208, 0.25]] },
+  { id: 'aurora-glass', bin: 'aurora', style: 6, enamel: true, full: true, shell: 'aurorashell', pal: 'aurora', lid: [[0.197, 0.416, 0.814, 0.44], [0.518, 0.39, 0.956, 0.36], [0.078, 0.478, 0.548, 0.2]], bowl: [[0.455, 0.663, 0.734, 0.4], [0.575, 0.743, 0.855, 0.37], [0.651, 0.84, 0.966, 0.24]] },
+  { id: 'sky-falls', bin: 'falls', style: 6, enamel: true, full: true, shell: 'fallsshell', pal: 'golden', lid: [[0.097, 0.503, 0.598, 0.59], [0.441, 0.952, 0.885, 0.31], [1.0, 1.0, 1.0, 0.1]], bowl: [[0.196, 0.552, 0.493, 0.46], [0.164, 0.464, 0.414, 0.35], [0.496, 0.862, 0.751, 0.19]] },
+  { id: 'the-atelier', bin: 'atelier', style: 6, enamel: true, full: true, shell: 'ateliershell', pal: 'brass', lid: [[0.164, 0.069, 0.509, 0.77], [0.727, 0.018, 0.089, 0.12], [0.952, 0.593, 0.101, 0.11]], bowl: [[0.228, 0.042, 0.44, 0.45], [0.025, 0.086, 0.458, 0.44], [0.825, 0.562, 0.193, 0.11]] },
+  { id: 'ever-mall', bin: 'evermall', style: 0, full: true, lift: 1.59, tint: '#e2fbf8', line: '#ffe2a0', pal: 'dusk' },
 ]
 export const FIRST = 10, N = WORLDS.length
 const HERO = [[-31, 15, -16, .5], [31, -6, 6, .42], [22, -16, 20, .2], [-47, -4, -40, .66], [-22, -13, 16, .3], [18, 26, -72, .7], [-84, 25, -100, .95], [78, 6, -92, .95], [41, 17, -34, .62], [-12, 30, -90, .6]]
@@ -51,7 +53,9 @@ export class Universe {
   give(e, w) { e.setWorld(w); e.wm.uniforms.uSh.value = this.noShadow.depthTexture; if (this.tier > 1) e.bakeShadow(this.stage.r, e === this.city ? (this.tier > 2 ? 2048 : 1536) : 1024) }
   loadRest() { // near the camera first
     return WORLDS.slice(0, FIRST).reduce((p, w, i) => p.then(() => loadWorld(w.bin)).then(d => { const e = this.eggs[i]; if (e.world) return; this.give(e, d); e.s.grow = 0 }).catch(() => {}), Promise.resolve()) }
-  async need(i) { const e = this.eggs[i]; if (e && !e.world) { const d = await loadWorld(WORLDS[i].bin).catch(() => null); if (d && !e.world) { this.give(e, d); e.s.grow = 0 } } if (WORLDS[i]?.shell && this.tier > 1 && !e.real) { const d = await loadWorld(WORLDS[i].shell).catch(() => null); if (d) e.setShell(d) } }
+  async need(i, bare) { const e = this.eggs[i]; if (e && !e.world) { const d = await loadWorld(WORLDS[i].bin).catch(() => null); if (d && !e.world) { this.give(e, d); e.s.grow = 0 } } if (!bare && WORLDS[i]?.shell && this.tier > 1 && !e.real) { const d = await loadWorld(WORLDS[i].shell).catch(() => null); if (d) e.setShell(d) } }
+  async fine(i) { // the camera is on its way into this egg: swap the light copy for the fine one
+    await this.need(i); const e = this.eggs[i]; if (!WORLDS[i].full || this.tier < 2 || e.full) return; const d = await loadWorld(WORLDS[i].bin + '-full').catch(() => null); if (!d || e.full) return; e.full = true; if (e.world) e.clear(); this.give(e, d) }
   buildTraffic(h) {
     const g = new THREE.BufferGeometry(), P = [], N = [], T = [], I = []; const box = (x, y, z, w, hh, d, t, tp = 1) => { const v = [[-1, 0], [1, 0], [1, 1], [-1, 1]]; const f = [[0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0], [0, 1, 0]]; for (const n of f) { const o = P.length / 3; for (const [a, b] of v) { let q; if (n[1]) q = [a * w / 2 * tp, hh, (b * 2 - 1) * -d / 2 * tp]; else { const s = b ? tp : 1; q = n[2] ? [a * n[2] * w / 2 * s, b * hh, n[2] * d / 2 * s] : [n[0] * w / 2 * s, b * hh, -a * n[0] * d / 2 * s] } P.push(x + q[0], y + q[1], z + q[2]); N.push(...n); T.push(t) } I.push(o, o + 1, o + 2, o, o + 2, o + 3) } }
     const loft = (R, na, t) => { const o = P.length / 3, S = (v, e) => Math.sign(v) * Math.abs(v) ** e; for (const [z, w, y0, h] of R) for (let k = 0; k <= na; k++) { const a = (k / na - .5) * Math.PI; P.push(S(Math.sin(a), .55) * w, y0 + h * Math.abs(Math.cos(a)) ** .55, z); N.push(0, 0, 0); T.push(t) } const W = na + 1, u = new THREE.Vector3(), v = new THREE.Vector3(), q = i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]; for (let r = 0; r < R.length - 1; r++) for (let k = 0; k < na; k++) { const a = o + r * W + k, f = [a, a + W, a + 1, a + 1, a + W, a + W + 1]; I.push(...f); const A = q(a), B = q(a + 1), C = q(a + W), D = q(a + W + 1); u.set(D[0] - A[0], D[1] - A[1], D[2] - A[2]); v.set(C[0] - B[0], C[1] - B[1], C[2] - B[2]); u.cross(v).normalize(); for (const i of [a, a + 1, a + W, a + W + 1]) { N[i * 3] -= u.x; N[i * 3 + 1] -= u.y; N[i * 3 + 2] -= u.z } } }
@@ -69,7 +73,7 @@ varying float vT; varying vec3 vN,vW,vC; uniform float uDay; void main(){ vec3 V
   front() { let b = 0, m = -2; for (let i = 0; i < N; i++) { const c = Math.cos(this.eggs[i].a + this.cur.ringA); if (c > m) { m = c; b = i } } return b }
   step(dt) {
     const w = this.want, c = this.cur, st = this.stage, cam = st.cam; this.t += dt; st.u.uTime.value = this.t; const asp = cam.aspect, slow = ease(1.9, dt), k3 = ease(3.2, dt); st.setPalette(w.pal, ease(1.5, dt)); this.dressing(dt); st.ink += (st.inkTarget - st.ink) * k3
-    if (w.focus >= 0) w.ringA = this.spinTo(w.focus)
+    if (w.focus >= 0) { w.ringA = this.spinTo(w.focus); if (this.near !== w.focus) this.fine(this.near = w.focus) }
     if (w.ringA != null) { c.ringA += (w.ringA - c.ringA) * slow; this.ringV = 0 } else { c.ringA += (this.ringV + .025 * (w.ringAuto ?? 1)) * dt; this.ringV *= Math.exp(-1.6 * dt) }
     const P = this.pointer; P.sx += (P.x - P.sx) * k3; P.sy += (P.y - P.sy) * k3; const fy = w.focus >= 0 ? 0 : 0
     for (const n of ['pitch', 'yaw', 'ring', 'word', 'shift', 'shiftY', 'splat', 'fov', 'ty', 'bloom', 'rr', 'con']) c[n] += ((n === 'splat' && !this.splats?.sorted ? 0 : w[n]) - c[n]) * slow
