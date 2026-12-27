@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node test/live.mjs"
+    "test": "node test/live.mjs && node test/inventory.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",
