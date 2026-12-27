@@ -17,9 +17,10 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.host === "api.stripe.com") {
     const sent = Object.fromEntries(new URLSearchParams(init.body ?? "")), id = url.pathname.split("/").pop()
     if (init.method === "POST") {
-      const n = Object.keys(s.sessions).length + 1, lines = Object.keys(sent).filter((k) => /\[unit_amount\]$/.test(k)).reduce((t, k) => t + Number(sent[k]) * Number(sent[k.replace("[price_data][unit_amount]", "[quantity]")]), 0) + Number(sent["shipping_options[0][shipping_rate_data][fixed_amount][amount]"] ?? 0), c = { id: `cs_test_${n}`, livemode: String(new Headers(init.headers).get("authorization")).includes("_live_"), currency: "usd", object: "checkout.session", payment_status: "unpaid", url: `https://checkout.stripe.test/${n}`, customer_email: sent.customer_email, amount_total: lines, metadata: { site: sent["metadata[site]"], kind: sent["metadata[kind]"], order: sent["metadata[order]"], space: sent["metadata[space]"], term: sent["metadata[term]"], owner: sent["metadata[owner]"] }, sent }
+      const n = Object.keys(s.sessions).length + 1, lines = Object.keys(sent).filter((k) => /\[unit_amount\]$/.test(k)).reduce((t, k) => t + Number(sent[k]) * Number(sent[k.replace("[price_data][unit_amount]", "[quantity]")]), 0) + Number(sent["shipping_options[0][shipping_rate_data][fixed_amount][amount]"] ?? 0), c = { id: `cs_test_${n}`, payment_intent: `pi_${n}`, livemode: String(new Headers(init.headers).get("authorization")).includes("_live_"), currency: "usd", object: "checkout.session", payment_status: "unpaid", url: `https://checkout.stripe.test/${n}`, customer_email: sent.customer_email, amount_total: lines, metadata: { site: sent["metadata[site]"], kind: sent["metadata[kind]"], order: sent["metadata[order]"], space: sent["metadata[space]"], term: sent["metadata[term]"], owner: sent["metadata[owner]"] }, sent }
       s.sessions[c.id] = c; save(s); return J(c)
     }
+    if (url.searchParams.get("payment_intent")) return J({ object: "list", data: Object.values(s.sessions).filter((x) => x.payment_intent === url.searchParams.get("payment_intent")) })
     return s.sessions[id] ? J(s.sessions[id]) : J({ error: { message: "No such session" } }, 404)
   }
   if (url.host === "api.printify.com") {

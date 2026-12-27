@@ -1,7 +1,7 @@
 import { fail, json } from "@/lib/http"
 import { stripe } from "@/lib/pay"
-import { apply, release, rentalsOpen } from "@/lib/rentals"
-import { isShop, settle } from "@/lib/shop"
+import { apply, release, rentalsOpen, undo } from "@/lib/rentals"
+import { isShop, moneyBack, settle } from "@/lib/shop"
 
 /** Stripe tells us here when a checkout is paid or runs out, for rentals and for the shop. Same address as before. */
 export async function POST(request: Request) {
@@ -17,6 +17,13 @@ export async function POST(request: Request) {
       else if (s.metadata?.site === "faberland") return fail("closed", 503)
     }
     if (event.type === "checkout.session.expired" && event.data.object.metadata?.site === "faberland" && event.data.object.metadata.space) await release(Number(event.data.object.metadata.space), event.data.object.metadata.owner)
+    // A full refund, or a payment the buyer's bank is taking back. Turn both events on in Stripe for this address.
+    const back = event.type === "charge.refunded" ? (event.data.object.refunded ? "refund" : null) : event.type === "charge.dispute.created" ? "dispute" : null
+    if (back && (event.type === "charge.refunded" || event.type === "charge.dispute.created")) {
+      const p = event.data.object.payment_intent, payment = typeof p === "string" ? p : p?.id
+      const [s] = payment ? (await stripe().checkout.sessions.list({ payment_intent: payment, limit: 1 })).data : []
+      if (s) { if (isShop(s)) await moneyBack(s, back); else await undo(s) }
+    }
     return json({ received: true })
   } catch (e) { console.error("Stripe message failed:", e instanceof Error ? e.message : e); return fail("down", 500) } // Stripe tries again
 }

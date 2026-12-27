@@ -15,7 +15,8 @@ export async function POST(request: Request) {
   try {
     const current = (await allRentals()).find((r) => r.space === space.id)
     if (current ? current.owner !== user.id : !space.listed) return fail("taken", 409, cookies)
-    if (!(await hold(space.id, user.id))) return fail("held", 409, cookies)
+    const kept = await hold(space.id, user.id)
+    if (kept !== "yes") return fail(kept, 409, cookies)
     const site = request.headers.get("origin") ?? new URL(request.url).origin, length = `${daysOf(term)} days`
     try {
       const session = await stripe().checkout.sessions.create({

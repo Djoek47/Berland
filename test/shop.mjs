@@ -1,7 +1,7 @@
 // The clothing shop, from the shelf to the parcel.
 import { createHmac } from "node:crypto"
 import { writeFileSync } from "node:fs"
-export async function shop({ ok, S, state, pay, Person, hook, base, live }) {
+export async function shop({ ok, S, state, pay, Person, hook, base, live, back, store }) {
   const change = (f) => { const s = S(); f(s); writeFileSync(state, JSON.stringify(s)) }, last = () => Object.values(S().sessions).at(-1), A = "a".repeat(24), B = "b".repeat(24), C = "c".repeat(24)
   const buyer = new Person(), team = new Person(), form = (who, o) => who.go("/inbox", new URLSearchParams(o).toString(), { "content-type": "application/x-www-form-urlencoded" })
   try { S() } catch { await buyer.go("/api/auth/start", { mode: "signup", email: "first@example.com", name: "First" }) }
@@ -39,6 +39,11 @@ export async function shop({ ok, S, state, pay, Person, hook, base, live }) {
   await form(team, { retry: id2 }); ok("shop: answer lost on the way", made().length === 2 && (await see({ id: id2 })).data.status === "paid"); await form(team, { retry: id2 }); ok("shop: found again, not ordered twice", made().length === 2 && (await see({ id: id2 })).data.status === "sent")
   // paid the wrong amount
   await buy(buyer, one, 2975); const c3 = last(); pay(c3.id); address(c3.id); change((v) => { v.sessions[c3.id].amount_total = 100 }); await hook("checkout.session.completed", S().sessions[c3.id]); ok("shop: wrong amount is stopped", (await see({ id: c3.metadata.order })).data.status === "help" && made().length === 2)
+  // money that goes back
+  const n0 = made().length; await buy(buyer, one, 2975); const c4 = last(); pay(c4.id); address(c4.id); change((v) => { v.pfy.down = true }); await hook("checkout.session.completed", S().sessions[c4.id]); change((v) => { delete v.pfy.down }); await back(c4.id); await form(team, { retry: c4.metadata.order }); await see({ id: c4.metadata.order, paid: c4.id })
+  ok("shop: refunded before printing is never printed", made().length === n0 && (await see({ id: c4.metadata.order })).data.status === "cancelled")
+  await back(c2.id, "charge.dispute.created"); ok("shop: a dispute on a sent order tells the team, not the buyer", /bank is taking this money back/.test((await team.go("/inbox")).text) && !/dispute|bank/.test((await see({ id: id2 })).text))
+  await store.hSet("faberland:rentals", { 20: JSON.stringify({ space: 20, owner: "u1", email: "t@example.com", term: "year", from: 1, until: 4000000000, test: true }), 21: JSON.stringify({ space: 21, owner: "u1", email: "t@example.com", term: "year", from: 1, until: 4000000000 }) }); const tk = (await buyer.go("/api/spaces")).data.taken; ok("shop: with a live key, spaces rented with test money are free again", !tk.includes(20) && tk.includes(21), String(tk))
   ok("shop: countries from the setting", (await buyer.go("/api/shop")).data.countries.map((x) => x[0]).join() === "US,CA,FR"); ok("shop: rest of the world rate", (await buyer.go("/api/shop/quote", { items: one, country: "FR" })).data.shipping === 675)
   await form(team, { connect: "1" }); await form(team, { connect: "1" }); const h = S().pfy.hooks; ok("shop: updates connected once", h.length === 6 && h.every((x) => x.url === "https://faberland.online/api/webhooks/printify" && x.secret), String(h.length))
   ok("shop: rentals stay closed with a live key", (await buyer.go("/api/spaces")).data.open === false); ok("shop: a made-up order number shows nothing", (await see({ id: "00000000-0000-4000-8000-000000000000" })).status === 404 && (await see({ id: "../x" })).status === 404)
