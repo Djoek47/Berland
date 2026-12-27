@@ -23,7 +23,7 @@ Whatever breaks between 3 and 4, the order knows which payment to look for. No a
 | `MARKET_FEE_PERCENT` | Faberland's part of a sale between players. 5 if left out. |
 | `EMAIL_WALLET_PROJECT` | Project id from Coinbase's developer portal, for wallets made from an email address. Leave out to hide that choice. Add the site's address to the allowed domains there. |
 
-The accounts settings (`SUPABASE_*`, `PASS_SECRET`, `REDIS_URL`) are needed too. The database needs `db/004_market.sql`, after 001 and 002. If `003_database_hardening.sql` is used, either order works: 004 sets its own rights.
+The accounts settings (`SUPABASE_*`, `PASS_SECRET`, `REDIS_URL`) are needed too. The live database has 001, 002 and `db/004_market.sql` since Dec 27, 2026: don't run them there again. If `003_database_hardening.sql` is used, either order works: 004 sets its own rights.
 
 Filling Faberland's own shelf (Supabase, SQL editor): `select faberland_market_stock(gen_random_uuid(), 'cap', 50, 4000000, 'devnet');` is 50 caps at 4 USDC. The price is in millionths.
 

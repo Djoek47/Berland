@@ -29,7 +29,9 @@ const id = (v: unknown) => { if (!isId(v)) throw new Stop("bad", 400); return v.
 // ---------- looking
 const shownListing = (l: Listing) => ({ id: l.id, sku: l.sku, name: l.name, kind: l.kind, ...(l.itemId ? { itemId: l.itemId } : {}), state: l.state, available: l.available, held: l.held, price: usd(l.price), status: l.status, seller: l.seller })
 /** What anyone holding the order's address may see. No wallet of the seller, no name of the buyer. */
-const shownOrder = (o: Order) => ({ id: o.id, status: o.status, sku: o.sku, name: o.name, kind: o.kind, ...(o.itemId ? { itemId: o.itemId } : {}), state: o.state, quantity: o.quantity, total: usd(o.total), currency: "USDC", test: NETWORK !== ("mainnet" as string), seller: o.seller ? o.sellerName || "A player" : "Faberland", wallet: o.buyer, until: o.until, pay: `${SITE_URL}/pay?order=${o.id}`, ...(o.tx && o.status === "paid" ? { receipt: `https://explorer.solana.com/tx/${o.tx}?cluster=devnet` } : {}) })
+/** A preview's orders are paid on that preview: the live site may not have these pages yet. */
+const site = () => { const v = process.env.VERCEL_ENV === "preview" && (process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL); return v ? `https://${v}` : SITE_URL }
+const shownOrder = (o: Order) => ({ id: o.id, status: o.status, sku: o.sku, name: o.name, kind: o.kind, ...(o.itemId ? { itemId: o.itemId } : {}), state: o.state, quantity: o.quantity, total: usd(o.total), currency: "USDC", test: NETWORK !== ("mainnet" as string), seller: o.seller ? o.sellerName || "A player" : "Faberland", wallet: o.buyer, until: o.until, pay: `${site()}/pay?order=${o.id}`, ...(o.tx && o.status === "paid" ? { receipt: `https://explorer.solana.com/tx/${o.tx}?cluster=devnet` } : {}) })
 
 export async function shelf(q: URLSearchParams) {
   open(); await sweep()
