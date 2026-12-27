@@ -16,7 +16,7 @@ Set these yourself in Vercel, never in a file. A part whose settings are missing
 | --- | --- | --- |
 | `REDIS_URL` | messages, rentals, try limits | The one the site already uses. |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | accounts | From the Faberland project in Supabase. The "Magic Link" and "Confirm signup" email templates must contain `{{ .Token }}`, or people get no code. |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | rentals and the shop | Stripe must send `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `checkout.session.expired` to `/api/webhooks/stripe`. |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | rentals and the shop | Stripe must send `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `charge.refunded` and `charge.dispute.created` to `/api/webhooks/stripe`. |
 | `RENTALS_LIVE` | real card payments | Leave it out while testing. With a live Stripe key, rentals stay closed until this is `yes`. |
 | `PRINTIFY_API_TOKEN`, `PRINTIFY_SHOP_ID` | the clothing shop | See "How the clothing shop works". The token runs out after a year. |
 | `PRINTIFY_WEBHOOK_SECRET` | parcel news from Printify | Any long password you make up, 16 characters or more. Then press "Have Printify send updates here" in `/inbox` once. |
