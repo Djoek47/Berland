@@ -1,10 +1,10 @@
 // The market: things for sale, orders, and what happens between "pay" and "yours". The rules live in db/004_market.sql, the money in lib/solana.ts.
 // The one idea: an order writes down its payment's number BEFORE that payment can leave. After that, whatever breaks, Solana is asked what became of that number.
-import { Down, rpc } from "@/lib/db"
+import { Down, Refused, rpc } from "@/lib/db"
 import { isId } from "@/lib/exchange"
 import { Stop, type Owned } from "@/lib/player"
 import { redis } from "@/lib/redis"
-import { type Opens, NETWORK, costsLeft, feeAddress, outcome, prepare, readSigned, send, solanaOpen, strays, tryOut } from "@/lib/solana"
+import { type Opens, NETWORK, costsLeft, feeAddress, hasDollars, outcome, prepare, readSigned, send, solanaOpen, strays, tryOut } from "@/lib/solana"
 import { SITE_URL } from "@/lib/site"
 
 type Seller = { id: string; name: string } | null
@@ -45,8 +45,10 @@ export async function mine(me: Owned) {
 // ---------- selling
 export async function sell(me: Owned, b: Record<string, unknown>) {
   open()
-  const sku = words(b.sku); if (!sku) throw new Stop("bad", 400)
-  return shownListing(await rpc<Listing>("faberland_market_sell", { p_id: id(b.id), p_account: me.id, p_sku: sku, p_quantity: whole(b.quantity ?? 1, 10_000), p_item: b.itemId === undefined ? null : id(b.itemId), p_price: money(b.price), p_network: NETWORK }))
+  const sku = words(b.sku), price = money(b.price); if (!sku) throw new Stop("bad", 400)
+  // A player's first sale opens their USDC account, which costs us about 5 cents. Our part of 1 USDC pays for that, so nobody can farm it.
+  if (price < DOLLAR && me.wallet && !(await hasDollars(me.wallet))) throw new Stop("first-sale", 409)
+  return shownListing(await rpc<Listing>("faberland_market_sell", { p_id: id(b.id), p_account: me.id, p_sku: sku, p_quantity: whole(b.quantity ?? 1, 10_000), p_item: b.itemId === undefined ? null : id(b.itemId), p_price: price, p_network: NETWORK }))
 }
 export async function takeDown(me: Owned, listing: string) { open(); return shownListing(await rpc<Listing>("faberland_market_end", { p_listing: id(listing), p_account: me.id })) }
 
@@ -77,8 +79,8 @@ async function settle(o: Order): Promise<Order> {
 /** Anyone with the order's address can look: the headset, the phone, the website. */
 export async function look(order: string) {
   const o = await find(order)
-  // Solana not answering is not the buyer's problem: the order simply still says "sent".
-  try { return shownOrder(await settle(o)) } catch (e) { if (e instanceof Down) return shownOrder(o); throw e }
+  // Solana not answering is not the buyer's problem: the order simply still says "sent". Neither is our own list refusing a paid delivery: the team sees that one.
+  try { return shownOrder(await settle(o)) } catch (e) { if (e instanceof Refused) console.error("Market: paid but not delivered:", o.id, e.message); if (e instanceof Down || e instanceof Refused) return shownOrder(o); throw e }
 }
 
 /** The payment for the buyer's wallet to sign. Ask right before showing it: Solana lets it live for about half a minute. */
@@ -88,7 +90,7 @@ export async function start(order: string) {
   if (o.status === "ended" || late(o)) throw new Stop("expired", 410)
   const p = await prepare(o)
   if (p === "no-funds") throw new Stop("no-funds", 409)
-  if (p.opens.seller && o.sellerOpened) throw new Stop("seller-account", 409)
+  if (p.opens.seller && (o.sellerOpened || o.total < DOLLAR)) throw new Stop("seller-account", 409)
   await (await redis()).set(`${ISSUED}${o.id}:${p.blockhash}`, JSON.stringify({ lastHeight: p.lastHeight, opens: p.opens }), { expiration: { type: "EX", value: 180 } })
   return { transaction: p.transaction, blockhash: p.blockhash, network: NETWORK, wallet: o.buyer, order: shownOrder(o) }
 }
@@ -121,7 +123,7 @@ export async function sweep(): Promise<void> {
   swept = Date.now()
   try {
     await rpc("faberland_market_tidy", {})
-    for (const x of await rpc<string[]>("faberland_market_open", { p_network: NETWORK })) await settle(await find(x))
+    for (const x of await rpc<string[]>("faberland_market_open", { p_network: NETWORK })) await look(x)
   } catch (e) { if (!(e instanceof Down)) console.error("Market:", e instanceof Error ? e.message : "failed") }
 }
 
@@ -129,6 +131,6 @@ export async function sweep(): Promise<void> {
 export async function teamView() {
   if (!solanaOpen()) return null
   swept = 0; await sweep()
-  const [lost, left] = await Promise.all([strays((txs) => rpc<string[]>("faberland_market_known", { p_txs: txs })), costsLeft()])
-  return { lost, left: left / 1e9, low: left < 20_000_000, address: feeAddress() }
+  const [stuck, lost, left] = await Promise.all([rpc<string[]>("faberland_market_open", { p_network: NETWORK, p_seconds: 600 }), strays((txs) => rpc<string[]>("faberland_market_known", { p_txs: txs })), costsLeft()])
+  return { stuck, lost, left: left / 1e9, low: left < 20_000_000, address: feeAddress() }
 }

@@ -329,7 +329,8 @@ begin
   if not found then raise exception 'unknown item'; end if;
   if o.tx = p_tx then return false; end if;
   if o.status in ('sent', 'paid') then raise exception 'payment already on its way'; end if;
-  if o.status <> 'reserved' or o.until < now() then raise exception 'order expired'; end if;
+  -- Each failed try costs Faberland a tiny network fee, so there is an end to them.
+  if o.status <> 'reserved' or o.until < now() or pg_catalog.cardinality(o.dead) >= 5 then raise exception 'order expired'; end if;
   -- The very same payment again, within one block: it already failed, so it needs to be made anew.
   if p_tx = any(o.dead) then raise exception 'payment too old'; end if;
   if exists (select 1 from public.faberland_accounts where wallet in (o.buyer, l.seller) and status <> 'active') then raise exception 'account not active'; end if;

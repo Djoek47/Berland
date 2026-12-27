@@ -61,6 +61,8 @@ async function testChain() {
 
 const bytesOf = getAddressEncoder()
 const usdcOf = async (owner: Address) => (await getProgramDerivedAddress({ programAddress: TOKENS_OF, seeds: [bytesOf.encode(owner), bytesOf.encode(TOKEN), bytesOf.encode(USDC)] }))[0]
+/** Does this wallet already have a USDC account on Solana? */
+export async function hasDollars(owner: string) { await testChain(); return (await ask<Held>("getMultipleAccounts", [[await usdcOf(address(owner))], { encoding: "jsonParsed", commitment: "finalized" }])).value[0] !== null }
 type Held = { value: ({ data?: { parsed?: { info?: { tokenAmount?: { amount?: string }; state?: string } } } } | null)[] }
 
 // ---------- one payment
