@@ -1,6 +1,6 @@
 # Property as NFTs
 
-Test network only, like the market. Off until `db/005_nfts.sql` is in the database and `NFTS_OPEN` is `yes`.
+Test network only, like the market. `db/005_nfts.sql` is in the live database since Dec 27, 2026: don't run it there again. Off until `NFTS_OPEN` is `yes`.
 
 ## The rule
 A piece of property (weapon, car, clothing, key, furniture, place, chest) is one NFT, and **the NFT says whose it is**. The database follows. Things that only count (coins, ammo, materials) stay numbers in the database.
