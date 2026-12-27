@@ -20,7 +20,7 @@ The player signs in on the website by email and types the code. `wallet` is `""`
 ## With the pass
 | Call | Answer |
 | --- | --- |
-| `GET /api/inventory` | `{player: {id, name}, wallet, canOwn, items: [{sku, name, kind, tradable, quantity, equipped}], uniqueItems: [{itemId, sku, name, kind, tradable, equipped, state}]}` |
+| `GET /api/inventory` | `{player: {id, name}, wallet, canOwn, items: [{sku, name, kind, tradable, quantity, equipped, listed}], uniqueItems: [{itemId, sku, name, kind, tradable, equipped, state, listed}]}`. `listed` is how much of it is up for sale: it can be used, not moved or repainted |
 | `PUT /api/inventory/equipped` `{sku, equipped}` or `{itemId, equipped}` | the whole inventory |
 | `GET /api/inventory/history?before=<next>` | `{history: [{id, at, action: grant/remove/exchange, direction: in/out, sku, name, itemId, quantity, reason, with}], next}`, 50 at a time, newest first; `next` is null on the last page |
 | `POST /api/pass/ticket` `{}` | `{ticket, expiresIn: 120}` |
@@ -52,3 +52,6 @@ Offer status: `open`, `accepted` (being done, or the last try got no answer: sen
 | 503 | `down`, `closed` | keep the last known inventory, read-only, and try later with the same id |
 
 After no answer or a 503, a give, a removal or a yes may already have happened. Send the very same request again: it is never counted twice.
+
+## Buying and selling
+See MARKET.md. The game lists, orders, shows the `pay` address as a QR code and asks `GET /api/market/orders/<id>` until it says `paid` or `ended`. It never signs, never pays and never holds a key.
