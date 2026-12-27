@@ -39,7 +39,6 @@ export function pageHtml(path: string): string {
 <meta name="description" content="${about}">
 ${HIDDEN.has(id) ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url || SITE_URL}">`}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Faberland"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${about}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE_URL}/img/still.webp"><meta name="twitter:card" content="summary_large_image">`
-  const stats = process.env.VERCEL ? '<script defer src="/_vercel/insights/script.js"></script><script defer src="/_vercel/speed-insights/script.js"></script>' : ""
   return readFileSync(join(process.cwd(), "lib/shell.html"), "utf8")
     .replace('<html lang="en">', '<html lang="en" data-live>')
     .replace(/<title>.*?<\/title>\s*<meta name="claude:search"[^>]*>/s, () => head)
@@ -47,5 +46,5 @@ ${HIDDEN.has(id) ? '<meta name="robots" content="noindex">' : `<link rel="canoni
     .replace(/<noscript>.*?<\/noscript>/s, "<noscript><style>#load,#intro{display:none}.words{position:static!important;width:auto!important;height:auto!important;clip-path:none!important;padding:24px 5vw 80px}</style></noscript>")
     .replace(/(href|src)="(img|css|fonts|js)\//g, '$1="/$2/')
     .replace(/href="#([\w-]+)"/g, (m, to) => (to === "content" ? m : `href="${pathOf(to)}"`))
-    .replace("</body>", `${stats}</body>`)
+    .replace("</body>", '<script type="module" src="/pace.js"></script></body>')
 }
