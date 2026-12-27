@@ -7,6 +7,7 @@ export type Block = { cards?: Card[]; steps?: Card[]; rows?: [string, string][];
 export type Page = { title: string; h1: string; lead: string; note: string; sections: { h: string; p: string; blocks: Block[] }[] }
 const content = raw as unknown as {
   PAGES: Record<string, Page>
+  PICS: Record<string, [string, string][]>
   PLOTS: Record<string, [number, string, string, number]>
   TERMS: Record<string, [number, number, number]>
   totalCents: (price: number, term: string) => number
@@ -14,4 +15,4 @@ const content = raw as unknown as {
   pathOf: (id: string) => string
   idOf: (path: string) => string
 }
-export const { PAGES, PLOTS, TERMS, totalCents, titleOf, pathOf, idOf } = content
+export const { PAGES, PICS, PLOTS, TERMS, totalCents, titleOf, pathOf, idOf } = content

@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { PAGES, idOf, pathOf, titleOf, type Page } from "@/lib/content"
+import { PAGES, PICS, idOf, pathOf, titleOf, type Page } from "@/lib/content"
+import { aboutOf, factsOf, shareOf } from "@/lib/seo"
 import { SITE_URL } from "@/lib/site"
 
 const HOME = "Faberland is a virtual world with places to explore and stores you can walk into, made for Meta Quest."
-const HIDDEN = new Set(["account", "testers", "cart", "order"])
+const HIDDEN = new Set(["account", "testers", "cart", "order", "login", "signup"]) // open to visitors, kept out of search results
 const esc = (s: string) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!)
 const ACCOUNT: Page = { title: "My account", h1: "My account", lead: "Log in to see your spaces and your details.", note: "", sections: [] }
 const pageOf = (id: string) => (id === "account" ? ACCOUNT : PAGES[id])
@@ -29,16 +30,20 @@ function words(id: string) {
       for (const t of [b.note, b.p]) if (t) out.push(`<p>${esc(t)}</p>`)
     }
   }
+  const pics = id.startsWith("worlds-") ? PICS[id.slice(7)] ?? [] : []
+  if (pics.length) out.push(`<h2>Pictures</h2><ul>${pics.map(([file, says]) => `<li><a href="/img/${id.slice(7)}/${file}.webp">${esc(says)}</a></li>`).join("")}</ul>`)
   out.push(`<p>${["home", ...Object.keys(PAGES)].filter((k) => !k.startsWith("worlds-") && !HIDDEN.has(k)).map((k) => link(k === "home" ? "Home" : PAGES[k].title, k)).join(" ")}</p></div>`)
   return out.join("")
 }
 
 export function pageHtml(path: string): string {
-  const id = idOf(path), title = titleOf(id), about = esc(id === "home" ? HOME : pageOf(id).lead || pageOf(id).h1), url = SITE_URL + (path === "/" ? "" : path)
-  const head = `<title>${esc(title)}</title>
+  const id = idOf(path), title = esc(titleOf(id)), about = esc(aboutOf(id)), url = SITE_URL + path, pic = shareOf(id)
+  const head = `<title>${title}</title>
 <meta name="description" content="${about}">
-${HIDDEN.has(id) ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url || SITE_URL}">`}
-<meta property="og:type" content="website"><meta property="og:site_name" content="Faberland"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${about}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE_URL}/img/still.webp"><meta name="twitter:card" content="summary_large_image">`
+${HIDDEN.has(id) ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">\n<meta name="robots" content="max-image-preview:large">`}
+<meta property="og:type" content="website"><meta property="og:site_name" content="Faberland"><meta property="og:title" content="${title}"><meta property="og:description" content="${about}"><meta property="og:url" content="${url}">
+<meta property="og:image" content="${pic.url}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(pic.alt)}"><meta name="twitter:card" content="summary_large_image">
+${factsOf(id)}`
   return readFileSync(join(process.cwd(), "lib/shell.html"), "utf8")
     .replace('<html lang="en">', '<html lang="en" data-live>')
     .replace(/<title>.*?<\/title>\s*<meta name="claude:search"[^>]*>/s, () => head)

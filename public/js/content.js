@@ -1,7 +1,9 @@
 // Page text. Edit here.
 export const pathOf = id => id === 'home' ? '/' : id.startsWith('worlds-') ? '/worlds/' + id.slice(7) : '/' + id
 export const idOf = path => path.replace(/^\/+|\/+$/g, '').replace(/^worlds\//, 'worlds-') || 'home'
-export const titleOf = id => id === 'home' ? 'Faberland, a city you walk into' : `${id === 'account' ? 'My account' : PAGES[id].h1.replace(/\.$/, '')} | Faberland`
+// What the browser tab and search results call each page. The heading on the page itself is its h1.
+const TITLES = {worlds: 'Eighteen virtual reality worlds', experiences: 'Things to do in a VR city', portals: 'Portals between VR worlds', avatars: 'Choose your VR avatar', together: 'Meet your friends in VR', games: 'VR games and riddles', events: 'Shows and events in VR', stores: 'Virtual stores you walk into', shop: 'Clothing shop', spaces: 'Rent a virtual store space', cars: 'Virtual cars to start and drive', clothing: 'Virtual clothing try-on', items: 'Virtual items for avatars, cars and rooms', 'at-home': 'Shop for your home in VR', paying: 'Paying and delivery', sellers: 'Sell your products in VR', creators: 'Build your own VR world', 'connect-ai': 'Connect your AI assistant by MCP', 'get-started': 'How to play on Meta Quest', cloud: 'Streaming VR without a gaming PC', headset: 'Hands, eyes and comfort in VR', download: 'Download the tester version', progress: 'What is built and what comes next', showcase: 'Pictures of the worlds', company: 'Visser Studio Inc., Montreal', faq: 'Questions and answers', safety: 'Safety, blocking and reporting', map: 'City map and space prices'}
+export const titleOf = id => id === 'home' ? 'Faberland: a virtual reality city for Meta Quest' : `${id === 'account' ? 'My account' : TITLES[id] || PAGES[id].h1.replace(/\.$/, '') + (/^worlds-/.test(id) ? ', a VR world' : '')} | Faberland`
 // How long a space can be rented: months paid for, days given, percent off. The server charges from this same table.
 export const TERMS = { month: [1, 30, 0], quarter: [3, 90, 10], year: [12, 365, 20] }
 export const totalCents = (price, term) => Math.round(price * TERMS[term][0] * (100 - TERMS[term][2]))
