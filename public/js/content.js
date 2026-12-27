@@ -2819,7 +2819,7 @@ export const PAGES = {
       "steps": [
        {
         "t": "Pick an egg",
-        "b": "Choose its size, its glass and its engraving. You can try that part today.",
+        "b": "Choose its size, its colour and its pattern. You can try that part today.",
         "s": ""
        },
        {
@@ -2952,7 +2952,7 @@ export const PAGES = {
  "eggs": {
   "title": "Design your egg",
   "h1": "Design your own egg.",
-  "lead": "Every world starts as an egg. Choose the glass, cut the engraving, pick the metal, and watch it change in front of you.",
+  "lead": "Every world starts as an egg. Choose the enamel, the pattern and the metal, and watch it change in front of you.",
   "note": "Nothing is for sale on this page. Prices and terms are not set.",
   "actions": [],
   "sections": [
@@ -2974,7 +2974,7 @@ export const PAGES = {
        {
         "k": "building",
         "s": "Being built",
-        "t": "The glass",
+        "t": "The shell",
         "b": "Your design becomes the shell of your world.",
         "m": ""
        },
@@ -3004,64 +3004,52 @@ export const PAGES = {
     ]
    },
    {
-    "h": "Our own designs so far",
-    "p": "Names can change.",
+    "h": "Where the patterns come from",
+    "p": "Each one is the drawing on one of our own eighteen eggs.",
     "blocks": [
      {
       "cards": [
        {
         "s": "",
-        "t": "Bronze",
-        "b": "Deep engraving.",
-        "m": ""
+        "t": "Diamonds",
+        "b": "The lid of The Atelier, in purple, red and gold.",
+        "m": "See the egg",
+        "a": "worlds-the-atelier"
        },
        {
         "s": "",
-        "t": "Obsidian",
-        "b": "Black glass, hairline etching.",
-        "m": ""
+        "t": "Scales",
+        "b": "The lid of Sky Falls, in water blues and white.",
+        "m": "See the egg",
+        "a": "worlds-sky-falls"
        },
        {
         "s": "",
-        "t": "Ocean",
-        "b": "Blue to green, flowing lines.",
-        "m": ""
+        "t": "Petals",
+        "b": "The lid of The Garden, in green, rose and cream.",
+        "m": "See the egg",
+        "a": "worlds-garden"
        },
        {
         "s": "",
-        "t": "Ember",
-        "b": "Red to amber, looping relief.",
-        "m": ""
+        "t": "Honeycomb",
+        "b": "The lid of The Dealership, in red and white.",
+        "m": "See the egg",
+        "a": "worlds-dealership"
        },
        {
         "s": "",
-        "t": "Crimson",
-        "b": "Dark red, fractured surface.",
-        "m": ""
+        "t": "Triangles",
+        "b": "The lid of Streamer World, in violet and black.",
+        "m": "See the egg",
+        "a": "worlds-streamer-studio"
        },
        {
         "s": "",
-        "t": "Smoke",
-        "b": "Grey glass, ribbon engraving.",
-        "m": ""
-       },
-       {
-        "s": "",
-        "t": "Verdant",
-        "b": "Green glass, gilt roundels.",
-        "m": ""
-       },
-       {
-        "s": "",
-        "t": "Flame",
-        "b": "Smoked glass, gilt arcs.",
-        "m": ""
-       },
-       {
-        "s": "",
-        "t": "Rose",
-        "b": "Pink glass, concentric relief.",
-        "m": ""
+        "t": "Waves",
+        "b": "The lid of The Desert, in sand and amber.",
+        "m": "See the egg",
+        "a": "worlds-desert"
        }
       ]
      }
@@ -3840,7 +3828,7 @@ export const PAGES = {
         "k": "planned",
         "s": "Planned",
         "t": "An egg of your own",
-        "b": "Choose the glass, the engraving and what is inside. You can already try the first part here.",
+        "b": "Choose the colour, the pattern and what is inside. You can already try the first part here.",
         "m": "Design your egg",
         "a": "eggs",
         "w": -6

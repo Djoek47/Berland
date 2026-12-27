@@ -30,6 +30,7 @@ Set these yourself in Vercel, never in a file. A part whose settings are missing
 
 - `public/js/content.js`: every word on the pages, the 48 spaces, their prices and the rental lengths. The server charges from this same table.
 - `public/js/main.js`: pages and camera. `live.js`: forms, sign-in and rentals. `shop.js`: shop, cart and order page. `clouds.js`, `egg.js`, `world.js`, `splats.js`, `stage.js`: the 3D scene.
+- What the 3D scene holds at once is decided in `plan()` in `universe.js`: the egg in front first, its neighbours next, and older ones are let go (`HOLD`). `unpack.js` opens the files in a worker. `img/skin/` has each egg's own design as a small picture, shown until its modelled shell arrives. After replacing anything in `data/` or `img/skin/`, change `PACK` in `world.js`, or browsers go on using the old file.
 - `lib/shell.html`, `lib/pages.ts`: each page as plain HTML for search engines, made at build time.
 - `app/`, `lib/`: the server.
 

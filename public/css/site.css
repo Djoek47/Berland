@@ -78,7 +78,7 @@ footer{margin-top:0;padding:56px max(24px,5vw) 40px;background:var(--pane2);back
 .boot{padding:0 max(24px,5vw);position:relative}h1.boot{padding-top:38vh}p.boot{margin-top:16px;max-width:32em}
 #toast{position:fixed;left:50%;bottom:32px;translate:-50% 0;z-index:40;padding:16px 24px;border-radius:18px;background:#0a2233;color:#fff;box-shadow:0 20px 60px -12px #000a;max-width:min(460px,90vw);text-align:center}
 #fps{position:fixed;left:12px;bottom:12px;z-index:50;font:500 13px/1.4 ui-monospace,monospace;background:#000a;color:#fff;padding:8px 12px;border-radius:10px;pointer-events:none}
-.flat #world{display:none}.flat #labels,.flat #lid{display:none}.flat{background:#8a6070 url(../img/still.webp) 50% 30%/cover fixed}.flat body{background:none}
+.flat #world{display:none}.flat #labels,.flat #lid{display:none}.flat{background:#8a6070 url(../img/still.webp?v=2) 50% 30%/cover fixed}.flat body{background:none}
 @keyframes fade{from{opacity:0}}
 @media(max-width:1100px){.mapui{grid-template-columns:280px minmax(0,1fr) 280px}#top nav a:nth-child(n+5){display:none}}
 @media(max-width:900px){#top nav{display:none}.tools{margin-left:auto}.brand{gap:8px}.brand img{height:28px}.brand .word{height:18px}#top{padding-inline:16px;gap:8px}#lid span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#lid{padding:0 15px}.beat h2,.sec>h2{font-size:clamp(32px,9vw,46px)}.beat .txt,.beat.right .txt{justify-content:flex-end;padding-bottom:64px;width:100%}.beat.hero .base{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:clamp(34px,10vw,46px)}.beat .lead{font-size:17px;margin-top:12px}.facts{gap:8px 26px}.open{justify-content:flex-end;padding-bottom:64px}h1{font-size:clamp(38px,10.5vw,56px)}

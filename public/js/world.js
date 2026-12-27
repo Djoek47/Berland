@@ -1,29 +1,24 @@
 // Loads a baked world and draws it in one material: baked sky, bounce and night light, live sun shadow, windows, shops, water.
 import * as THREE from './three.module.min.js'
 import { COMMON } from './glsl.js'
-const cache = new Map()
-export function loadWorld(name, onProgress) {
-  if (cache.has(name)) return cache.get(name)
-  const job = (async () => {
-    const file = await fetch(new URL(`../data/${name}.json`, import.meta.url)); if (!file.ok) throw Error(name)
-    const b64 = (await file.json()).map(atob).join(''), raw = new Uint8Array(b64.length); for (let i = 0; i < raw.length; i++) raw[i] = b64.charCodeAt(i)
-    const res = new Response(raw)
-    let buf = await res.arrayBuffer(); onProgress?.(buf.byteLength)
-    if (new Uint8Array(buf, 0, 2).join() === '31,139') buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-    return decode(buf)
-  })()
-  cache.set(name, job); return job
+import { unpack } from './unpack.js'
+// The number changes whenever the packed files do. Without it a browser could go on using yesterday's egg under today's name.
+export const PACK = '20261227'
+// Two helpers unpack side by side. Nothing is kept here: a world lives as long as its egg wears it, and a second visit reads it from the browser's own cache.
+const hands = [], jobs = new Map(); let seq = 0, alone = typeof Worker === 'undefined'
+function hand() {
+  if (alone) return null; if (hands.length < 2) try { const w = new Worker(new URL('./unpack.js', import.meta.url), { type: 'module' }); w.busy = 0; w.onmessage = e => { w.ok = true; const { id, d, bad } = e.data, j = jobs.get(id); if (!j) return; jobs.delete(id); w.busy--; d ? j.yes(d) : j.no(Error(bad)) }; w.onerror = e => { e.preventDefault?.(); if (!w.ok) letGo() }; w.postMessage({}); hands.push(w) } catch { letGo(); return null }
+  return hands.reduce((a, b) => b.busy < a.busy ? b : a) }
+function letGo() { if (alone) return; alone = true; for (const w of hands) w.terminate(); hands.length = 0; for (const [id, j] of jobs) { jobs.delete(id); unpack(j.url).then(j.yes, j.no) } }
+export async function loadWorld(name, keep) {
+  const url = new URL(`../data/${name}.json?v=${PACK}`, import.meta.url).href, w = hand()
+  return dress(name, await (w ? new Promise((yes, no) => { const id = ++seq; jobs.set(id, { yes, no, url }); w.busy++; w.postMessage({ id, url }); if (!w.ok) setTimeout(() => { if (!w.ok) letGo() }, 6000) }) : unpack(url)), keep)
 }
-function decode(buf) {
-  const hl = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), src = new Uint8Array(buf); let o = 4 + hl
-  const take = (Type, count, comps, stride) => { const bytes = Type.BYTES_PER_ELEMENT * (Type === Uint8Array ? comps : 1), total = count * comps * Type.BYTES_PER_ELEMENT, out = new Uint8Array(total), n = total / bytes
-    for (let b = 0; b < bytes; b++) for (let i = 0, k = o + b * n; i < n; i++) out[i * bytes + b] = src[k + i]; o += total
-    const a = new Type(out.buffer); if (stride) for (let i = stride; i < a.length; i++) a[i] += a[i - stride]; return a }
-  const pos = take(Uint16Array, h.n, 3, 3), nor = take(Int16Array, h.n, 2, 2), uv = take(Int16Array, h.n, 2, 2), day = take(Uint8Array, h.n, 4), night = take(Uint8Array, h.n, 4), col = take(Uint8Array, h.n, 4), idx = take(h.wide ? Uint32Array : Uint16Array, h.i, 1, 1)
-  const make = (s, c) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', A.p); g.setAttribute('aN', A.n); g.setAttribute('aUv', A.u); g.setAttribute('aDay', A.d); g.setAttribute('aNight', A.g); g.setAttribute('aCol', A.c); g.setIndex(A.i); g.setDrawRange(s, c); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); return g }
-  const B = (a, n, norm) => new THREE.BufferAttribute(a, n, norm)
+function dress(name, { h, pos, nor, uv, day, night, col, idx }, keep) {
+  const drop = function () { this.array = null }, B = (a, n, norm) => { const b = new THREE.BufferAttribute(a, n, norm); return keep ? b : b.onUpload(drop) } // once the graphics card has a copy, the page lets go of its own
   const A = { p: B(pos, 3, true), n: B(nor, 2, true), u: B(uv, 2, false), d: B(day, 4, true), g: B(night, 4, true), c: B(col, 4, true), i: B(idx, 1) }
-  return { head: h, pos, geo: make(0, h.st), parts: (h.parts || []).map(p => ({ ...p, geo: make(p.s, p.c) })) }
+  const make = (s, c) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', A.p); g.setAttribute('aN', A.n); g.setAttribute('aUv', A.u); g.setAttribute('aDay', A.d); g.setAttribute('aNight', A.g); g.setAttribute('aCol', A.c); g.setIndex(A.i); g.setDrawRange(s, c); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); return g }
+  return { name, head: h, geo: make(0, h.st), parts: (h.parts || []).map(p => ({ ...p, geo: make(p.s, p.c) })) }
 }
 const VERT = /* glsl */`
 ${COMMON}
