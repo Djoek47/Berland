@@ -5,7 +5,7 @@ const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inl
 export default {
   poweredByHeader: false,
   serverExternalPackages: ["redis", "stripe"],
-  redirects: async () => Object.entries(old).map(([source, destination]) => ({ source, destination, permanent: true })),
+  redirects: async () => Object.entries(old).map(([source, destination]) => ({ source, destination, permanent: true })).concat({ source: "/link", destination: "/account", permanent: false }),
   headers: async () => [
     { source: "/(.*)", headers: Object.entries({ "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Content-Security-Policy": csp }).map(([key, value]) => ({ key, value })) },
     { source: "/(data|fonts|img)/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
