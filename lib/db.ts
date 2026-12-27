@@ -27,7 +27,8 @@ export async function rpc<T>(name: string, args: Record<string, unknown>): Promi
     data = await r.json().catch(() => null)
   } catch { throw new Down(name) }
   if (r.ok) return data as T
-  if (data?.code === "P0001") throw new Refused(String(data.message))
+  // P0001: our own rules. 22 and 23: a value the database can't hold. Neither gets better by asking again.
+  if (/^(P0001|22\w{3}|23\w{3})$/.test(data?.code ?? "")) throw new Refused(String(data.message))
   console.error("Database:", name, r.status, data?.code ?? "")
   throw new Down(name)
 }
