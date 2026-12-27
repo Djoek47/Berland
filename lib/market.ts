@@ -4,12 +4,12 @@ import { Down, Refused, rpc } from "@/lib/db"
 import { isId } from "@/lib/exchange"
 import { Stop, type Owned } from "@/lib/player"
 import { redis } from "@/lib/redis"
-import { type Opens, NETWORK, costsLeft, feeAddress, hasDollars, outcome, prepare, readSigned, send, solanaOpen, strays, tryOut } from "@/lib/solana"
-import { SITE_URL } from "@/lib/site"
+import { askToSell, giveBack, inPayment, nftsOpen, site, work } from "@/lib/nft"
+import { type Opens, type Sale, NETWORK, costsLeft, feeAddress, hasDollars, outcome, prepare, readSigned, send, solanaOpen, strays, tryOut } from "@/lib/solana"
 
 type Seller = { id: string; name: string } | null
-export type Listing = { id: string; n: number; sku: string; name: string; kind: string; itemId: string | null; state: unknown; available: number; held: number; price: number; status: "open" | "ended"; seller: Seller }
-export type Order = { id: string; status: "reserved" | "sent" | "paid" | "ended"; listing: string; buyer: string; seller: string | null; sellerName: string | null; sellerOpened: boolean; sku: string; name: string; kind: string; itemId: string | null; state: unknown; quantity: number; total: number; fee: number; tx: string | null; lastHeight: number | null; opens: boolean; until: string; paidAt: string | null }
+export type Listing = { id: string; n: number; sku: string; name: string; kind: string; itemId: string | null; state: unknown; available: number; held: number; price: number; status: "waiting" | "open" | "ended"; seller: Seller; unique?: boolean; nft?: string | null; contents?: string[] }
+export type Order = { id: string; status: "reserved" | "sent" | "paid" | "ended"; listing: string; buyer: string; seller: string | null; sellerName: string | null; sellerOpened: boolean; sku: string; name: string; kind: string; itemId: string | null; state: unknown; quantity: number; total: number; fee: number; tx: string | null; lastHeight: number | null; opens: boolean; until: string; paidAt: string | null; unique?: boolean; bound?: boolean; room?: number; nft?: string | null; nftState?: string | null; vault?: string | null; contents?: { itemId: string; name: string; nft: string }[] }
 
 /** Faberland's part of a sale between players, in percent. 5 unless MARKET_FEE_PERCENT says otherwise. */
 const feePercent = () => { const v = (process.env.MARKET_FEE_PERCENT ?? "").trim(), n = Number(v); return v && n >= 0 && n <= 50 ? n : 5 }
@@ -27,11 +27,9 @@ const usd = (n: number) => (n / DOLLAR).toFixed(2)
 const id = (v: unknown) => { if (!isId(v)) throw new Stop("bad", 400); return v.toLowerCase() }
 
 // ---------- looking
-const shownListing = (l: Listing) => ({ id: l.id, sku: l.sku, name: l.name, kind: l.kind, ...(l.itemId ? { itemId: l.itemId } : {}), state: l.state, available: l.available, held: l.held, price: usd(l.price), status: l.status, seller: l.seller })
+const shownListing = (l: Listing) => ({ id: l.id, sku: l.sku, name: l.name, kind: l.kind, ...(l.itemId ? { itemId: l.itemId } : {}), state: l.state, available: l.available, held: l.held, price: usd(l.price), status: l.status, seller: l.seller, ...(l.contents?.length ? { contents: l.contents } : {}), ...(l.nft ? { nft: l.nft } : {}) })
 /** What anyone holding the order's address may see. No wallet of the seller, no name of the buyer. */
-/** A preview's orders are paid on that preview: the live site may not have these pages yet. */
-const site = () => { const v = process.env.VERCEL_ENV === "preview" && (process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL); return v ? `https://${v}` : SITE_URL }
-const shownOrder = (o: Order) => ({ id: o.id, status: o.status, sku: o.sku, name: o.name, kind: o.kind, ...(o.itemId ? { itemId: o.itemId } : {}), state: o.state, quantity: o.quantity, total: usd(o.total), currency: "USDC", test: NETWORK !== ("mainnet" as string), seller: o.seller ? o.sellerName || "A player" : "Faberland", wallet: o.buyer, until: o.until, pay: `${site()}/pay?order=${o.id}`, ...(o.tx && o.status === "paid" ? { receipt: `https://explorer.solana.com/tx/${o.tx}?cluster=devnet` } : {}) })
+const shownOrder = (o: Order) => ({ id: o.id, status: o.status, sku: o.sku, name: o.name, kind: o.kind, ...(o.itemId ? { itemId: o.itemId } : {}), state: o.state, quantity: o.quantity, ...(o.contents?.length ? { contents: o.contents.map((c) => c.name) } : {}), ...(o.nft && o.status === "paid" ? { nft: o.nft } : {}), total: usd(o.total), currency: "USDC", test: NETWORK !== ("mainnet" as string), seller: o.seller ? o.sellerName || "A player" : "Faberland", wallet: o.buyer, until: o.until, pay: `${site()}/pay?order=${o.id}`, ...(o.tx && o.status === "paid" ? { receipt: `https://explorer.solana.com/tx/${o.tx}?cluster=devnet` } : {}) })
 
 export async function shelf(q: URLSearchParams) {
   open(); await sweep()
@@ -50,9 +48,19 @@ export async function sell(me: Owned, b: Record<string, unknown>) {
   const sku = words(b.sku), price = money(b.price); if (!sku) throw new Stop("bad", 400)
   // A player's first sale opens their USDC account, which costs us about 5 cents. Our part of 1 USDC pays for that, so nobody can farm it.
   if (price < DOLLAR && me.wallet && !(await hasDollars(me.wallet))) throw new Stop("first-sale", 409)
+  // An NFT is not for sale until its owner's own wallet says so: the answer has `approve`, the page where that happens.
+  if (nftsOpen() && b.itemId !== undefined) {
+    const item = id(b.itemId), l = await rpc<Listing>("faberland_nft_sell", { p_id: id(b.id), p_account: me.id, p_item: item, p_price: price, p_network: NETWORK })
+    return { ...shownListing(l), ...(l.status === "waiting" ? { approve: (await askToSell(me, item, l.id, usd(l.price))).approve } : {}) }
+  }
   return shownListing(await rpc<Listing>("faberland_market_sell", { p_id: id(b.id), p_account: me.id, p_sku: sku, p_quantity: whole(b.quantity ?? 1, 10_000), p_item: b.itemId === undefined ? null : id(b.itemId), p_price: price, p_network: NETWORK }))
 }
-export async function takeDown(me: Owned, listing: string) { open(); return shownListing(await rpc<Listing>("faberland_market_end", { p_listing: id(listing), p_account: me.id })) }
+export async function takeDown(me: Owned, listing: string) {
+  open()
+  const l = await rpc<Listing>("faberland_market_end", { p_listing: id(listing), p_account: me.id })
+  if (l.nft && !l.held && nftsOpen()) try { await giveBack(l.nft) } catch (e) { if (!(e instanceof Down)) throw e }
+  return shownListing(l)
+}
 
 // ---------- buying
 export async function order(me: Owned, b: Record<string, unknown>) {
@@ -72,10 +80,10 @@ const ISSUED = "faberland:pay:", late = (o: Order) => new Date(o.until).getTime(
 /** Finds out what became of a payment that has left, and finishes the order. Safe to call from anywhere, any number of times, at once. */
 async function settle(o: Order): Promise<Order> {
   if (o.status !== "sent" || !o.tx || o.lastHeight === null) return o
-  const end = await outcome(o.tx, o.lastHeight)
+  const { end, slot } = await outcome(o.tx, o.lastHeight)
   if (end === "waiting") { const wire = await (await redis()).get(`${ISSUED}wire:${o.tx}`); if (wire) await send(wire); return o }
   if (end === "never") return rpc<Order>("faberland_market_dead", { p_order: o.id, p_tx: o.tx })
-  await rpc("faberland_market_paid", { p_order: o.id, p_tx: o.tx })
+  await rpc("faberland_market_paid", { p_order: o.id, p_tx: o.tx, ...(nftsOpen() ? { p_slot: slot } : {}) })
   return find(o.id)
 }
 /** Anyone with the order's address can look: the headset, the phone, the website. */
@@ -85,12 +93,15 @@ export async function look(order: string) {
   try { return shownOrder(await settle(o)) } catch (e) { if (e instanceof Refused) console.error("Market: paid but not delivered:", o.id, e.message); if (e instanceof Down || e instanceof Refused) return shownOrder(o); throw e }
 }
 
+/** The money, and the NFT that changes hands with it. */
+const sale = async (o: Order): Promise<Sale> => ({ id: o.id, buyer: o.buyer, seller: o.seller, total: o.total, fee: o.fee, thing: await inPayment(o) })
+
 /** The payment for the buyer's wallet to sign. Ask right before showing it: Solana lets it live for about half a minute. */
 export async function start(order: string) {
   const o = await settle(await find(order))
   if (o.status === "paid" || o.status === "sent") throw new Stop(o.status === "paid" ? "paid" : "paying", 409)
   if (o.status === "ended" || late(o)) throw new Stop("expired", 410)
-  const p = await prepare(o)
+  const p = await prepare(await sale(o))
   if (p === "no-funds") throw new Stop("no-funds", 409)
   if (p.opens.seller && (o.sellerOpened || o.total < DOLLAR)) throw new Stop("seller-account", 409)
   await (await redis()).set(`${ISSUED}${o.id}:${p.blockhash}`, JSON.stringify({ lastHeight: p.lastHeight, opens: p.opens }), { expiration: { type: "EX", value: 180 } })
@@ -104,7 +115,7 @@ export async function finish(order: string, transaction: string, hash: string) {
   if (o.status === "ended" || late(o)) throw new Stop("expired", 410)
   const r = await redis(), kept = await r.get(`${ISSUED}${o.id}:${hash}`)
   if (!kept) throw new Stop("too-slow", 410)
-  const { lastHeight, opens } = JSON.parse(kept) as { lastHeight: number; opens: Opens }, signed = await readSigned(o, transaction, { blockhash: hash, opens })
+  const { lastHeight, opens } = JSON.parse(kept) as { lastHeight: number; opens: Opens }, signed = await readSigned(await sale(o), transaction, { blockhash: hash, opens })
   if (!signed) throw new Stop("wrong-payment", 400)
   const would = await tryOut(signed.wire)
   if (would !== "ok") throw new Stop(would === "expired" ? "too-slow" : would, would === "refused" ? 502 : would === "expired" ? 410 : 409)
@@ -125,6 +136,7 @@ export async function sweep(): Promise<void> {
   swept = Date.now()
   try {
     await rpc("faberland_market_tidy", {})
+    await work()
     for (const x of await rpc<string[]>("faberland_market_open", { p_network: NETWORK })) await look(x)
   } catch (e) { if (!(e instanceof Down)) console.error("Market:", e instanceof Error ? e.message : "failed") }
 }

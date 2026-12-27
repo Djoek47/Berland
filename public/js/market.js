@@ -1,4 +1,4 @@
-// Three light pages, quick on a phone: /market (look, buy, sell), /pay?order=... (what the headset's QR code opens) and /wallet (connect one).
+// Three light pages, quick on a phone: /market (look, buy, sell), /pay?order=... or ?approve=... (what the headset's QR code opens) and /wallet (connect one, and what is in it).
 import { connect, emailWallet, inApp, onPhone, onWallets, pictureOf } from './wallets.js'
 const $ = (q, r = document) => r.querySelector(q), box = $('#view'), title = $('h1'), lead = $('.lead')
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -6,7 +6,8 @@ const SAY = {
   login: 'Log in to Faberland first.', closed: 'The market is not open yet.', down: 'That did not work. Please try again in a minute.', bad: 'That did not work. Reload the page and try again.', wait: 'Too many tries. Wait 15 minutes, then try again.', suspended: 'This account is paused. Write to us and we will look at it.',
   wallet: 'That signature did not match. Please try again.', 'has-wallet': 'This account already has another wallet.', 'no-wallet': 'Connect a wallet first.', 'sold-out': 'Someone else was faster. This is gone.', 'too-many': 'You are holding too many things without paying. Finish or let go of one first.',
   'no-funds': 'There are not enough USDC in this wallet. Nothing was paid.', 'too-slow': 'That took a little too long, so nothing was paid. Press pay again.', refused: 'Solana would not take this payment, so nothing was paid. Please try again later.', 'wrong-payment': 'This is not the payment we asked for, so nothing was sent.', expired: 'The time to pay ran out, so nothing was paid.',
-  paying: 'A payment is on its way. Give it a minute.', 'seller-account': 'The seller has to open their USDC account first. Nothing was paid.', 'first-sale': 'Your first sale has to be 1 USDC or more, because it also opens your USDC account. After that, any price from 0.10.', 'not-owned': 'You do not have that many.', listed: 'That is already up for sale.', 'not-tradable': 'This one stays with you. It cannot be sold.', price: 'Use a price from 0.10 to 10,000, in whole cents.', 'unknown-order': 'We could not find this order.' }
+  paying: 'A payment is on its way. Give it a minute.', 'seller-account': 'The seller has to open their USDC account first. Nothing was paid.', 'first-sale': 'Your first sale has to be 1 USDC or more, because it also opens your USDC account. After that, any price from 0.10.', listed: 'That is already up for sale.', 'not-tradable': 'This one stays with you. It cannot be sold.', price: 'Use a price from 0.10 to 10,000, in whole cents.', 'unknown-order': 'We could not find this. Start again.',
+  'in-wallet': 'This is in a wallet, so only that wallet can move it. Send or sell it instead.', 'not-ready': 'This is still being put in your wallet. Try again in a minute.', packed: 'Take it out first.', 'no-room': 'That does not fit.', changed: 'What is inside it just changed. Look again before you pay.', done: 'This is already done.', 'other-no-wallet': 'That player has no wallet yet.', 'not-owned': 'That is not yours any more, or you do not have that many.' }
 const say = e => SAY[e] || SAY.down, short = w => `${w.slice(0, 4)}...${w.slice(-4)}`, uuid = () => crypto.randomUUID(), here = new URLSearchParams(location.search)
 async function api(path, body) { try { const r = await fetch('/api/' + path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json(); return r.ok ? d : { ...d, error: d.error || 'down' } } catch { return { error: 'down' } } }
 const head = (h, p) => { title.textContent = h; lead.textContent = p; document.title = h.replace(/\.$/, '') + ' | Faberland' }
@@ -14,7 +15,7 @@ const note = (text, bad) => { let n = $('#note'); if (!n) { n = document.createE
 const busy = async (b, run) => { if (b?.disabled) return; if (b) b.disabled = true; try { return await run() } finally { if (b?.isConnected) b.disabled = false } }
 
 // ---------- choosing a wallet, the same everywhere
-let stopHearing = () => {}
+let stopHearing = () => {}, timer = 0
 /** Shows the choices in `spot` and calls `then` with the wallet the player picked. */
 function choose(spot, then, want) {
   stopHearing()
@@ -42,24 +43,67 @@ async function walletPage() {
   const me = await api('inventory')
   if (me.error === 'login') { note(''); box.innerHTML = `<div class="pane"><p>Log in to Faberland first, then come back to this page.</p><a class="btn go" href="/login">Log in</a> <a class="btn" href="/signup">Create an account</a></div>`; return }
   if (me.error) return note(say(me.error), true)
-  if (me.wallet) return connected(me.wallet)
+  if (me.wallet) return connected(me.wallet, me)
   choose(box, async w => {
     const t = await api('account/wallet/text', { wallet: w.address }); if (t.error) return note(say(t.error), true)
     let signature; try { signature = await w.signText(t.text) } catch { return note('You did not sign, so nothing changed.', true) }
     const r = await api('account/wallet', { id: t.id, signature }); if (r.error) return note(say(r.error), true)
-    note('Your wallet is connected.'); connected(r.wallet)
+    note('Your wallet is connected.'); connected(r.wallet, r)
   })
 }
-const connected = w => { head('Your wallet is connected.', 'What you buy, win and trade now stays with it.'); box.innerHTML = `<div class="pane"><p>Your address, to send yourself USDC on Solana:</p><p><code>${esc(w)}</code></p><button class="btn" type="button" data-copy>Copy it</button> <a class="btn go" href="/market">Go to the market</a></div>`; $('[data-copy]').onclick = async e => { try { await navigator.clipboard.writeText(w); e.target.textContent = 'Copied' } catch {} } }
+const connected = (w, me) => { head('Your wallet is connected.', 'What you buy, win and trade now stays with it.'); box.innerHTML = `<div class="pane"><p>Your address, to send yourself USDC on Solana:</p><p><code>${esc(w)}</code></p><button class="btn" type="button" data-copy>Copy it</button> <a class="btn go" href="/market">Go to the market</a></div><div id="things"></div>`; if (me) things(me); $('[data-copy]').onclick = async e => { try { await navigator.clipboard.writeText(w); e.target.textContent = 'Copied' } catch {} } }
+
+/** What is in the wallet: send it, pack it in a chest, take it out. Each of these ends on the page where the wallet says yes. */
+function things(me) {
+  const spot = $('#things'), all = me.uniqueItems; if (me.asOf === undefined || !all.length) return
+  const holds = id => all.filter(u => u.inside === id), free = all.filter(u => !u.inside)
+  const row = u => { const inIt = holds(u.itemId), fit = free.filter(h => h.room > holds(h.itemId).length && h.itemId !== u.itemId && !u.room && h.nft && !h.listed), can = u.nft && u.tradable && !u.listed
+    return `<article class="card pane"><h3>${esc(u.name)}</h3><p>${!u.nft ? 'Being put in your wallet. You can already use it.' : u.listed ? 'For sale' : u.tradable ? 'In your wallet, as an NFT' : 'In your wallet. It stays with you.'}${u.equipped ? ', in use' : ''}</p>
+      ${inIt.length ? `<p>Packed in it, and sold along with it:</p><ul>${inIt.map(c => `<li>${esc(c.name)}${can ? ` <button class="btn" type="button" data-out="${esc(c.itemId)}" data-from="${esc(u.itemId)}">Take out</button>` : ''}</li>`).join('')}</ul>` : ''}
+      ${can ? `<button class="btn" type="button" data-send="${esc(u.itemId)}">Send</button>${fit.length ? `<label>Pack it in<select data-pack="${esc(u.itemId)}"><option value="">Choose</option>${fit.map(h => `<option value="${esc(h.itemId)}">${esc(h.name)}</option>`).join('')}</select></label>` : ''}` : ''}</article>` }
+  spot.innerHTML = `<section><h2>What is in it</h2><div class="cards">${free.map(row).join('')}</div></section>`
+  const go = async body => { const r = await api('nfts', body); if (r.error) return note(say(r.error), true); location.href = '/pay?approve=' + encodeURIComponent(r.id) }
+  spot.onchange = e => { const s = e.target.closest('[data-pack]'); if (s?.value) busy(s, () => go({ do: 'pack', items: [s.dataset.pack], in: s.value })) }
+  spot.onclick = e => { const b = e.target.closest('[data-send],[data-out]'); if (!b) return
+    if (b.dataset.out) return void busy(b, () => go({ do: 'unpack', items: [b.dataset.out], in: b.dataset.from }))
+    const f = document.createElement('form'); f.innerHTML = '<label>To which Solana address?<input name="to" autocomplete="off" maxlength="44" required></label><button class="btn go">Next</button>'; b.replaceWith(f); f.elements.to.focus()
+    f.onsubmit = x => { x.preventDefault(); busy($('button', f), () => go({ do: 'send', itemId: b.dataset.send, to: f.elements.to.value.trim() })) } }
+}
+
+// ---------- /pay?approve: the owner's wallet says yes to selling, sending or packing
+async function approvePage() {
+  const id = here.get('approve') || '', a = await api('nfts/' + encodeURIComponent(id))
+  if (a.error) { head('We could not open this.', say(a.error === 'bad' ? 'unknown-order' : a.error)); box.innerHTML = '<a class="btn" href="/wallet">Go to my wallet</a>'; return }
+  asked(a)
+}
+function asked(a) {
+  clearTimeout(timer)
+  if (a.status === 'done') { stopHearing(); note(''); head(a.kind === 'sell' ? 'It is up for sale.' : 'Done.', 'If you came from your headset, you can go back to it.'); box.innerHTML = `<div class="pane"><p>${esc(a.title)}</p></div><div class="acts"><a class="btn go" href="/wallet">My wallet</a><a class="btn" href="/market">The market</a></div>`; return }
+  if (a.status === 'ended') { stopHearing(); head('This request is over.', 'Nothing was changed. Start again if you still want it.'); box.innerHTML = '<a class="btn go" href="/wallet">My wallet</a>'; return }
+  head(`${a.title}?`, a.text); box.innerHTML = `<dl class="rows pane"><div><dt>Your wallet</dt><dd><code>${esc(short(a.wallet))}</code></dd></div><div><dt>Costs you</dt><dd>Nothing</dd></div></dl><h2>Say yes with</h2><div id="ways"></div>`
+  const ways = $('#ways'), go = w => agree(a, w); choose(ways, go, a.wallet)
+  if (emailWallet.open) emailWallet.now().then(w => { if (w?.address === a.wallet && ways.isConnected) { stopHearing(); ways.innerHTML = '<button class="btn go" type="button">Yes, do it</button>'; $('button', ways).onclick = e => busy(e.target, () => go(w)) } }).catch(() => {})
+}
+async function agree(a, w) {
+  if (w.address !== a.wallet) return note(`This belongs to the wallet ${short(a.wallet)}. You opened ${short(w.address)}.`, true)
+  note('Look at it in your wallet, then approve.')
+  const p = await api(`nfts/${a.id}/sign`, {}); if (p.error) { note(say(p.error), true); if (['done', 'expired'].includes(p.error)) approvePage(); return }
+  let transaction; try { transaction = await w.signPayment(p.transaction) } catch { return note('You did not approve, so nothing changed.', true) }
+  note('One moment.'); const r = await api(`nfts/${a.id}/sign`, { transaction, blockhash: p.blockhash })
+  if (r.error && r.error !== 'down') return note(say(r.error), true)
+  // Not sure yet? Ask Solana again, never guess.
+  if (r.error || r.status !== 'done') { timer = setTimeout(async () => { const s = await api('nfts/' + a.id); if (!s.error && s.status === 'done') asked(s); else note('We are still waiting for Solana. Reload this page in a minute to see if it worked.') }, 2500); return }
+  asked(r)
+}
 
 // ---------- /pay
-let timer = 0
 async function payPage() {
+  if (here.has('approve')) return approvePage()
   const id = here.get('order') || '', o = await api('market/orders/' + encodeURIComponent(id))
   if (o.error) { head('We could not open this order.', say(o.error === 'bad' ? 'unknown-order' : o.error)); box.innerHTML = '<a class="btn" href="/market">Go to the market</a>'; return }
   shown(o)
 }
-const bill = o => `<dl class="rows pane"><div><dt>${esc(o.name)}</dt><dd>${o.quantity > 1 ? `${o.quantity} of them` : 'One'}</dd></div><div><dt>From</dt><dd>${esc(o.seller)}</dd></div><div><dt>You pay</dt><dd><b>${esc(o.total)} USDC</b>${o.test ? ' in test money' : ''}, and no other costs</dd></div><div><dt>Your wallet</dt><dd><code>${esc(short(o.wallet))}</code></dd></div></dl>`
+const bill = o => `<dl class="rows pane"><div><dt>${esc(o.name)}</dt><dd>${o.quantity > 1 ? `${o.quantity} of them` : 'One'}</dd></div>${o.contents?.length ? `<div><dt>With what is in it</dt><dd>${esc(o.contents.join(', '))}</dd></div>` : ''}<div><dt>From</dt><dd>${esc(o.seller)}</dd></div><div><dt>You pay</dt><dd><b>${esc(o.total)} USDC</b>${o.test ? ' in test money' : ''}, and no other costs</dd></div><div><dt>Your wallet</dt><dd><code>${esc(short(o.wallet))}</code></dd></div></dl>`
 function shown(o) {
   clearTimeout(timer)
   if (o.status === 'paid') { stopHearing(); note(''); head('It is yours.', `${o.name} is now in what you own. If you came from your headset, you can go back to it.`); box.innerHTML = `${bill(o)}<div class="acts"><a class="btn go" href="/account">See what I own</a>${/^https:\/\/explorer\.solana\.com\//.test(o.receipt || '') ? `<a class="btn" href="${esc(o.receipt)}" rel="noreferrer">Receipt on Solana</a>` : ''}</div>`; return }
@@ -83,14 +127,14 @@ async function payWith(o, w) {
 }
 
 // ---------- /market
-const piece = (l, own) => `<article class="card pane"><h3>${esc(l.name)}</h3><p>${l.itemId ? 'One of a kind' : `${l.available} left`}${l.seller ? `, from ${esc(l.seller.name || 'a player')}` : ', from Faberland'}</p><p class="price">${esc(l.price)} USDC</p>${own ? `<button class="btn" type="button" data-end="${esc(l.id)}">Take it down</button>` : `<button class="btn go" type="button" data-buy="${esc(l.id)}">Buy</button>`}</article>`
+const piece = (l, own) => `<article class="card pane"><h3>${esc(l.name)}</h3><p>${l.itemId ? 'One of a kind' : `${l.available} left`}${l.seller ? `, from ${esc(l.seller.name || 'a player')}` : ', from Faberland'}</p>${l.contents?.length ? `<p>With what is in it: ${esc(l.contents.join(', '))}</p>` : ''}<p class="price">${esc(l.price)} USDC</p>${own ? `<button class="btn" type="button" data-end="${esc(l.id)}">Take it down</button>` : `<button class="btn go" type="button" data-buy="${esc(l.id)}">Buy</button>`}</article>`
 async function marketPage() {
   head('The market.', 'Buy from Faberland and from other players, with digital dollars (USDC).')
   const [shelf, me] = await Promise.all([api('market'), api('inventory')])
   if (shelf.error) { note(say(shelf.error), true); return }
   note(shelf.test ? 'Test mode: test money only. Nothing here costs or pays real money.' : '')
   const can = !me.error && me.wallet, mine = can ? await api('market/mine') : null, own = new Set((mine?.listings || []).map(l => l.id))
-  const things = can ? [...me.items.filter(i => i.tradable && i.kind !== 'currency' && i.quantity > (i.listed || 0)).map(i => ({ sku: i.sku, name: i.name, max: i.quantity - (i.listed || 0) })), ...me.uniqueItems.filter(u => u.tradable && !u.listed).map(u => ({ sku: u.sku, itemId: u.itemId, name: `${u.name} (one of a kind)`, max: 1 }))] : []
+  const things = can ? [...me.items.filter(i => i.tradable && i.kind !== 'currency' && i.quantity > (i.listed || 0)).map(i => ({ sku: i.sku, name: i.name, max: i.quantity - (i.listed || 0) })), ...me.uniqueItems.filter(u => u.tradable && !u.listed && !u.inside).map(u => ({ sku: u.sku, itemId: u.itemId, name: `${u.name} (one of a kind)`, max: 1 }))] : []
   box.innerHTML = `${can ? '' : `<div class="pane"><p>${me.error === 'login' ? 'Log in and connect a wallet to buy or sell.' : 'Connect a wallet to buy or sell.'}</p><a class="btn go" href="${me.error === 'login' ? '/login' : '/wallet'}">${me.error === 'login' ? 'Log in' : 'Connect a wallet'}</a></div>`}
     <section><div class="cards" id="shelf">${shelf.listings.filter(l => !own.has(l.id)).map(l => piece(l)).join('') || '<p>Nothing is for sale right now.</p>'}</div>${shelf.next ? '<div class="acts"><button class="btn" type="button" data-more>Show more</button></div>' : ''}</section>
     ${can ? `<section><h2>Sell something</h2>${things.length ? `<form class="pane" id="sell"><label>What<select name="what">${things.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join('')}</select></label><label>How many<input name="many" type="number" min="1" max="${things[0].max}" value="1" required></label><label>Price for one, in USDC<input name="price" inputmode="decimal" placeholder="12.50" maxlength="8" required></label><p id="get"></p><button class="btn go">Put it up for sale</button></form>` : '<p>You have nothing to sell right now.</p>'}</section>` : ''}
@@ -100,7 +144,7 @@ async function marketPage() {
     const sum = () => { const n = Number(f.price.value) * 100 * Number(f.many.value); $('#get').textContent = n > 0 ? `You get ${((Math.round(n) - Math.floor(Math.round(n) * shelf.feePercent / 100)) / 100).toFixed(2)} USDC. Faberland keeps ${shelf.feePercent}%.` : `Faberland keeps ${shelf.feePercent}% when it sells.` }
     f.what.onchange = () => { f.many.max = things[f.what.value].max; f.many.value = 1; sum() }; f.price.oninput = f.many.oninput = sum; sum()
     // One id for one press: pressing twice, or a lost answer, never lists it twice.
-    let id = uuid(); form.onsubmit = e => { e.preventDefault(); busy($('button', form), async () => { const t = things[f.what.value], r = await api('market/listings', { id, sku: t.sku, ...(t.itemId ? { itemId: t.itemId } : {}), quantity: Number(f.many.value), price: f.price.value.trim() }); if (r.error === 'down') return note(say('down'), true); id = uuid(); if (r.error) return note(say(r.error), true); await marketPage(); note(`${t.name} is up for sale.`) }) }
+    let id = uuid(); form.onsubmit = e => { e.preventDefault(); busy($('button', form), async () => { const t = things[f.what.value], r = await api('market/listings', { id, sku: t.sku, ...(t.itemId ? { itemId: t.itemId } : {}), quantity: Number(f.many.value), price: f.price.value.trim() }); if (r.error === 'down') return note(say('down'), true); id = uuid(); if (r.error) return note(say(r.error), true); if (r.approve) return void (location.href = '/pay?approve=' + encodeURIComponent(new URL(r.approve).searchParams.get('approve'))); await marketPage(); note(`${t.name} is up for sale.`) }) }
   }
   let next = shelf.next; const more = $('[data-more]'); if (more) more.onclick = () => busy(more, async () => { const r = await api('market?before=' + next); if (r.error) return note(say(r.error), true); $('#shelf').insertAdjacentHTML('beforeend', r.listings.filter(l => !own.has(l.id)).map(l => piece(l)).join('')); next = r.next; if (!next) more.remove() })
   box.onclick = e => { const b = e.target.closest('[data-buy],[data-end]'); if (!b) return

@@ -8,7 +8,8 @@ import { hasRedis, redis } from "@/lib/redis"
 
 export const PASS_SECONDS = 12 * 3600, LINK_SECONDS = 600, TICKET_SECONDS = 120
 export type Thing = { sku: string; name: string; kind: string; tradable: boolean; equipped: boolean; listed?: number | boolean }
-export type Owned = { id: string; user: string | null; name: string | null; wallet: string | null; status: string; items: (Thing & { quantity: number })[]; uniqueItems: (Thing & { itemId: string; state: unknown })[] }
+type Made = { itemId: string; state: unknown; room?: number; nft?: string | null; inside?: string | null; laidIn?: string | null }
+export type Owned = { id: string; user: string | null; name: string | null; wallet: string | null; status: string; items: (Thing & { quantity: number })[]; uniqueItems: (Thing & Made)[]; waiting?: { sku: string; name: string; kind: string; quantity: number }[]; syncedAt?: string | null }
 export type Player = { owned: Owned; cookies: string[] }
 
 const secret = () => { const v = process.env.PASS_SECRET ?? ""; return v.length >= 32 ? v : null }
@@ -20,6 +21,7 @@ export class Stop extends Error { constructor(public code: string, public status
 
 const REASONS: [RegExp, string, number][] = [
   [/sold out/, "sold-out", 409], [/listed for sale/, "listed", 409], [/too many (open orders|listings)/, "too-many", 409], [/order expired/, "expired", 410], [/payment too old/, "too-slow", 410], [/already on its way/, "paying", 409], [/no dollar account/, "seller-account", 409],
+  [/lives in a wallet/, "in-wallet", 409], [/nft not ready/, "not-ready", 409], [/is packed/, "packed", 409], [/does not fit/, "no-room", 409], [/rented until/, "rented", 409],
   [/not owned|does not hold/, "not-owned", 409], [/wallet not linked/, "no-wallet", 409], [/not active/, "suspended", 403], [/cannot be exchanged/, "not-tradable", 409],
   [/unknown item/, "unknown-item", 404], [/already has a wallet/, "has-wallet", 409], [/another account/, "email", 409], [/different move/, "id-used", 409],
 ]
@@ -80,7 +82,7 @@ export async function fromSite(request: Request): Promise<Player & { email: stri
 export const playerFrom = (request: Request) => (request.headers.has("authorization") ? fromPass(request) : fromSite(request))
 
 /** What a player, or a host they joined, may see. The email and the sign-in id stay here. */
-export const shown = (o: Owned) => ({ player: { id: o.id, name: o.name ?? "" }, wallet: o.wallet ?? "", canOwn: o.wallet !== null, items: o.items, uniqueItems: o.uniqueItems })
+export const shown = (o: Owned) => ({ player: { id: o.id, name: o.name ?? "" }, wallet: o.wallet ?? "", canOwn: o.wallet !== null, items: o.items, uniqueItems: o.uniqueItems, ...(o.waiting ? { waiting: o.waiting, asOf: o.syncedAt ?? null } : {}) })
 
 // ---------- connecting a headset: it shows a code, the signed-in person types it on the website
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", BY_CODE = "faberland:link:code:", BY_DEVICE = "faberland:link:device:", TICKET = "faberland:ticket:"

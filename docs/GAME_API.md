@@ -55,3 +55,6 @@ After no answer or a 503, a give, a removal or a yes may already have happened. 
 
 ## Buying and selling
 See MARKET.md. The game lists, orders, shows the `pay` address as a QR code and asks `GET /api/market/orders/<id>` until it says `paid` or `ended`. It never signs, never pays and never holds a key.
+
+## NFTs
+See NFTS.md. With NFTs on, a weapon, car, piece of clothing, key or place moves only when its owner's wallet says so: the game shows the `approve` address as a QR code and asks `GET /api/nfts/<id>` until it says `done` or `ended`. An offer between players with such a thing in it answers `in-wallet`.

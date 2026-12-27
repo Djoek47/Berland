@@ -1,10 +1,11 @@
 // The money side of the market: one payment on Solana, in USDC, from the buyer straight to the seller, with Faberland's part in the same payment.
 // There is no Faberland program on Solana and nobody's money is ever kept here. Our server signs last, so no payment can happen that it did not just approve.
-import { createPrivateKey, createPublicKey, sign as edSign, verify as edVerify } from "node:crypto"
+import { createHmac, createPrivateKey, createPublicKey, sign as edSign, verify as edVerify } from "node:crypto"
 import {
   type Address, type Instruction, AccountRole, address, appendTransactionMessageInstructions, blockhash, compileTransaction, createTransactionMessage, getAddressDecoder, getAddressEncoder, getBase58Decoder, getBase58Encoder,
-  getBase64EncodedWireTransaction, getCompiledTransactionMessageDecoder, getInstructionsFromCompiledTransactionMessage, getProgramDerivedAddress, getTransactionDecoder, isAddress, pipe, setTransactionMessageFeePayer, setTransactionMessageLifetimeUsingBlockhash,
+  getBase64EncodedWireTransaction, getCompiledTransactionMessageDecoder, getInstructionsFromCompiledTransactionMessage, getProgramDerivedAddress, getTransactionDecoder, isAddress, isOffCurveAddress, pipe, setTransactionMessageFeePayer, setTransactionMessageLifetimeUsingBlockhash,
 } from "@solana/kit"
+import { CORE, type Nft, readNft } from "@/lib/core"
 import { Down } from "@/lib/db"
 
 /** TEST MONEY ONLY. Real money needs the owner's yes, an outside review and a change here: see docs/MARKET.md. */
@@ -21,7 +22,13 @@ const local = (u: URL) => u.protocol === "http:" && u.hostname === "127.0.0.1"
 function url(): string | null { try { const u = new URL(process.env.SOLANA_RPC_URL ?? ""); return u.protocol === "https:" || local(u) ? u.href : null } catch { return null } }
 export const isWallet = (v: unknown): v is string => typeof v === "string" && isAddress(v)
 
-let payer: { from: string; address: Address; sign: (m: Uint8Array) => Uint8Array } | null = null
+export type Signer = { address: Address; sign: (m: Uint8Array) => Uint8Array }
+/** 32 secret bytes to something that signs. */
+function signer(seed: Uint8Array): Signer {
+  const key = createPrivateKey({ key: Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), seed]), format: "der", type: "pkcs8" })
+  return { address: getAddressDecoder().decode(createPublicKey(key).export({ format: "der", type: "spki" }).subarray(-32)), sign: (m) => edSign(null, m, key) }
+}
+let payer: (Signer & { from: string }) | null = null
 /** The small wallet that pays Solana's costs. It holds a few dollars of SOL and nothing else. Never the wallet that receives Faberland's money. */
 function feeWallet() {
   const from = (process.env.SOLANA_FEE_KEY ?? "").trim()
@@ -29,13 +36,14 @@ function feeWallet() {
   try {
     const bytes = from.startsWith("[") ? Uint8Array.from(JSON.parse(from)) : new Uint8Array(getBase58Encoder().encode(from))
     if (bytes.length !== 64) return null
-    const key = createPrivateKey({ key: Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), bytes.slice(0, 32)]), format: "der", type: "pkcs8" })
-    const mine = createPublicKey(key).export({ format: "der", type: "spki" }).subarray(-32)
-    if (!mine.equals(bytes.slice(32))) return null
-    return (payer = { from, address: getAddressDecoder().decode(mine), sign: (m) => edSign(null, m, key) })
+    const mine = signer(bytes.slice(0, 32))
+    if (mine.address !== getAddressDecoder().decode(bytes.slice(32))) return null
+    return (payer = { from, ...mine })
   } catch { return null }
 }
-const treasury = () => { const v = (process.env.MARKET_TREASURY ?? "").trim(); return isWallet(v) ? address(v) : null }
+/** The address a new NFT gets. Always the same one for the same thing, so nothing can be made into two NFTs, however often we try. */
+export const keyFor = (thing: string): Signer => signer(createHmac("sha256", Buffer.from((process.env.SOLANA_FEE_KEY ?? "").trim())).update(`faberland nft ${thing}`).digest())
+export const treasury = () => { const v = (process.env.MARKET_TREASURY ?? "").trim(); return isWallet(v) ? address(v) : null }
 /** False until every setting is there, and while the two wallets are the same one. */
 export const solanaOpen = () => url() !== null && feeWallet() !== null && treasury() !== null && treasury() !== feeWallet()!.address
 
@@ -66,13 +74,14 @@ export async function hasDollars(owner: string) { await testChain(); return (awa
 type Held = { value: ({ data?: { parsed?: { info?: { tokenAmount?: { amount?: string }; state?: string } } } } | null)[] }
 
 // ---------- one payment
-export type Sale = { id: string; buyer: string; seller: string | null; total: number; fee: number }
+/** `thing`: what changes hands in the very same payment, when it is an NFT. Both happen, or neither. */
+export type Sale = { id: string; buyer: string; seller: string | null; total: number; fee: number; thing?: { steps: Instruction[]; signers: Signer[] } }
 /** What must be opened first: the seller's or Faberland's own dollar account, when it does not exist yet. */
 export type Opens = { seller: boolean; treasury: boolean }
 
 const u64 = (n: number | bigint) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b }
 async function steps(s: Sale, opens: Opens): Promise<Instruction[]> {
-  const fee = feeWallet()!.address, ours = treasury()!, buyer = address(s.buyer), from = await usdcOf(buyer), units = Buffer.alloc(4); units.writeUInt32LE(UNITS)
+  const fee = feeWallet()!.address, ours = treasury()!, buyer = address(s.buyer), from = await usdcOf(buyer), units = Buffer.alloc(4); units.writeUInt32LE(s.thing ? UNITS + 60_000 : UNITS)
   const open = async (owner: Address): Promise<Instruction> => ({ programAddress: TOKENS_OF, data: Uint8Array.of(1), accounts: [{ address: fee, role: AccountRole.WRITABLE_SIGNER }, { address: await usdcOf(owner), role: AccountRole.WRITABLE }, { address: owner, role: AccountRole.READONLY }, { address: USDC, role: AccountRole.READONLY }, { address: SYSTEM, role: AccountRole.READONLY }, { address: TOKEN, role: AccountRole.READONLY }] })
   // "Checked": Solana itself refuses this unless the coin is USDC with six decimals.
   const pay = async (to: Address, amount: number): Promise<Instruction> => ({ programAddress: TOKEN, data: new Uint8Array([12, ...u64(amount), DECIMALS]), accounts: [{ address: from, role: AccountRole.WRITABLE }, { address: USDC, role: AccountRole.READONLY }, { address: await usdcOf(to), role: AccountRole.WRITABLE }, { address: buyer, role: AccountRole.READONLY_SIGNER }] })
@@ -81,6 +90,7 @@ async function steps(s: Sale, opens: Opens): Promise<Instruction[]> {
   if (opens.treasury) out.push(await open(ours))
   if (s.seller && s.total > s.fee) out.push(await pay(address(s.seller), s.total - s.fee))
   if (s.fee) out.push(await pay(ours, s.fee))
+  out.push(...(s.thing?.steps ?? []))
   out.push({ programAddress: MEMO, data: new TextEncoder().encode(`Faberland order ${s.id}`) })
   return out
 }
@@ -98,10 +108,9 @@ export async function prepare(s: Sale): Promise<Prepared | "no-funds"> {
   if (BigInt(mine?.data?.parsed?.info?.tokenAmount?.amount ?? 0) < BigInt(s.total)) return "no-funds"
   const opens = { seller: s.seller !== null && !theirs, treasury: s.fee > 0 && !ours }
   const { blockhash: hash, lastValidBlockHeight } = latest.value
-  const list = await steps(s, opens), life = { blockhash: blockhash(hash), lastValidBlockHeight: BigInt(lastValidBlockHeight) }
-  const message = pipe(createTransactionMessage({ version: 0 }), (m) => setTransactionMessageFeePayer(feeWallet()!.address, m), (m) => setTransactionMessageLifetimeUsingBlockhash(life, m), (m) => appendTransactionMessageInstructions(list, m))
-  return { transaction: getBase64EncodedWireTransaction(compileTransaction(message)), blockhash: hash, lastHeight: Number(lastValidBlockHeight), opens }
+  return { transaction: getBase64EncodedWireTransaction(compile(await steps(s, opens), hash, lastValidBlockHeight)), blockhash: hash, lastHeight: Number(lastValidBlockHeight), opens }
 }
+const compile = (list: Instruction[], hash: string, height: number) => compileTransaction(pipe(createTransactionMessage({ version: 0 }), (m) => setTransactionMessageFeePayer(feeWallet()!.address, m), (m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: blockhash(hash), lastValidBlockHeight: BigInt(height) }, m), (m) => appendTransactionMessageInstructions(list, m)))
 
 const same = (a: ArrayLike<number> = [], b: ArrayLike<number> = []) => a.length === b.length && Array.prototype.every.call(a, (v, i) => v === b[i])
 const spki = (wallet: string) => createPublicKey({ key: Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), Buffer.from(bytesOf.encode(address(wallet)))]), format: "der", type: "spki" })
@@ -112,15 +121,18 @@ export function signedBy(wallet: string, message: Uint8Array, signature: Uint8Ar
 
 export type Ready = { wire: string; tx: string }
 /** Reads what the wallet sent back. It must be the payment this order asked for: same coin, same amounts, same people, nothing slipped in. */
-export async function readSigned(s: Sale, transaction: string, issued: { blockhash: string; opens: Opens }): Promise<{ finish: () => Ready; wire: string } | null> {
+export const readSigned = async (s: Sale, transaction: string, issued: { blockhash: string; opens: Opens }) => readBack(transaction, issued.blockhash, s.buyer, await steps(s, issued.opens), s.thing?.signers)
+/** Did `person` sign exactly these steps, and nothing else? `others` are addresses of new NFTs, which we sign for ourselves. */
+export async function readBack(transaction: string, hash: string, person: string, asked: Instruction[], others: Signer[] = []): Promise<{ finish: () => Ready; wire: string } | null> {
   try {
     const raw = Buffer.from(transaction, "base64"), t = getTransactionDecoder().decode(raw), fee = feeWallet()!
     const m = getCompiledTransactionMessageDecoder().decode(t.messageBytes) as any
     if (m.version !== 0 && m.version !== "legacy") return null
-    if (m.addressTableLookups?.length || m.lifetimeToken !== issued.blockhash) return null
-    // Exactly two people sign: we pay the network, the buyer pays the seller.
-    if (m.header.numSignerAccounts !== 2 || m.staticAccounts[0] !== fee.address || m.staticAccounts[1] !== s.buyer) return null
-    const given = getInstructionsFromCompiledTransactionMessage(m) as unknown as Instruction[], want = (await steps(s, issued.opens)).filter((i) => i.programAddress !== BUDGET)
+    if (m.addressTableLookups?.length || m.lifetimeToken !== hash) return null
+    // Exactly two people sign: we pay the network, and the player. Nobody else, except the address of an NFT that is being made.
+    const must = [person, ...others.map((o) => o.address as string)]
+    if (m.header.numSignerAccounts !== 1 + must.length || m.staticAccounts[0] !== fee.address || !must.every((a) => m.staticAccounts.slice(1, 1 + must.length).includes(a))) return null
+    const given = getInstructionsFromCompiledTransactionMessage(m) as unknown as Instruction[], want = asked.filter((i) => i.programAddress !== BUDGET)
     let limit = 200_000n * BigInt(given.length), price = 0n, at = 0
     const seen = new Set<number>()
     for (const i of given) {
@@ -139,10 +151,10 @@ export async function readSigned(s: Sale, transaction: string, issued: { blockha
       }
     }
     if (at !== want.length || (limit * price) / 1_000_000n > MAX_PRIORITY) return null
-    const theirs = t.signatures[address(s.buyer)], message = new Uint8Array(t.messageBytes)
-    if (!theirs || !signedBy(s.buyer, message, new Uint8Array(theirs))) return null
+    const theirs = t.signatures[address(person)], message = new Uint8Array(t.messageBytes)
+    if (!theirs || !signedBy(person, message, new Uint8Array(theirs))) return null
     const wire = (signatures: Record<string, unknown>) => getBase64EncodedWireTransaction({ ...t, signatures: { ...t.signatures, ...signatures } } as any)
-    return { wire: wire({}), finish: () => { const ours = fee.sign(message); return { wire: wire({ [fee.address]: ours }), tx: getBase58Decoder().decode(ours) } } }
+    return { wire: wire({}), finish: () => { const ours = fee.sign(message); return { wire: wire({ [fee.address]: ours, ...Object.fromEntries(others.map((o) => [o.address, o.sign(message)])) }), tx: getBase58Decoder().decode(ours) } } }
   } catch { return null }
 }
 
@@ -162,17 +174,17 @@ export async function tryOut(wire: string): Promise<"ok" | "no-funds" | "expired
 export async function send(wire: string) { try { await ask("sendTransaction", [wire, { encoding: "base64", skipPreflight: true, maxRetries: 3 }]) } catch { /* looked up by its number */ } }
 
 const MARGIN = 150
-type Status = { err: unknown; confirmationStatus: string } | null
+type Status = { slot: number; err: unknown; confirmationStatus: string } | null
 const status = async (tx: string) => (await ask<{ value: Status[] }>("getSignatureStatuses", [[tx], { searchTransactionHistory: true }])).value[0]
 /** What became of a payment. "never" only when Solana refused it whole, or when its time is over and Solana still has not seen it. */
-export async function outcome(tx: string, lastHeight: number): Promise<"paid" | "never" | "waiting"> {
+export async function outcome(tx: string, lastHeight: number): Promise<{ end: "paid" | "never" | "waiting"; slot: number }> {
   await testChain()
-  const read = (s: Status) => (!s ? null : s.confirmationStatus !== "finalized" ? "waiting" as const : s.err ? "never" as const : "paid" as const)
+  const read = (s: Status) => (!s ? null : { slot: s.slot, end: s.confirmationStatus !== "finalized" ? "waiting" as const : s.err ? "never" as const : "paid" as const })
   const first = read(await status(tx))
   if (first) return first
   // Order matters: first be sure its time is over, with room to spare, and only then look once more.
-  if ((await ask<number>("getBlockHeight", [{ commitment: "finalized" }])) <= lastHeight + MARGIN) return "waiting"
-  return read(await status(tx)) ?? "never"
+  if ((await ask<number>("getBlockHeight", [{ commitment: "finalized" }])) <= lastHeight + MARGIN) return { end: "waiting", slot: 0 }
+  return read(await status(tx)) ?? { end: "never", slot: 0 }
 }
 
 export type Stray = { tx: string; at: number | null; order: string; came: string[] }
@@ -201,3 +213,40 @@ export async function strays(known: (txs: string[]) => Promise<string[]>): Promi
 /** Is there enough left to pay Solana's costs? In lamports: 1 SOL is a billion. */
 export async function costsLeft() { await testChain(); return (await ask<{ value: number }>("getBalance", [feeWallet()!.address, { commitment: "finalized" }])).value }
 export const feeAddress = () => feeWallet()?.address ?? ""
+
+// ---------- NFTs (lib/core.ts knows the bytes, lib/nft.ts the rules)
+/** Steps for a player's wallet to sign. We pay the network. */
+export async function askFor(list: Instruction[]) {
+  await testChain()
+  const { value } = await ask<{ value: { blockhash: string; lastValidBlockHeight: number } }>("getLatestBlockhash", [{ commitment: "finalized" }])
+  return { transaction: getBase64EncodedWireTransaction(compile(list, value.blockhash, value.lastValidBlockHeight)), blockhash: value.blockhash }
+}
+/** Steps only Faberland signs: making an NFT, writing on it. Sent once. Look at the NFT to know if it worked. */
+export async function doOurs(list: Instruction[], others: Signer[] = []) {
+  await testChain()
+  const { value } = await ask<{ value: { blockhash: string; lastValidBlockHeight: number } }>("getLatestBlockhash", [{ commitment: "finalized" }]), t = compile(list, value.blockhash, value.lastValidBlockHeight), message = new Uint8Array(t.messageBytes)
+  await send(getBase64EncodedWireTransaction({ ...t, signatures: { ...t.signatures, ...Object.fromEntries([feeWallet()!, ...others].map((s) => [s.address, s.sign(message)])) } } as any))
+}
+export const say = (text: string): Instruction => ({ programAddress: MEMO, data: new TextEncoder().encode(text) })
+type Raw = { data: [string, string]; owner: string } | null
+const nftIn = (a: Raw) => (a && a.owner === CORE ? readNft(Buffer.from(a.data[0], "base64")) : null)
+/** These accounts as Solana holds them now, and from which moment that answer is. Null: not there. */
+export async function readNfts(list: string[]): Promise<{ slot: number; nfts: (Nft | null)[] }> {
+  await testChain()
+  const out: (Nft | null)[] = []; let slot = Infinity
+  for (let i = 0; i < list.length; i += 100) {
+    const r = await ask<{ context: { slot: number }; value: Raw[] }>("getMultipleAccounts", [list.slice(i, i + 100), { encoding: "base64", commitment: "finalized" }])
+    slot = Math.min(slot, r.context.slot); out.push(...r.value.map(nftIn))
+  }
+  return { slot, nfts: out }
+}
+export const isThere = async (account: string) => { await testChain(); return (await ask<{ value: Raw[] }>("getMultipleAccounts", [[account], { encoding: "base64", commitment: "finalized" }])).value[0] !== null }
+/** Every NFT of one collection that this address holds, straight from Solana and not from somebody's index. */
+export async function heldBy(owner: string, collection: string): Promise<{ slot: number; nfts: (Nft & { nft: string })[] }> {
+  await testChain()
+  const mark = (first: number, a: string) => getBase58Decoder().decode(new Uint8Array([first, ...bytesOf.encode(address(a))]))
+  const r = await ask<{ context: { slot: number }; value: { pubkey: string; account: Raw }[] }>("getProgramAccounts", [CORE, { encoding: "base64", commitment: "finalized", withContext: true, filters: [{ memcmp: { offset: 0, bytes: mark(1, owner) } }, { memcmp: { offset: 33, bytes: mark(2, collection) } }] }])
+  return { slot: r.context.slot, nfts: r.value.flatMap(({ pubkey, account }) => { const n = nftIn(account); return n && n.owner === owner && n.collection === collection ? [{ nft: pubkey, ...n }] : [] }) }
+}
+/** Can a person hold things at this address? Some addresses have no key, and what goes there never comes back. */
+export const isPerson = (a: string) => isWallet(a) && !isOffCurveAddress(address(a))

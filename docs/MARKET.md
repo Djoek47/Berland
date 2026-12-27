@@ -3,7 +3,7 @@
 Test money only. The code refuses any Solana but the test network (`lib/solana.ts`), and opening it for real is the owner's decision.
 
 ## How it works
-- **The things** stay in the inventory (`faberland_inventory`, `faberland_unique_items`). There is one list of who owns what, so a sale and the inventory can't disagree.
+- **The things** stay in the inventory (`faberland_inventory`, `faberland_unique_items`). There is one list of who owns what, so a sale and the inventory can't disagree. **With NFTs on (NFTS.md), property is an NFT in the owner's wallet and that list follows it.**
 - **The money** is USDC on Solana. One payment sends the seller's part to the seller and Faberland's part to Faberland, whole or not at all. Faberland never holds a player's money, and there is no Faberland program on Solana to break or to have reviewed.
 - **The network cost** is paid by a small "cost wallet" on our server, so a player needs USDC and no SOL.
 
@@ -52,9 +52,11 @@ Money that came in without an order (sent by hand, another coin), orders paid bu
 ## Tests
 `node test/market.mjs` runs all of it on this computer against a real Postgres and the real Solana engine (LiteSVM). It has not run on the public test network yet, and the email wallets have not been tried with Coinbase. Both need the settings above.
 
+With NFTs on, `node test/nft.mjs` too: see NFTS.md.
+
 ## Before real money
 1. The owner says yes, and the points in the owner's list are settled (tax, FINTRAC, terms).
-2. Someone outside reviews `lib/solana.ts`, `lib/market.ts`, `lib/wallet.ts` and `db/004_market.sql`.
+2. Someone outside reviews `lib/solana.ts`, `lib/market.ts`, `lib/wallet.ts` and `db/004_market.sql`, and with NFTs `lib/core.ts`, `lib/nft.ts` and `db/005_nfts.sql`.
 3. A full round on the public test network, with Phantom, Solflare and an email wallet, on a phone and from the headset.
 4. Then in code, in one reviewed change: `NETWORK`, `GENESIS`, `USDC`, the wallet page's `CHAIN`, the receipt link, and `p_network`. Test listings and orders stay apart by themselves (`network`), but **things bought with test money stay in the inventory**: take them back first (history reason "Bought with test money"), or test on a separate Supabase project.
 5. Two Solana nodes instead of one, a paid plan, and a daily look at `/inbox`.
