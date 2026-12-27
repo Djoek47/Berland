@@ -29,7 +29,8 @@ async function call(path: string, body?: unknown, token?: string): Promise<{ ok:
 
 const clear = () => [setCookie(ACCESS, "", 0), setCookie(REFRESH, "", 0)]
 const keep = (d: any) => [setCookie(ACCESS, String(d.access_token), Number(d.expires_in) || 3600), setCookie(REFRESH, String(d.refresh_token), 30 * 86400)]
-const toUser = (u: any): User | null => (u?.id && u?.email ? { id: String(u.id), email: String(u.email), name: String(u.user_metadata?.name ?? "").slice(0, 100) } : null)
+// Only an address that was proved by a code counts. Without this, one wrong switch in Supabase would let people sign in as an address they typed.
+const toUser = (u: any): User | null => (u?.id && u?.email && u?.email_confirmed_at ? { id: String(u.id), email: String(u.email), name: String(u.user_metadata?.name ?? "").slice(0, 100) } : null)
 
 /** Emails a code. The answer never says whether the address has an account. */
 export async function sendCode(email: string, signup: boolean, name: string): Promise<"sent" | "wait" | "down"> {

@@ -8,7 +8,7 @@ globalThis.fetch = async (input, init = {}) => {
     const path = url.pathname.replace("/auth/v1", ""), b = init.body ? JSON.parse(init.body) : {}, token = String(new Headers(init.headers).get("authorization")).slice(7)
     const tokens = (u) => ({ access_token: `access-${u.id}-${Date.now()}`, refresh_token: `refresh-${u.id}`, expires_in: 3600, user: u })
     if (path === "/otp") { if (!s.users[b.email] && !b.create_user) return J({ code: "otp_disabled" }, 422); s.users[b.email] ??= { id: `u${Object.keys(s.users).length + 1}`, email: b.email, user_metadata: b.data ?? {} }; s.mails.push({ to: b.email, code: "123456" }); save(s); return J({}) }
-    if (path === "/verify") return b.token === "123456" && s.users[b.email] && b.type === "email" ? J(tokens(s.users[b.email])) : J({ code: "otp_expired" }, 403)
+    if (path === "/verify") { const ok = b.token === "123456" && s.users[b.email] && b.type === "email"; if (ok) { s.users[b.email].email_confirmed_at ??= "2026-12-27T00:00:00Z"; save(s) } return ok ? J(tokens(s.users[b.email])) : J({ code: "otp_expired" }, 403) }
     const by = (t) => Object.values(s.users).find((u) => u.id === t.split("-")[1])
     if (path === "/user") return token.startsWith("access-") && !s.old?.includes(token) ? J(by(token)) : J({}, 401)
     if (path === "/token") return b.refresh_token?.startsWith("refresh-") ? J(tokens(by(b.refresh_token))) : J({}, 400)

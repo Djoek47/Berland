@@ -50,6 +50,7 @@ const unknown = await any.go("/api/auth/start", { mode: "login", email: "nobody@
 await ann.go("/api/auth/start", { mode: "signup", email: "ANN@example.com", name: "Ann" }); ok("wrong code refused", (await ann.go("/api/auth/verify", { code: "999999" })).data.error === "code"); ok("right code signs in", (await ann.go("/api/auth/verify", { code: "123456" })).data.ok)
 const me = await ann.go("/api/auth/me"); ok("account shows name and email", me.data.user?.name === "Ann" && me.data.user.email === "ann@example.com" && !me.data.user.id, me.text)
 { const s = S(); s.old = [ann.jar.fl_access]; writeFileSync(state, JSON.stringify(s)); const before = ann.jar.fl_access, r = await ann.go("/api/auth/me"); ok("old sign-in renews itself", r.data.user?.name === "Ann" && ann.jar.fl_access !== before) }
+{ const s = S(); s.users["typed@example.com"] = { id: "u99", email: "typed@example.com", user_metadata: {} }; writeFileSync(state, JSON.stringify(s)); const typed = new Person(); typed.jar.fl_access = "access-u99-1"; ok("an address nobody proved is not signed in", (await typed.go("/api/auth/me")).data.user === null) }
 const guess = new Person(); await guess.go("/api/auth/start", { mode: "login", email: "ann@example.com" }); for (let i = 0; i < 9; i++) last = await guess.go("/api/auth/verify", { code: "000000" }); ok("guessing codes stops", last.status === 429)
 // rentals
 await bob.login("bob@example.com", "Bob"); const rent = (who, space, term = "month", x = {}) => who.go("/api/rentals/checkout", { space, term, ...x })
