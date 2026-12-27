@@ -3,6 +3,7 @@ import { PRIVATE, sameSite, takeTry, visitor } from "@/lib/http"
 import { hasRedis } from "@/lib/redis"
 import { EARLIER, allRentals, freeEarlier, refunds } from "@/lib/rentals"
 import { TOPICS, deleteRequest, listRequests } from "@/lib/requests"
+import { teamView } from "@/lib/market"
 import { testMode } from "@/lib/pay"
 import { autoPrint, connect, hasPrintify, hookSecret } from "@/lib/printify"
 import { inbox } from "@/lib/session"
@@ -31,6 +32,14 @@ async function clothes(day: (s: number) => string) {
   } catch (e) { out.push(`<p>Printify did not answer: ${esc(e instanceof Error ? e.message : "unknown")}</p>`) }
   return out.join("")
 }
+/** The crypto part. Its own try as well, so a quiet Solana never hides the rest. */
+async function crypto() {
+  try {
+    const v = await teamView()
+    if (!v) return "<h2>Crypto market</h2><p>Closed. It opens in test mode with SOLANA_RPC_URL, SOLANA_FEE_KEY and MARKET_TREASURY in Vercel.</p>"
+    return `<h2>Crypto market (test money)</h2><p>The wallet that pays Solana's costs has ${v.left.toFixed(4)} SOL left.${v.low ? ` <b>Refill it soon:</b> ${esc(v.address)}` : ""}</p>${v.lost.length ? `<p><b>Money that came in without an order that was delivered.</b> Look it up, then send it back from your own wallet.</p>${v.lost.map((x) => `<article class="stray"><b>${esc(x.came.join(", "))}</b><br><small>${x.at ? new Date(x.at * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC" : ""}${x.order ? `, order ${esc(x.order)}` : ", sent by hand"}</small><p>${esc(x.tx)}</p></article>`).join("")}` : "<p>Every payment that came in belongs to a delivered order.</p>"}`
+  } catch { return "<h2>Crypto market</h2><p>Solana or the database did not answer. Try again in a minute.</p>" }
+}
 const go = (cookie?: string) => new Response(null, { status: 303, headers: { ...PRIVATE, Location: "/inbox", ...(cookie ? { "Set-Cookie": cookie } : {}) } })
 const login = (note = "", status = 200) => page(`<h1>Team inbox</h1><form class="in" method="post"><label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required>${note && `<p role="alert">${note}</p>`}<button>Open</button></form>`, status)
 
@@ -44,6 +53,7 @@ export async function GET(request: Request) {
     return page(`<h1>Team inbox</h1>${owed.length ? `<h2>Refund these payments</h2><p>The space was already taken. Find them in Stripe.</p><ul>${owed.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
 <h2>Messages (${messages.length})</h2>${messages.map((m) => `<article><b>${esc(TOPICS[m.topic] ?? m.topic)}</b><br><small>${esc(m.name)}, <a href="mailto:${esc(encodeURIComponent(m.email).replace("%40", "@"))}">${esc(m.email)}</a>, ${esc(m.at.slice(0, 16).replace("T", " "))} UTC${m.via === "ai" ? ", through an AI assistant" : ""}</small><p>${esc(m.message)}</p><form method="post"><input type="hidden" name="delete" value="${esc(m.id)}"><button>Delete</button></form></article>`).join("") || "<p>No messages yet.</p>"}
 <h2>Rentals (${rentals.length})</h2>${rentals.length ? `<table><tr><th>Space</th><th>Email</th><th>Until</th></tr>${rentals.sort((a, b) => a.space - b.space).map((r) => `<tr><td>${r.space}</td><td>${esc(r.email)}</td><td>${day(r.until)}${r.test ? " (test payment)" : ""}${r.owner === EARLIER ? `<br><small>From the earlier site, where anyone could do this without paying.</small>${act("free", String(r.space), "Free this space")}` : ""}</td></tr>`).join("")}</table>` : "<p>No space is rented.</p>"}
+${await crypto()}
 ${await clothes(day)}`)
   } catch { return page("<h1>Team inbox</h1><p>The store of messages did not answer. Try again in a minute.</p>", 502) }
 }

@@ -11,7 +11,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.host === "supabase.test" && url.pathname.startsWith("/rest/v1/rpc/")) {
     if (new Headers(init.headers).get("apikey") !== "sb_secret_test") return J({ code: "42501", message: "permission denied" }, 401)
     if (s.dbDown) return J({ message: "down" }, 503)
-    const lose = s.dbLose; if (lose) { delete s.dbLose; save(s) }
+    const lose = s.dbLose === true || (s.dbLose && url.pathname.endsWith(s.dbLose)); if (lose) { delete s.dbLose; save(s) }
     const args = Object.entries(JSON.parse(init.body)).map(([k, v]) => `${k} => ${lit(v)}`).join(", ")
     try { const out = await sql(`set role service_role; select to_json(public.${url.pathname.split("/").pop()}(${args}));`); if (lose) throw new TypeError("connection lost"); return J(out ? JSON.parse(out) : null) } catch (e) { if (e instanceof TypeError) throw e; return J({ code: /permission denied|does not exist/.test(e.message) ? "42501" : "P0001", message: e.message }, 400) }
   }

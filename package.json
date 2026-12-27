@@ -7,9 +7,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node test/live.mjs && node test/inventory.mjs"
+    "test": "node test/live.mjs && node test/inventory.mjs && node test/market.mjs"
   },
   "dependencies": {
+    "@solana/kit": "^8.7.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -19,6 +20,7 @@
   "devDependencies": {
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
+    "litesvm": "^1.6.5",
     "typescript": "^5.9.3"
   }
 }

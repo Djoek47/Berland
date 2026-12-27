@@ -7,7 +7,7 @@ import { fail } from "@/lib/http"
 import { hasRedis, redis } from "@/lib/redis"
 
 export const PASS_SECONDS = 12 * 3600, LINK_SECONDS = 600, TICKET_SECONDS = 120
-export type Thing = { sku: string; name: string; kind: string; tradable: boolean; equipped: boolean }
+export type Thing = { sku: string; name: string; kind: string; tradable: boolean; equipped: boolean; listed?: number | boolean }
 export type Owned = { id: string; user: string | null; name: string | null; wallet: string | null; status: string; items: (Thing & { quantity: number })[]; uniqueItems: (Thing & { itemId: string; state: unknown })[] }
 export type Player = { owned: Owned; cookies: string[] }
 
@@ -19,6 +19,7 @@ export const playersOpen = () => accountsOpen() && dbOpen() && hasRedis() && sec
 export class Stop extends Error { constructor(public code: string, public status: number, public cookies: string[] = []) { super(code) } }
 
 const REASONS: [RegExp, string, number][] = [
+  [/sold out/, "sold-out", 409], [/listed for sale/, "listed", 409], [/too many (open orders|listings)/, "too-many", 409], [/order expired/, "expired", 410], [/payment too old/, "too-slow", 410], [/already on its way/, "paying", 409], [/no dollar account/, "seller-account", 409],
   [/not owned|does not hold/, "not-owned", 409], [/wallet not linked/, "no-wallet", 409], [/not active/, "suspended", 403], [/cannot be exchanged/, "not-tradable", 409],
   [/unknown item/, "unknown-item", 404], [/already has a wallet/, "has-wallet", 409], [/another account/, "email", 409], [/different move/, "id-used", 409],
 ]
@@ -69,10 +70,10 @@ export async function fromPass(request: Request): Promise<Player> {
 }
 
 /** The player behind the website's sign-in. Their account is made on the first visit. */
-export async function fromSite(request: Request): Promise<Player> {
+export async function fromSite(request: Request): Promise<Player & { email: string }> {
   const { user, cookies } = await whoIs(request)
   if (!user) throw new Stop("login", 401, cookies)
-  return active(await ownedBy(await rpc<string>("faberland_sign_in", { p_user: user.id, p_email: user.email, p_name: user.name || null })), cookies)
+  return { ...active(await ownedBy(await rpc<string>("faberland_sign_in", { p_user: user.id, p_email: user.email, p_name: user.name || null })), cookies), email: user.email }
 }
 
 /** Either one. The cart can use this too: key it on owned.id. */

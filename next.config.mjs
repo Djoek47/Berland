@@ -4,7 +4,7 @@ const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inl
 /** @type {import('next').NextConfig} */
 export default {
   poweredByHeader: false,
-  serverExternalPackages: ["redis", "stripe"],
+  serverExternalPackages: ["redis", "stripe", "@solana/kit"],
   redirects: async () => Object.entries(old).map(([source, destination]) => ({ source, destination, permanent: true })).concat({ source: "/link", destination: "/account", permanent: false }),
   headers: async () => [
     { source: "/(.*)", headers: Object.entries({ "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Content-Security-Policy": csp }).map(([key, value]) => ({ key, value })) },

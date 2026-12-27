@@ -16,7 +16,7 @@ const PG = `postgresql://postgres@127.0.0.1:${G}/postgres`, sql = (text) => exec
 // What Supabase already has: its three roles, its users table, and open rights on new functions, which db/*.sql must close.
 sql(`create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key); grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role; alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`)
-for (const f of ["001_accounts_inventory.sql", "002_website_routes.sql"]) sql(readFileSync(new URL("../db/" + f, import.meta.url), "utf8"))
+for (const f of ["001_accounts_inventory.sql", "002_website_routes.sql", "004_market.sql"]) sql(readFileSync(new URL("../db/" + f, import.meta.url), "utf8"))
 
 const KEY = "game-server-key-for-tests-only-0123456789", env = { ...process.env, PORT: String(P), NODE_OPTIONS: `--import ${new URL("./fake.mjs", import.meta.url).pathname}`, FAKE_STATE: state, FAKE_PG: PG, REDIS_URL: `redis://127.0.0.1:${R}`, SUPABASE_URL: "https://supabase.test", SUPABASE_ANON_KEY: "anon", SUPABASE_SERVICE_KEY: "sb_secret_test", PASS_SECRET: "pass-secret-for-tests-only-0123456789", GAME_SERVER_API_KEY: KEY, GAME_REWARD_SKUS: "brass-blade, coin" }
 const kids = [], run = (cmd, args, e) => { const k = spawn(cmd, args, { env: e, stdio: ["ignore", "pipe", "pipe"] }); k.stderr.on("data", (d) => process.env.LOUD && process.stderr.write(d)); k.stdout.resume(); kids.push(k) }
@@ -71,7 +71,7 @@ quest.pass = got.pass; quest.id = got.player.id; ok("pass works", (await quest.o
 { const g = new Game(); let last; for (let i = 0; i < 12; i++) last = await eve.go("POST", "/api/link/approve", { code: "BBBBBBB" + "ABCDEFGHJKLM"[i] }); ok("guessing codes stops", last.status === 429); for (let i = 0; i < 21; i++) last = await g.go("POST", "/api/link/start", {}); ok("asking for codes without end stops", last.status === 429) }
 
 // wallets
-ok("wallet page stays closed until signing is built", (await ann.go("POST", "/api/account/wallet", { wallet: W(1) })).status === 503)
+ok("a typed address is never proof", (await ann.go("POST", "/api/account/wallet", { wallet: W(1) })).data.error === "wallet")
 const acc = (e) => sql(`select id from faberland_accounts where email='${e}'`), linkWallet = (e, w) => sql(`set role service_role; select faberland_link_wallet('${acc(e)}','${w}')`)
 ok("no wallet, no things", (await server("POST", "/api/game/items", { id: "a1", player: quest.id, action: "grant", sku: "coin", reason: "test" })).data.error === "no-wallet")
 linkWallet("ann@example.com", W(1).toUpperCase().replace("0X", "0x")); linkWallet("bob@example.com", W(2)); const rift = new Game(); const b2 = await rift.link(bob); ok("a linked wallet shows in both places", b2.wallet === W(2) && (await quest.own()).wallet === W(1) && (await ann.go("GET", "/api/inventory")).data.canOwn)
