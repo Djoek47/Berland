@@ -27,9 +27,11 @@ class Person {
 }
 const hook = async (type, object, secret = SECRET) => { const payload = JSON.stringify({ id: "evt_1", object: "event", type, data: { object } }); return fetch(base + "/api/webhooks/stripe", { method: "POST", body: payload, headers: { "stripe-signature": await Stripe.webhooks.generateTestHeaderStringAsync({ payload, secret }) } }).then((r) => r.status) }
 
+const back = (session, type = "charge.refunded", refunded = true) => hook(type, { id: "ch_1", object: "charge", refunded, payment_intent: S().sessions[session].payment_intent })
+const { createClient } = await import("redis"), store = createClient({ url: `redis://127.0.0.1:${R}` }); await store.connect()
 const any = new Person(), ann = new Person(), bob = new Person()
-const shop = (live) => import("./shop.mjs").then((m) => m.shop({ ok, S, state, pay, Person, hook, base, live }))
-if (process.env.SHOP === "live") { await shop(true); let leaks = ""; try { leaks = readFileSync(state + ".leaks", "utf8") } catch {} ok("nothing left this computer", !leaks, leaks); kids.forEach((k) => k.kill()); console.log(bad ? `${bad} failed` : "all passed"); process.exit(bad ? 1 : 0) }
+const shop = (live) => import("./shop.mjs").then((m) => m.shop({ ok, S, state, pay, Person, hook, base, live, back, store }))
+if (process.env.SHOP === "live") { await shop(true); store.destroy(); let leaks = ""; try { leaks = readFileSync(state + ".leaks", "utf8") } catch {} ok("nothing left this computer", !leaks, leaks); kids.forEach((k) => k.kill()); console.log(bad ? `${bad} failed` : "all passed"); process.exit(bad ? 1 : 0) }
 // pages
 const map = (await any.go("/sitemap.xml")).text.match(/<loc>[^<]+/g).map((l) => new URL(l.slice(5)).pathname)
 const pages = await Promise.all([...map, "/account", "/testers"].map((p) => any.go(p).then((r) => [p, r.status, (r.text.match(/<h1/g) ?? []).length, /href="#(?!content)/.test(r.text), r.text.match(/<title>(.*?)</)?.[1]])))
@@ -52,6 +54,7 @@ const unknown = await any.go("/api/auth/start", { mode: "login", email: "nobody@
 await ann.go("/api/auth/start", { mode: "signup", email: "ANN@example.com", name: "Ann" }); ok("wrong code refused", (await ann.go("/api/auth/verify", { code: "999999" })).data.error === "code"); ok("right code signs in", (await ann.go("/api/auth/verify", { code: "123456" })).data.ok)
 const me = await ann.go("/api/auth/me"); ok("account shows name and email", me.data.user?.name === "Ann" && me.data.user.email === "ann@example.com" && !me.data.user.id, me.text)
 { const s = S(); s.old = [ann.jar.fl_access]; writeFileSync(state, JSON.stringify(s)); const before = ann.jar.fl_access, r = await ann.go("/api/auth/me"); ok("old sign-in renews itself", r.data.user?.name === "Ann" && ann.jar.fl_access !== before) }
+{ const s = S(); s.users["typed@example.com"] = { id: "u99", email: "typed@example.com", user_metadata: {} }; writeFileSync(state, JSON.stringify(s)); const typed = new Person(); typed.jar.fl_access = "access-u99-1"; ok("an address nobody proved is not signed in", (await typed.go("/api/auth/me")).data.user === null) }
 const guess = new Person(); await guess.go("/api/auth/start", { mode: "login", email: "ann@example.com" }); for (let i = 0; i < 9; i++) last = await guess.go("/api/auth/verify", { code: "000000" }); ok("guessing codes stops", last.status === 429)
 // rentals
 await bob.login("bob@example.com", "Bob"); const rent = (who, space, term = "month", x = {}) => who.go("/api/rentals/checkout", { space, term, ...x })
@@ -66,6 +69,17 @@ const days = async (who, space) => Math.round(((await who.go("/api/auth/me")).da
 ok("counted once: 90 days", (await days(ann, 12)) === 90, String(await days(ann, 12))); const pub = await any.go("/api/spaces"); ok("map says taken, not by whom", pub.data.taken.includes(12) && !/ann|email|u1/.test(pub.text)); ok("taken space refused", (await rent(bob, 12)).data.error === "taken")
 await rent(ann, 12, "month"); pay("cs_test_2"); await ann.go("/api/rentals/confirm", { session: "cs_test_2" }); ok("adding time: 120 days", (await days(ann, 12)) === 120, String(await days(ann, 12)))
 await rent(bob, 13); await hook("checkout.session.expired", S().sessions.cs_test_3); ok("abandoned payment frees the space", (await rent(ann, 13)).data.url); pay("cs_test_3"); pay("cs_test_4"); await hook("checkout.session.completed", S().sessions.cs_test_4); const late = await bob.go("/api/rentals/confirm", { session: "cs_test_3" }); ok("late second payment is flagged", late.data.result === "taken", late.text)
+// money that goes back
+{ const until = async (who, n) => (await who.go("/api/auth/me")).data.rentals.find((r) => r.space === n)?.until ?? 0, before = await until(ann, 12)
+  await back("cs_test_4", "charge.refunded", false); ok("part of the money back changes nothing", (await until(ann, 13)) > 0)
+  await back("cs_test_4"); await back("cs_test_4"); ok("full refund ends the rental", (await until(ann, 13)) === 0 && !(await any.go("/api/spaces")).data.taken.includes(13)); await ann.go("/api/rentals/confirm", { session: "cs_test_4" }); ok("and coming back to the page does not bring it back", (await until(ann, 13)) === 0)
+  await back("cs_test_1", "charge.dispute.created"); ok("a disputed payment loses only its own days", before - (await until(ann, 12)) === 90 * 86400, String(before - (await until(ann, 12)))) }
+// keeping spaces without paying
+{ const eve = new Person(); await eve.login("eve@example.com", "Eve"); const free = Object.entries(PLOTS).filter(([n, p]) => p[3] === 1 && ![12, 13].includes(+n)).map(([n]) => +n), got = []; for (const n of free.slice(0, 5)) got.push((await rent(eve, n)).data); ok("three unpaid spaces at most", got.slice(0, 3).every((d) => d.url) && got[3].error === "many" && got[4].error === "many", JSON.stringify(got)); ok("the same space again is fine", (await rent(eve, free[0])).data.url)
+  const c = Object.values(S().sessions).find((x) => x.metadata.space === String(free[1])); await hook("checkout.session.expired", c); ok("giving one up makes room", (await rent(eve, free[3])).data.url)
+  await store.set("faberland_plots", JSON.stringify([{ id: free[6], isSold: true, userEmail: "old@example.com", rentalEndDate: "2099-01-01T00:00:00Z" }])); ok("a space from the earlier site counts as taken", (await any.go("/api/spaces")).data.taken.includes(free[6]))
+  const boss = new Person(), form = (b) => boss.go("/inbox", new URLSearchParams(b).toString(), { "content-type": "application/x-www-form-urlencoded" }); await any.go("/inbox", `free=${free[6]}`, { "content-type": "application/x-www-form-urlencoded" }); ok("a visitor cannot free it", (await any.go("/api/spaces")).data.taken.includes(free[6])); await form({ password: "inbox-password-1" }); ok("the team sees where it came from", /From the earlier site/.test((await boss.go("/inbox")).text)); await form({ free: String(free[6]) }); ok("the team can free it", !(await any.go("/api/spaces")).data.taken.includes(free[6])) }
+{ let stuck = ""; for await (const keys of store.scanIterator({ MATCH: "tries:*" })) for (const k of [keys].flat()) if ((await store.ttl(k)) < 0) stuck = k; ok("every try counter ends by itself", !stuck, stuck) }
 await ann.go("/api/auth/logout", {}); ok("log out", (await ann.go("/api/auth/me")).data.user === null)
 // testers
 ok("download needs the password", (await any.go("/testers/download")).to === "/testers"); ok("wrong password", (await any.go("/api/testers", { password: "nope" })).data.error === "wrong"); ok("right password", (await any.go("/api/testers", { password: "tester-password" })).data.ready); ok("download opens", (await any.go("/testers/download")).to === "https://files.example.com/build.zip")
@@ -74,6 +88,7 @@ ok("download needs the password", (await any.go("/testers/download")).to === "/t
 const form = (who, o) => who.go("/inbox", new URLSearchParams(o).toString(), { "content-type": "application/x-www-form-urlencoded" }), team = new Person()
 ok("inbox closed to others", !/ann@example/.test((await team.go("/inbox")).text)); ok("inbox wrong password", (await form(team, { password: "tester-password" })).status === 401); await form(team, { password: "inbox-password-1" })
 let box = (await team.go("/inbox")).text; ok("inbox shows message, rental, refund", /ann@example\.com/.test(box) && /Refund these/.test(box) && /cs_test_3/.test(box)); ok("message text is safe", !/<script>alert/.test(box) && !/ROBOT/.test(box))
+await back("cs_test_3"); ok("refunding the late payment takes it off the list", !/cs_test_3/.test((await team.go("/inbox")).text))
 const idOf = box.match(/name="delete" value="([^"]+)"/)[1], n = +box.match(/Messages \((\d+)\)/)[1]; await form(any, { delete: idOf }); await form(team, { delete: idOf }); box = (await team.go("/inbox")).text; ok("team deletes one", +box.match(/Messages \((\d+)\)/)[1] === n - 1)
 await shop(false)
 // AI connection

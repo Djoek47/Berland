@@ -45,14 +45,15 @@ export const visitor = (request: Request) =>
 
 const memory = new Map<string, { count: number; until: number }>()
 
+// One step inside Redis: a counter always has an end, so nobody can be locked out for good.
+const COUNT = `local n=redis.call('INCR',KEYS[1]); if redis.call('TTL',KEYS[1])<0 then redis.call('EXPIRE',KEYS[1],ARGV[1]) end; return n`
+
 /** Counts one try before it is allowed. False means wait 15 minutes. */
 export async function takeTry(kind: string, who: string, max = 8, seconds = 900): Promise<boolean> {
   const key = `tries:${kind}:${hash(who)}`
   if (hasRedis()) {
     try {
-      const r = await redis()
-      await r.set(key, "0", { expiration: { type: "EX", value: seconds }, condition: "NX" })
-      return (await r.incr(key)) <= max
+      return Number(await (await redis()).eval(COUNT, { keys: [key], arguments: [String(seconds)] })) <= max
     } catch { /* fall back to this server's own count */ }
   }
   const now = Date.now(), entry = memory.get(key)

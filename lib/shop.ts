@@ -120,7 +120,7 @@ export async function quote(items: unknown, country: string): Promise<Quote | Wr
 // ---------- orders
 // waiting: not paid. paid: paid, not at the printer yet. sent: at Printify. printing, shipped, delivered, cancelled: what Printify says. help: the team has to look.
 export type Status = "waiting" | "paid" | "sent" | "printing" | "shipped" | "delivered" | "cancelled" | "help"
-export type Order = Quote & { id: string; status: Status; at: number; test: boolean; owner?: string; session?: string; email?: string; printify?: string; cost?: number; tried?: boolean; note?: string; checked?: number; parcels?: { carrier: string; number: string; url: string }[] }
+export type Order = Quote & { id: string; status: Status; at: number; test: boolean; owner?: string; session?: string; email?: string; printify?: string; cost?: number; tried?: boolean; note?: string; back?: "refund" | "dispute"; checked?: number; parcels?: { carrier: string; number: string; url: string }[] }
 const now = () => Math.floor(Date.now() / 1000), isId = (v: string) => /^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(v)
 
 export async function readOrder(id: string): Promise<Order | null> {
@@ -174,8 +174,21 @@ export async function settle(s: Stripe.Checkout.Session): Promise<Order | null> 
       await save(o)
     }
     if (o.session !== s.id) { await (await redis()).sAdd(LOST, s.id); return o }
-    if (o.status === "paid") await toPrinter(o, s)
+    if (o.status === "paid" && !o.back) await toPrinter(o, s)
     return o
+  })
+}
+
+/** The money went back, or the bank is taking it back. Not at the printer yet: it never goes there. Already there: the team is told. */
+export async function moneyBack(s: Stripe.Checkout.Session, why: "refund" | "dispute"): Promise<Order | null> {
+  if (!isShop(s)) return null
+  const id = s.metadata!.order ?? ""
+  return alone(id, async () => {
+    const r = await redis(), o = await readOrder(id)
+    if (why === "refund") await r.sRem(LOST, s.id)
+    if (!o || (o.session && o.session !== s.id)) return o
+    Object.assign(o, { session: s.id, back: why }); if (!o.printify) o.status = "cancelled"
+    await save(o); return o
   })
 }
 
@@ -220,7 +233,7 @@ export async function byPrintify(printify: string) { const id = await (await red
 /** The team pressed "Try again" on an order that did not reach Printify. */
 export async function retry(id: string) {
   const o = await readOrder(id)
-  if (o?.session && o.status === "paid" && !o.test) await settle(await stripe().checkout.sessions.retrieve(o.session))
+  if (o?.session && o.status === "paid" && !o.test && !o.back) await settle(await stripe().checkout.sessions.retrieve(o.session))
 }
 export async function listOrders(limit = 200): Promise<Order[]> {
   const r = await redis(), ids = await r.zRange(ORDERS, 0, limit - 1, { REV: true })
