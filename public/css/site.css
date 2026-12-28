@@ -234,3 +234,18 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:9px;font-wei
 .touring .wv::before,.touring .open::before{opacity:0}
 .tourbtn{min-width:48px;justify-content:center}
 @media(max-width:900px) and (orientation:portrait){.orbit .wv .acts .tourbtn{width:44px;min-width:44px;padding:0}.touring .orbit .wv::before,.touring.orbit .wv::before{opacity:0}.touring #cap{bottom:max(76px,env(safe-area-inset-bottom))}}
+
+/* a headset is there: the way in, always in the same corner */
+#vr,.tools #vr{background:linear-gradient(180deg,#ffdc62,#fbbd16);color:#221500;border-color:transparent;font-weight:600}.vrgo,.zoomer{display:none}.hasvr .vrgo{display:inline-flex}.hasvr .hero .btn.go:not(.vrgo){background:var(--pane);color:inherit;border-color:var(--line);box-shadow:none}
+.open>.vrgo{margin-top:26px;align-self:flex-start}
+/* the browser inside the headset: nothing smaller than a fingertip at two metres, letters a size up, glass a shade darker */
+.hs{--soft:rgba(255,255,255,.90);--pane:rgba(9,25,38,.56);--shade:rgba(5,16,26,.68)}.hs[data-ink=dark]{--soft:rgba(7,32,47,.92);--pane:rgba(255,255,255,.62);--shade:rgba(240,249,252,.76)}
+.hs body{font-size:19px}.hs #top nav a{font-size:18px;padding:14px 17px;min-height:54px}.hs .tools button,.hs .tools a{min-height:56px;font-size:18px;padding-inline:22px}.hs .btn{min-height:62px;font-size:19px;padding-inline:30px}
+.hs .lead,.hs .wv .lead{font-size:21px}.hs .note,.hs .st,.hs .sub,.hs .wv .idea,.hs .pics>p{font-size:18px}.hs .wv .in button,.hs .wv .in li{font-size:18px}.hs .wv .in button{min-height:54px;padding:10px 20px}.hs .wv .in{gap:12px}
+.hs #menu a{padding-block:9px;font-size:24px}.hs #menu h2{font-size:18px}.hs footer a{display:inline-block;padding-block:8px;font-size:18px}.hs .card p,.hs .card li,.hs .p{font-size:18px}.hs .pin{font-size:17px}.hs .pin span{min-width:44px;padding:11px 8px}.hs .arrow{width:62px;height:62px}.hs input,.hs select,.hs textarea{min-height:58px;font-size:19px}
+.hs .zoomer{display:grid;gap:12px;grid-auto-flow:column;position:fixed;right:calc(max(24px,3.2vw) + 292px);bottom:34px;z-index:6}.hs .zoomer button{width:62px;height:62px;border-radius:99px;font-size:32px;line-height:1;background:var(--pane);border:1px solid var(--line);backdrop-filter:blur(14px);pointer-events:auto}.hs .zoomer button:active{transform:scale(.94)}
+.hs .wv:has(.pics) .acts .btn{min-height:58px;font-size:17px}.hs .zoomer button:hover,.hs .btn:hover,.hs .wv .in button:hover,.hs .card:hover{outline:3px solid var(--sun);outline-offset:2px}
+.hs .wv::before{opacity:1}
+.invr #world{visibility:hidden}
+@media(min-width:901px){.wv::before{inset:12% 24% 0 0;background:linear-gradient(90deg,var(--shade),transparent 66%),radial-gradient(110% 100% at 0 100%,var(--shade) 35%,transparent 78%);-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}.wv.near::before{opacity:.4}}
+@media(max-height:720px){.hs .wv h1{font-size:46px}.hs .wv .in{gap:8px}.hs .wv .in button{min-height:50px;padding:8px 18px}.hs .wv .lead{font-size:19px;margin-top:8px}.hs .wv .idea{font-size:17px;margin-top:8px}.hs .stagepage{padding-top:96px}}
