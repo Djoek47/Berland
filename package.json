@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "test": "node test/live.mjs && node test/inventory.mjs && node test/market.mjs",
-    "test:nft": "node test/nft.mjs"
+    "test:nft": "node test/nft.mjs",
+    "test:ads": "node test/adverts-db.mjs && node --experimental-strip-types --no-warnings test/adverts-core.mjs && node --experimental-transform-types --no-warnings test/adverts-routes.mjs"
   },
   "dependencies": {
     "@solana/kit": "^8.7.0",
