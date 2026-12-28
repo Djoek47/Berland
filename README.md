@@ -62,6 +62,10 @@ The delivery price comes from Printify's own table for the country: the dearest 
 
 A second branch, `claude/faberland-stores-cart`, has a cart shared with the headset, tied to a crypto wallet. It is not part of this copy. Joining the two means giving that cart to an account in place of a wallet.
 
+## Advert panels
+
+The owner approves, sends back or hides adverts at `/adverts`, with the inbox password. The game reads what each panel shows and sends daily totals of looks, peeks and visits, never who. No money is taken. `db/006_adverts.sql` has to be run once. Everything is in `docs/ADVERTS.md`.
+
 ## Real footage of the worlds
 
 Put the files in `public/media` and add one line per world to `FOOTAGE` at the top of `public/js/content.js`. That world's page then gets a "See the real place" button.
