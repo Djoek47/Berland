@@ -3,7 +3,7 @@ import * as THREE from './three.module.min.js'
 import { COMMON, PALETTES } from './glsl.js'
 import { Clouds } from './clouds.js'
 const FSV = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }'
-const pal = Object.fromEntries(Object.entries(PALETTES).map(([k, p]) => [k, { c: [0, 1, 2, 3, 4, 8 - 1 + 1, 9 - 1 + 1].map((_, i) => new THREE.Color(p[[0, 1, 2, 3, 4, 8, 9][i]])), d: new THREE.Vector3(...p[5]).normalize(), stars: p[6], box: p[7], ink: p[10] }]))
+export const pal = Object.fromEntries(Object.entries(PALETTES).map(([k, p]) => [k, { c: [0, 1, 2, 3, 4, 8 - 1 + 1, 9 - 1 + 1].map((_, i) => new THREE.Color(p[[0, 1, 2, 3, 4, 8, 9][i]])), d: new THREE.Vector3(...p[5]).normalize(), stars: p[6], box: p[7], ink: p[10] }]))
 export class Stage {
   constructor(canvas, tier) {
     this.tier = tier; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); r.autoClear = false; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false
@@ -43,7 +43,8 @@ void main(){ float z=lz(texture2D(d,vUv).r),c0=coc(z); vec3 c=texture2D(a,vUv).r
     const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }, ms = this.tier < 2 ? 0 : W * H > (this.tier > 2 ? 2.1e6 : 1e6) || this.soft ? 2 : 4; this.A?.depthTexture.dispose(); this.A?.dispose(); this.B?.dispose(); this.D?.dispose(); this.D = this.tier > 2 ? new THREE.WebGLRenderTarget(W, H, { ...o, depthBuffer: false }) : null; this.m?.forEach(x => x.forEach(y => y.dispose()))
     this.A = new THREE.WebGLRenderTarget(W, H, { ...o, samples: ms, depthTexture: new THREE.DepthTexture(W, H, THREE.UnsignedIntType), generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); this.B = new THREE.WebGLRenderTarget(W, H, { ...o, samples: ms, depthBuffer: true }); this.m = []; let a = W, b = H; for (let i = 0; i < 6; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.m.push([new THREE.WebGLRenderTarget(a, b, { ...o, depthBuffer: false }), new THREE.WebGLRenderTarget(a, b, { ...o, depthBuffer: false })]) }
   }
-  end() { this.A?.dispose(); this.B?.dispose(); this.D?.dispose(); this.m?.forEach(x => x.forEach(y => y.dispose())); this.r.dispose() }
+  rest() { this.A?.depthTexture.dispose(); this.A?.dispose(); this.B?.dispose(); this.D?.dispose(); this.m?.forEach(x => x.forEach(y => y.dispose())); this.W = 0 }
+  end() { this.rest(); this.r.dispose() }
   pass(mat, target) { this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.qs, this.quadCam) }
   render() {
     const r = this.r, c = this.cam; c.updateMatrixWorld(); this.scene.updateMatrixWorld(true); this.skyM.uniforms.uIV.value.multiplyMatrices(c.matrixWorld, c.projectionMatrixInverse); r.info.reset(); this.clouds.render(this.skyM.uniforms.uIV.value)

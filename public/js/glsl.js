@@ -7,6 +7,10 @@ float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return f
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+#ifdef VR
+#define sky skyA
+#define env envA
+#endif
 vec3 sky(vec3 d,float r){ // r = roughness
   float y=d.y; float w=.05+r*.5; float s=max(0.,dot(d,uSunD)); float s2=max(0.,dot(normalize(vec3(d.x,0.,d.z)+1e-5),normalize(vec3(uSunD.x,0.,uSunD.z)+1e-5)));
   vec3 hor=mix(mix(uHor,uMid,.42),uHor*1.18,s2*s2);
@@ -30,6 +34,15 @@ vec3 aur(vec3 d){ // northern lights: three curtains that sway above the horizon
     c+=mix(vec3(.10,1.,.55),vec3(.55,.28,1.),smoothstep(.0,.26,y))*v*ray*gate*(1.15-k*.22); }
   return c; }
 vec3 env(vec3 d,float r){vec3 c=sky(d,r)+studio(d,r); if(uAur>.01) c+=aur(d)*uAur*.8; return c;}
+#ifdef VR
+// In the headset every pixel is drawn twice, seventy times a second. So the same sky is painted once on a small cube, and everything that shines looks it up there; and each shader develops its own picture, since nothing comes after it.
+#undef sky
+#undef env
+uniform samplerCube uEnv;
+vec3 env(vec3 d,float r){ return textureLod(uEnv,d,1.15*log2(1.+r*42.)).rgb; }
+vec3 sky(vec3 d,float r){ return env(d,r); }
+vec3 grade(vec3 c){ const mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); c=A*(c*1.25); c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081); c=clamp(B*c,0.,1.); c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c)); float l=dot(c,vec3(.2126,.7152,.0722)); return max(vec3(0.),l+(c-l)*1.06); }
+#endif
 `
 export const PALETTES = {
   // top, mid, horizon, ground, sun colour, sun direction, stars, studio light, cloud lit, cloud shade, ink (1 = light text)

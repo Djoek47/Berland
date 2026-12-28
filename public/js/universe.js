@@ -137,6 +137,7 @@ varying float vT; varying vec3 vN,vW,vC; uniform float uDay; void main(){ vec3 V
   }
   project(x, y, z, egg = this.city) { if (!egg.holder) return { x: -9, y: -9, z: 0, d: 1 }; const v = (this._v ||= new THREE.Vector3()).set(x, y, z); egg.holder.localToWorld(v); const q = v.clone().project(this.stage.cam); return { x: q.x * .5 + .5, y: .5 - q.y * .5, z: q.z, d: v.distanceTo(this.stage.cam.position) } }
   render() { this.stage.render() }
+  rest() { for (const k of [...this.have.keys()]) if (!k.endsWith(':small')) this.drop(k); this.todo = []; this.stage.rest() } // while the visitor is in VR, the page gives its graphics memory back
   end() { this.stage.end() }
 }
 export { R }
