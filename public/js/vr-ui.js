@@ -10,14 +10,14 @@ export class Panel {
   // w, h in metres; px is how many dots a metre
   constructor(w, h, { px = 1200, name = '', back = .80 } = {}) {
     this.w = w; this.h = h; this.px = px; this.name = name; this.back = back; const cv = this.cv = document.createElement('canvas'); cv.width = Math.round(w * px); cv.height = Math.round(h * px); this.c = cv.getContext('2d'); this.hits = []; this.over = null; this.k = 0; this.want = 0
-    const t = this.tex = new THREE.CanvasTexture(cv); t.premultiplyAlpha = true; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.colorSpace = THREE.NoColorSpace
+    const t = this.tex = new THREE.CanvasTexture(cv); t.premultiplyAlpha = true; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace
     // a gentle bend round the reader keeps every letter at the same distance
     const g = new THREE.PlaneGeometry(w, h, 16, 1), p = g.attributes.position, R = this.R = 1.6; for (let i = 0; i < p.count; i++) { const a = p.getX(i) / R; p.setXYZ(i, Math.sin(a) * R, p.getY(i), R - Math.cos(a) * R) }
     this.u = { map: { value: t }, uA: { value: 0 }, uH: { value: new THREE.Vector4() }, uP: { value: 0 }, uS: { value: new THREE.Vector2(w, h) }, uCur: { value: new THREE.Vector3(0, 0, 0) } }
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.u, side: THREE.DoubleSide, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       // uH is the button that is pointed at; it lights up here, so the drawing itself never has to be sent again for that
       fragmentShader: `varying vec2 vU; uniform sampler2D map; uniform float uA,uP; uniform vec4 uH; uniform vec2 uS; uniform vec3 uCur;
-void main(){ vec4 c=texture2D(map,vU); vec2 q=vU*uS; if(uH.z>0.){ vec2 h=uH.zw*.5,d=abs(q-uH.xy-h)-h+min(h.x,min(h.y,.034)); float r=min(h.x,min(h.y,.034)),s=length(max(d,0.))+min(max(d.x,d.y),0.)-r; float in_=smoothstep(.0012,-.0012,s),rim=smoothstep(.0035,.0,abs(s+.0015)); c.rgb+=in_*(.13+.22*uP)*vec3(1.,.93,.75); c=mix(c,vec4(1.,.80,.22,1.),rim*(.85+.15*uP)); }
+void main(){ vec4 c=texture2D(map,vU,-.6); vec2 q=vU*uS; if(uH.z>0.){ vec2 h=uH.zw*.5,d=abs(q-uH.xy-h)-h+min(h.x,min(h.y,.034)); float r=min(h.x,min(h.y,.034)),s=length(max(d,0.))+min(max(d.x,d.y),0.)-r; float in_=smoothstep(.0012,-.0012,s),rim=smoothstep(.0035,.0,abs(s+.0015)); c.rgb+=in_*(.13+.22*uP)*vec3(1.,.93,.75); c=mix(c,vec4(1.,.80,.22,1.),rim*(.85+.15*uP)); }
  if(uCur.z>0.) c.rgb+=vec3(1.,.9,.6)*exp(-dot(q-uCur.xy,q-uCur.xy)*900.)*.18*c.a; gl_FragColor=c*uA; }` })
     this.mesh = new THREE.Mesh(g, m); this.mesh.renderOrder = 20; this.mesh.visible = false; this.root = new THREE.Group(); this.root.add(this.mesh); this.root.visible = false
   }

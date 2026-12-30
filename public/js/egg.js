@@ -29,19 +29,22 @@ float ln(float d,float w){ float f=fwidth(d)+1e-5; return smoothstep(w+f,w-f*.2,
 float net(vec3 o){ float a=atan(o.x,o.z)/6.28318, y=o.y>0.?atan(o.y/1.61,length(o.xz))*7.4:atan(-o.y/1.055,length(o.xz))*7.; vec2 q=vec2(a*36.,y*.62); float d=9.; for(int j=0;j<2;j++){ vec2 f=fract(q+.5*float(j))-.5; for(int k=-1;k<=1;k++)for(int i=-1;i<=1;i++) d=min(d,abs(length(f-vec2(i,k))-.5)); }
  float r=max(.4,length(o.xz)); float w=ln(d*r*.1745,.020), rb=abs(fract(a*12.+.5)-.5)*6.28318*r/12.; return max(w*.75,ln(rb,.055)); }
 // the egg's own design, read from its picture: colour in rgb, gold lines in the last number
-vec4 skin(vec3 o){ float r=length(o.xz), y=abs(o.y), q=atan(y/(o.y>0.?17.72:11.5),r/10.93)/1.5708; vec2 uv=vec2(atan(o.x,o.z)/6.28318+.5,o.y<0.?.4*(1.-q):.4+.6*q); vec2 dx=dFdx(uv),dy=dFdy(uv); dx.x-=floor(dx.x+.5); dy.x-=floor(dy.x+.5); return textureGrad(uSkin,uv,dx,dy); }
+vec4 skin(vec3 o,vec2 off){ float r=length(o.xz), y=abs(o.y), q=atan(y/(o.y>0.?17.72:11.5),r/10.93)/1.5708; vec2 uv=vec2(atan(o.x,o.z)/6.28318+.5,o.y<0.?.4*(1.-q):.4+.6*q)+off; vec2 dx=dFdx(uv),dy=dFdy(uv); dx.x-=floor(dx.x+.5); dy.x-=floor(dy.x+.5); return textureGrad(uSkin,uv,dx,dy); }
+vec4 skin(vec3 o){ return skin(o,vec2(0.)); }
+float gd(vec4 k){ return clamp((1.-k.a)/.75,0.,1.); }
 float hit(vec3 o,vec3 d,float H){ vec3 k=vec3(1./10.9,1./H,1./10.9); o*=k; vec3 q=d*k; float A=dot(q,q),B=dot(o,q),C=dot(o,o)-1.; float D=B*B-A*C; return D<0.?-1.:(-B+sqrt(D))/A; }
 void main(){
   vec3 V=normalize(cameraPosition-vW), Nw=normalize(vNw); bool back=!gl_FrontFacing; if(back) Nw=-Nw;
   if(uGlass<.5){ // solid enamel below, stained glass above, lit like the modelled shell
     bool up=vO.y>0.; vec4 k=skin(vO); vec3 c=k.rgb*k.rgb; float g=clamp((1.-k.a)/.75,0.,1.); if(uRe>.5){ float l=dot(k.rgb,vec3(.34,.44,.22)); c=mix(uTint*uTint*(.16+1.5*l*l),uLine*uLine,smoothstep(.86,.97,l)*.8)*(up?1.:.62); g=clamp(g*uEtch,0.,1.); } c=mix(uE[up?0:1],c,uSk); g*=uSk;
-    vec3 N=Nw,rf=reflect(-V,N),kl=normalize(vec3(-.45,.62,.64)); float df=max(0.,dot(N,kl)),day=.20+.80*uDay,nv=max(.001,dot(N,V)),F=.045+.955*pow(1.-nv,5.);
-    vec3 li=sky(N,.8)*.60+(uSunC*.35+vec3(.72,.66,.56))*df*1.15; if(!up) li=li*1.45+.16; vec3 col=c*li*day+env(rf,.05)*(F+.04)*1.1*day+pow(max(0.,dot(rf,kl)),110.)*1.5*day;
+    vec3 N=Nw; { float px=length(fwidth(vO))*8.; float near=1.-smoothstep(.35,1.6,px); if(near>.01&&!back){ vec3 T=normalize(vec3(vO.z,0.,-vO.x)+1e-5),Bt=cross(vN,T); if(Bt.y<0.) Bt=-Bt; mat3 M=mat3(uMod); T=normalize(M*T); Bt=normalize(M*Bt); vec2 e=vec2(1./768.,1./576.)*1.4; float h0=gd(k),hx=gd(skin(vO,vec2(e.x,0.))),hy=gd(skin(vO,vec2(0.,e.y))); vec2 wv=vec2(vn(vO.xy*1.7+vO.z)-.5,vn(vO.zy*1.9+vO.x+7.)-.5)*.055*(1.-g); N=normalize(N+(T*((h0-hx)*.75+wv.x)+Bt*((h0-hy)*.75+wv.y))*near*uSk); } }
+    vec3 rf=reflect(-V,N),kl=normalize(vec3(-.45,.62,.64)); float df=max(0.,dot(N,kl)),day=.20+.80*uDay,nv=max(.001,dot(N,V)),F=.045+.955*pow(1.-nv,5.);
+    vec3 li=sky(N,.8)*.60+(uSunC*.35+vec3(.72,.66,.56))*df*1.15; if(!up) li=li*1.45+.16; c=deep(c); vec3 col=c*li*day+coat(rf,N,V,nv,day)+pow(max(0.,dot(rf,kl)),160.)*2.2*day;
     
 #ifndef VR
-    if(up){ float T=(back?.34:mix(.80,.36,uDay))*mix(.30,1.,uFill); vec3 sc=textureLod(uScene,vC.xy/vC.w*.5+.5-normalize((viewMatrix*vec4(N,0.)).xyz).xy*.012,1.1*uLod).rgb; col=mix(col,sc*(c*1.15+.06)+c*env(-V,.5)*(back?.5:.08)*day,T); col+=c*vec3(1.,.62,.26)*.34*(1.-uDay)*(1.-.55*smoothstep(0.,15.,vO.y)); }
+    if(up){ float T=(back?.34:mix(.80,.36,uDay))*mix(.30,1.,uFill); vec3 sc=textureLod(uScene,vC.xy/vC.w*.5+.5-normalize((viewMatrix*vec4(N,0.)).xyz).xy*.012,1.1*uLod).rgb; col=mix(col,sc*(c*1.15+.06)+c*env(-V,.5)*(back?.5:.08)*day+through(c,V)+coat(rf,N,V,nv,day)*.8,T); col+=c*vec3(1.,.62,.26)*.34*(1.-uDay)*(1.-.55*smoothstep(0.,15.,vO.y)); }
 #endif
-    vec3 au=env(rf,.12)*mix(uCol*vec3(1.,.97,.75),vec3(1.),F*.6)*(.30+.80*day)+uCol*vec3(1.,.87,.58)*(.05+.34*df*day)+vec3(1.,.80,.45)*pow(max(0.,dot(rf,kl)),50.)*1.8*day; col=mix(col,au,g);
+    vec3 au=env(rf,.08)*1.15*mix(uCol*vec3(1.,.97,.75),vec3(1.),F*.6)*(.30+.80*day)+uCol*vec3(1.,.87,.58)*(.05+.34*df*day)+vec3(1.,.80,.45)*pow(max(0.,dot(rf,kl)),50.)*1.8*day; col=mix(col,au,g);
 #ifdef VR
     col=grade(col);
 #endif
@@ -138,15 +141,15 @@ attribute vec2 aN; attribute vec4 aCol; uniform vec3 uMn,uSz; varying vec3 vW,vN
     const un = { ...plain(this.shared), uMn: { value: mn }, uSz: { value: sz }, uDay: this.glassU.uDay, uAlpha: this.glassU.uAlpha }
     const one = (up, gold) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, defines: kind(this.shared), uniforms: { ...un, uUp: { value: up } }, vertexShader: vs, fragmentShader: `${COMMON}
 uniform sampler2D uScene; uniform float uDay,uUp,uLod; varying vec3 vW,vNw,vC,vO; varying vec4 vP4; layout(location=0) out highp vec4 oC;
-void main(){ vec3 V=normalize(cameraPosition-vW),N=normalize(vNw); bool back=dot(N,V)<0.; if(back) N=-N; vec3 rf=reflect(-V,N),kl=normalize(vec3(-.45,.62,.64)); float df=max(0.,dot(N,kl)),day=.20+.80*uDay,nv=max(.001,dot(N,V)),F=.045+.955*pow(1.-nv,5.);
- ${gold ? `vec3 c=env(rf,.12)*mix(vec3(1.,.69,.26),vec3(1.),F*.6)*(.30+.80*day)+vec3(1.,.62,.20)*(.05+.34*df*day)+vec3(1.,.80,.45)*pow(max(0.,dot(rf,kl)),50.)*1.8*day; if(uUp>.5) c+=vec3(1.,.55,.16)*.12*(1.-uDay)*exp(-max(0.,vO.y)*.14);
+void main(){ vec3 V=normalize(cameraPosition-vW),N=normalize(vNw); bool back=dot(N,V)<0.; if(back) N=-N; N=normalize(N+(vec3(vn(vO.xy*2.3+vO.z),vn(vO.yz*2.1+5.),vn(vO.zx*2.2+9.))-.5)*${gold ? '.10' : '.05'}); vec3 rf=reflect(-V,N),kl=normalize(vec3(-.45,.62,.64)); float df=max(0.,dot(N,kl)),day=.20+.80*uDay,nv=max(.001,dot(N,V)),F=.045+.955*pow(1.-nv,5.);
+ ${gold ? `vec3 c=env(rf,.08)*1.15*mix(vec3(1.,.69,.26),vec3(1.),F*.6)*(.30+.80*day)+vec3(1.,.62,.20)*(.05+.34*df*day)+vec3(1.,.80,.45)*pow(max(0.,dot(rf,kl)),50.)*1.8*day; if(uUp>.5) c+=vec3(1.,.55,.16)*.12*(1.-uDay)*exp(-max(0.,vO.y)*.14);
 #ifdef VR
  c=grade(c);
 #endif
  oC=vec4(c,1.);`
-        : `vec3 li=sky(N,.8)*.60+(uSunC*.35+vec3(.72,.66,.56))*df*1.15; if(uUp<.5) li=li*1.45+.16; vec3 col=vC*li*day+env(rf,.05)*(F+.04)*1.1*day+pow(max(0.,dot(rf,kl)),110.)*1.5*day; 
+        : `vec3 li=sky(N,.8)*.60+(uSunC*.35+vec3(.72,.66,.56))*df*1.15; if(uUp<.5) li=li*1.45+.16; vec3 cc=deep(vC); vec3 col=cc*li*day+coat(rf,N,V,nv,day)+pow(max(0.,dot(rf,kl)),160.)*2.2*day; 
 #ifndef VR
- if(uUp>.5){ float T=back?.34:mix(.80,.36,uDay); vec3 sc=textureLod(uScene,vP4.xy/vP4.w*.5+.5-normalize((viewMatrix*vec4(N,0.)).xyz).xy*.012,1.1*uLod).rgb; col=mix(col,sc*(vC*1.15+.06)+vC*env(-V,.5)*(back?.5:.08)*day,T); col+=vC*vec3(1.,.62,.26)*.34*(1.-uDay)*(1.-.55*smoothstep(0.,15.,vO.y)); }
+ if(uUp>.5){ float T=back?.34:mix(.80,.36,uDay); vec3 sc=textureLod(uScene,vP4.xy/vP4.w*.5+.5-normalize((viewMatrix*vec4(N,0.)).xyz).xy*.012,1.1*uLod).rgb; col=mix(col,sc*(cc*1.15+.06)+cc*env(-V,.5)*(back?.5:.08)*day+through(cc,V)+coat(rf,N,V,nv,day)*.8,T); col+=cc*vec3(1.,.62,.26)*.34*(1.-uDay)*(1.-.55*smoothstep(0.,15.,vO.y)); }
 #else
  col=grade(col);
 #endif

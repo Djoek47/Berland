@@ -45,6 +45,9 @@ vec3 env(vec3 d,float r){ return textureLod(uEnv,d,1.15*log2(1.+r*42.)).rgb; }
 vec3 sky(vec3 d,float r){ return env(d,r); }
 vec3 grade(vec3 c){ const mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); c=A*(c*1.25); c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081); c=clamp(B*c,0.,1.); c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c)); float l=dot(c,vec3(.2126,.7152,.0722)); return max(vec3(0.),l+(c-l)*1.06); }
 #endif
+vec3 coat(vec3 rf,vec3 N,vec3 V,float nv,float day){ vec3 film=.5+.5*cos(6.2832*(vec3(1.,.82,.66)*1.5*nv+vec3(0.,.1,.22))); return env(rf,.018)*(.055+.945*pow(1.-nv,5.))*mix(vec3(1.),film*1.7,.38)*1.25*day+uSunC*pow(1.-nv,3.)*.40*max(0.,dot(N,uSunD)*.6+.4)*day; }
+vec3 through(vec3 c,vec3 V){ return c*uSunC*(pow(max(0.,dot(-V,uSunD)),5.)*1.1); }
+vec3 deep(vec3 c){ return max(vec3(0.),mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.22)); }
 `
 export const PALETTES = {
   // top, mid, horizon, ground, sun colour, sun direction, stars, studio light, cloud lit, cloud shade, ink (1 = light text)

@@ -88,6 +88,7 @@ void main(){
   else if(m==12){ alb*=.96+.06*vn(vP.xz*30.); refl+=vec3(1.)*pow(h21(floor(vP.xz*140.)),180.)*2.*uDay; }
   float nl=dot(n,uSunL), sh=nl>0.?shadow():0.; if(m==6) nl=nl*.65+.35;
   vec3 dayL=vDay*uAmb+uSunCol*max(0.,nl)*sh, niL=vNight*1.35+uMid*.13*(.4+.6*max(0.,n.y))+uSunC*.05*max(0.,nl)*vSun+uHor*.30*pow(max(0.,1.-abs(n.y)),2.)*max(0.,dot(wn,normalize(vec3(uSunD.x,0.,uSunD.z))))+step(n.y,-.05)*step(vP.y,-.1)*(uHor*.22+uMid*.12);
+  alb*=1.-.20*smoothstep(.45,.95,dot(alb,vec3(.3,.6,.1)))*uDay; // white stone keeps its shape in full sun
   vec3 L=mix(niL,dayL,uDay);
   vec3 col;
   if(metal>.5){ vec3 rf=reflect(-V,wn); float ao=clamp(dot(vDay,vec3(.4))+.25,0.,1.); vec3 f0=vC; col=(env(rf,rough)*mix(f0,vec3(1.),pow(1.-max(0.,dot(V,wn)),5.)))*ao*(.35+.65*uDay+.3*nite)+f0*L*.35+f0*vNight*nite; }
@@ -108,5 +109,5 @@ void main(){
 export const worldShared = { uniforms: null }
 export function worldMaterial(shared) {
   return new THREE.ShaderMaterial({ defines: kind(shared), glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG.replace('precision highp sampler2DShadow;', 'precision highp sampler2DShadow;'),
-    uniforms: { ...plain(shared), uMn: { value: new THREE.Vector3() }, uSz: { value: new THREE.Vector3(1, 1, 1) }, uShM: { value: new THREE.Matrix4() }, uSh: { value: null }, uShOn: { value: 0 }, uDay: { value: 1 }, uFog: { value: .0012 }, uSeed: { value: 0 }, uGrow: { value: 1.5 }, uSunL: { value: new THREE.Vector3(.55, .72, .42).normalize() }, uNM: { value: new THREE.Matrix3() }, uSunCol: { value: new THREE.Color(1.95, 1.62, 1.2) }, uAmb: { value: new THREE.Color(.74, .77, .82) }, uPart: { value: new THREE.Matrix4() }, uPartN: { value: new THREE.Matrix3() }, uPick: { value: 0 }, uUnit: { value: 1 }, uMir: { value: 0 }, uTwo: { value: 0 }, uPickR: { value: new THREE.Vector4() } } })
+    uniforms: { ...plain(shared), uMn: { value: new THREE.Vector3() }, uSz: { value: new THREE.Vector3(1, 1, 1) }, uShM: { value: new THREE.Matrix4() }, uSh: { value: null }, uShOn: { value: 0 }, uDay: { value: 1 }, uFog: { value: .0012 }, uSeed: { value: 0 }, uGrow: { value: 1.5 }, uSunL: { value: new THREE.Vector3(.55, .72, .42).normalize() }, uNM: { value: new THREE.Matrix3() }, uSunCol: { value: new THREE.Color(2.2, 1.76, 1.22) }, uAmb: { value: new THREE.Color(.58, .67, .82) }, uPart: { value: new THREE.Matrix4() }, uPartN: { value: new THREE.Matrix3() }, uPick: { value: 0 }, uUnit: { value: 1 }, uMir: { value: 0 }, uTwo: { value: 0 }, uPickR: { value: new THREE.Vector4() } } })
 }
