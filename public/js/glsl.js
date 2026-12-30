@@ -1,4 +1,6 @@
 // Shared shader code: sky and studio light, noise. One analytic environment feeds glass, gold, water and windows.
+// The number changes whenever the packed files do. Without it a browser could go on using yesterday's egg under today's name.
+export const PACK = '20261231'
 export const COMMON = /* glsl */`
 precision highp float;
 uniform vec3 uTop,uMid,uHor,uGnd,uSunC,uSunD; uniform float uStars,uTime,uBox,uAur;

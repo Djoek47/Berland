@@ -131,7 +131,7 @@ varying vec3 vW,vNw,vC; uniform float uDay; layout(location=0) out highp vec4 oC
   clear() { // the world goes, and gives its memory back
     if (!this.world) return; this.spinner.remove(this.holder); this.holder.traverse(o => o.isMesh && o.geometry.dispose()); this.sh?.depthTexture.dispose(); this.sh?.dispose(); this.sh = this.world = this.holder = this.main = this.mirror = this.wm = null; this.parts = [] }
   clearShell() { for (const m of this.real) { m.parent.remove(m); m.geometry.dispose() } if (this.real.length) this.show(true); this.real = [] }
-  show(drawn) { for (const m of this.glass) m.visible = drawn; for (const m of this.goldMeshes) m.visible = drawn }
+  show(drawn) { this.shown = drawn; for (const m of this.glass) m.visible = drawn; for (const m of this.goldMeshes) m.visible = drawn }
   shellMaterials(mn, sz) { // [lid, lid gold, bowl, bowl gold]
     const vs = `${COMMON}
 attribute vec2 aN; attribute vec4 aCol; uniform vec3 uMn,uSz; varying vec3 vW,vNw,vC,vO; varying vec4 vP4; void main(){ vec3 n=vec3(aN.x,1.-abs(aN.x)-abs(aN.y),aN.y); if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x<0.?-1.:1.,n.z<0.?-1.:1.); vO=uMn+position*uSz; vC=aCol.rgb*aCol.rgb; vec4 q=modelMatrix*vec4(vO,1.); vW=q.xyz; vNw=normalize(mat3(modelMatrix)*normalize(n)); vP4=projectionMatrix*viewMatrix*q; gl_Position=vP4; }`
@@ -170,6 +170,7 @@ uniform float uDay; varying vec3 vW,vNw,vC,vO; layout(location=0) out highp vec4
   tick(dt, t, yaw = 0) {
     const s = this.s, e = s.open * s.open * (3 - 2 * s.open); this.spinner.rotation.y = this.angle; this.lid.rotation.x = this.lift ? 0 : -e * 2.4; this.lid.position.y = this.lift
     if (s.open > .015 || this.opening) { const q = yaw + Math.round((this.shellA - yaw) / 6.28318) * 6.28318; this.shellA += (q - this.shellA) * (1 - Math.exp(-dt * 2.6)) } else this.shellA += dt * .07; this.shell.rotation.y = this.shellA
+    if (this.shown !== false) { const back = s.open > .004 || s.alpha < .99 || this.glassU.uGlass.value > .5; for (const m of this.glass) if (m.material.side === THREE.BackSide) m.visible = back } // the far wall of a closed egg is always hidden by the near one
     const k = 1 - Math.exp(-dt * 3); s.fill += ((this.world ? 1 : 0) - s.fill) * k; s.sk += ((this.glassU.uSkin.value === blank || this.next ? 0 : 1) - s.sk) * (1 - Math.exp(-dt * 6)); const G = this.glassU; G.uDay.value = s.day; G.uAlpha.value = s.alpha; G.uFill.value = s.fill; G.uSk.value = s.sk; const u = this.wm?.uniforms; if (u) { u.uDay.value = s.day; u.uGrow.value = s.grow }
     for (const p of this.parts) { if (p.kind === 'spin') { p.m.makeTranslation(...p.pivot).multiply(new THREE.Matrix4().makeRotationAxis(p.ax, t * p.speed)).multiply(new THREE.Matrix4().makeTranslation(-p.pivot[0], -p.pivot[1], -p.pivot[2])) } else if (p.kind === 'bob') p.m.makeTranslation(0, Math.sin(t * p.speed + p.pivot[0]) * p.axis[1], 0) }
   }

@@ -53,7 +53,9 @@ export class Clouds {
   }
   resize(W, H) { const k = Math.min(.75, Math.sqrt((this.st.hand ? 8e4 : [0, 45e3, 13e4, 30e4][this.st.tier]) / (W * H))); for (const t of [this.raw, ...this.h]) t.setSize(Math.max(4, Math.round(W * k)), Math.max(4, Math.round(H * k))); this.fresh = true }
   render(iv) {
-    const { st, mat, keep, scene, raw, h } = this, q = scene.children[0], c = st.cam, n = ++this.n, u = mat.uniforms; u.uIV.value.copy(iv); u.uF.value = n % 32; u.uJ.value.set((n * .7549 % 1 - .5) / raw.width, (n * .5698 % 1 - .5) / raw.height); c.layers.set(0)
+    const { st, mat, keep, scene, raw, h } = this, q = scene.children[0], c = st.cam; const p = this.cp ||= new THREE.Vector3(1e9, 0, 0), r = this.cq ||= new THREE.Quaternion(), rest = p.distanceTo(c.position) < .02 && Math.abs(r.dot(c.quaternion)) > 1 - 2e-8 && this.cf === c.fov
+    if (rest && !this.fresh && (this.skip = !this.skip)) return; this.skip = false; p.copy(c.position); r.copy(c.quaternion); this.cf = c.fov // while the view stands still, every other picture keeps the clouds of the one before
+    const n = ++this.n, u = mat.uniforms; u.uIV.value.copy(iv); u.uF.value = n % 32; u.uJ.value.set((n * .7549 % 1 - .5) / raw.width, (n * .5698 % 1 - .5) / raw.height); c.layers.set(0)
     q.material = mat; st.r.setRenderTarget(raw); st.r.render(scene, c); const from = h[n % 2], to = h[(n + 1) % 2]; keep.uniforms.a.value = raw.texture; keep.uniforms.b.value = from.texture; keep.uniforms.uPV.value.copy(this.pv); keep.uniforms.k.value = this.fresh ? 1 : .1; this.fresh = false
     q.material = keep; st.r.setRenderTarget(to); st.r.render(scene, c); this.out.value = to.texture; this.pv.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)
   }

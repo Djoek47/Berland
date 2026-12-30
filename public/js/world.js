@@ -1,9 +1,8 @@
 // Loads a baked world and draws it in one material: baked sky, bounce and night light, live sun shadow, windows, shops, water.
 import * as THREE from './three.module.min.js'
-import { COMMON } from './glsl.js'
+import { COMMON, PACK } from './glsl.js'
 import { unpack } from './unpack.js'
-// The number changes whenever the packed files do. Without it a browser could go on using yesterday's egg under today's name.
-export const PACK = '20261230'
+export { PACK }
 // Two helpers unpack side by side. Nothing is kept here: a world lives as long as its egg wears it, and a second visit reads it from the browser's own cache.
 const hands = [], jobs = new Map(); let seq = 0, alone = typeof Worker === 'undefined'
 function hand() {
