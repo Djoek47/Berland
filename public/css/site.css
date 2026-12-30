@@ -150,7 +150,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:9px;font-wei
 
 .open::before{-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}#rail{transition:opacity .4s,visibility .4s}#rail.away{opacity:0;visibility:hidden}
 .page.alt .cards .card:last-child:nth-child(odd):not(:first-child){grid-column:1/-1}@media(min-width:900px){.branch h2{min-height:2.1em;display:flex;align-items:flex-end}}
-.wv h1{transition:font-size .7s var(--e)}.wv .lead{transition:opacity .4s}.wv.near .lead,.wv.near .st{display:none}.wv.near h1{font-size:clamp(24px,2.4vw,36px)}.wv.near::before{opacity:.45}
+.wv h1{transition:font-size .7s var(--e)}.wv .lead{transition:opacity .4s}.wv.near .st{display:none}.wv.near h1{font-size:clamp(24px,2.4vw,36px)}.wv.near::before{opacity:.45}
 .guest>.sec{display:none}@media(min-width:901px){.open::before{opacity:.72}}
 /* pictures of an egg */
 .thumb{display:block;padding:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 10px 30px #0003;transition:transform .5s var(--e),box-shadow .5s var(--e);aspect-ratio:16/10;min-width:0}.thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--e)}.thumb:hover{transform:translateY(-3px);box-shadow:0 18px 44px #0005}.thumb:hover img{transform:scale(1.06)}
@@ -249,3 +249,19 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:9px;font-wei
 .invr #world{visibility:hidden}
 @media(min-width:901px){.wv::before{inset:12% 24% 0 0;background:linear-gradient(90deg,var(--shade),transparent 66%),radial-gradient(110% 100% at 0 100%,var(--shade) 35%,transparent 78%);-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}.wv.near::before{opacity:.4}}
 @media(max-height:720px){.hs .wv h1{font-size:46px}.hs .wv .in{gap:8px}.hs .wv .in button{min-height:50px;padding:8px 18px}.hs .wv .lead{font-size:19px;margin-top:8px}.hs .wv .idea{font-size:17px;margin-top:8px}.hs .stagepage{padding-top:96px}}
+/* fewer words: the state of a thing is a small egg, one key explains it */
+.card{padding:20px 22px;gap:6px}.card h3{display:flex;align-items:center;gap:10px}.card h3 .words+*{margin:0}.card .ovo,.key .ovo{width:12px;height:16px;flex:none}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:26px;font-size:14.5px;color:var(--soft);text-shadow:0 0 14px var(--shade)}.key span{display:inline-flex;align-items:center;gap:8px}
+.steps li{padding:16px 0}.steps li:not(:has(p))::before{grid-row:auto}.steps li:not(:has(p)) h3{align-self:center}
+.fold{padding:0 24px;margin-top:14px!important}.fold summary{cursor:pointer;padding:17px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}.fold summary::-webkit-details-marker{display:none}.fold summary::after{content:"+";font-size:24px;line-height:1;font-weight:400}.fold[open] summary::after{content:"–"}.fold>p{color:var(--soft);padding-bottom:18px}.fold>*:not(summary):not(p){background:none;border:0;padding:0 0 14px;backdrop-filter:none;margin:0}.asks{display:grid}
+.pics>p{margin:0}
+/* the Hub and its portals */
+.gatenames .pin span{background:var(--pane2);color:var(--ink);border:1px solid var(--line);padding:8px 13px;font-weight:600;white-space:nowrap;transform:translate(-50%,0);box-shadow:none}.gatenames .pin span::after{display:none}.gatenames .pin:hover span,.gatenames .pin.sel span{background:linear-gradient(#ffe07a,#ffc021);color:#231600;border-color:transparent}.gatenames .far{opacity:.0;pointer-events:none}.gatenames .pin{transition:opacity .4s}
+.gates{align-self:flex-start;width:min(100%,25rem);pointer-events:none;text-shadow:0 0 26px var(--shade),0 0 8px var(--shade)}.gates h1,.gates h2{font-size:clamp(34px,4vw,58px)}.gates .lead{margin-top:14px;font-size:18px}.gates .acts{margin-top:22px!important}.gates a{pointer-events:auto;text-shadow:none}.gates.picked>h1,.gates.picked>.lead{display:none}.gates .st{margin-bottom:10px}#g-card>*{animation:rise .6s var(--e)}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+/* the egg designer: ideas, and how one of ours was made */
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ideas button{display:grid;gap:2px;padding:14px;text-align:left;border-radius:20px}.ideas i{display:block;height:96px;border-radius:12px;margin-bottom:8px;background-position:30% 20%;background-size:260% auto;background-blend-mode:color,normal;border-bottom:4px solid var(--m)}.ideas span{color:var(--soft);font-size:15px}.ideas button:hover,.ideas [aria-pressed=true]{border-color:var(--sun);background:var(--pane2)}
+.made{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}.made img{width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:16px;border:1px solid var(--line)}.made h3{margin-top:10px;font-size:19px}.made p{color:var(--soft);font-size:15.5px}
+@media(max-width:900px){.ideas{grid-template-columns:repeat(2,minmax(0,1fr))}.ideas i{height:76px}.made{gap:16px 12px}.gatenames .pin span{padding:6px 9px;font-size:12px}.gates{padding:0 18px 92px}.gates h1,.gates h2{font-size:30px}.gates .lead{font-size:16px;margin-top:8px}}
+/* on a phone: words first, over a still picture, then the 3D fades in */
+#world{transition:opacity .9s}.early body.loading #world{opacity:0}.early body.loading{background:#8a6070 url(../img/still-s.webp) 50% 30%/cover fixed}
+@media(max-width:900px){#intro{display:none}#load span{display:none}}

@@ -3,7 +3,7 @@ import * as THREE from './three.module.min.js'
 import { COMMON } from './glsl.js'
 import { unpack } from './unpack.js'
 // The number changes whenever the packed files do. Without it a browser could go on using yesterday's egg under today's name.
-export const PACK = '20261227'
+export const PACK = '20261230'
 // Two helpers unpack side by side. Nothing is kept here: a world lives as long as its egg wears it, and a second visit reads it from the browser's own cache.
 const hands = [], jobs = new Map(); let seq = 0, alone = typeof Worker === 'undefined'
 function hand() {
@@ -33,7 +33,7 @@ void main(){
   p=(uPart*vec4(p,1.)).xyz; n=uPartN*n;
   float d=length(p.xz); float g=smoothstep(d*.075,d*.075+.3,uGrow); float gy=g*(1.+.12*sin(g*3.1416)); if(p.y>.03) p.y=.03+(p.y-.03)*gy;
   vP=p; vC=aCol.rgb*aCol.rgb; vDay=aDay.rgb*aDay.rgb*2.; vNight=aNight.rgb*aNight.rgb*3.; vSun=aDay.a;
-  if(uMir>.5) p.y=-p.y; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=n; vSh=uShM*vec4(p+n*uTwo*.045,1.); /* thin sheets step off their own shadow */ gl_Position=projectionMatrix*viewMatrix*w; }`
+  if(uMir>.5) p.y=-p.y; vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vN=n; vSh=uShM*vec4(p+n*uTwo*.075,1.); /* thin sheets step off their own shadow */ gl_Position=projectionMatrix*viewMatrix*w; }`
 const FRAG = /* glsl */`
 ${COMMON}
 precision highp sampler2DShadow;

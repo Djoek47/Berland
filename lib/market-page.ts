@@ -11,7 +11,7 @@ export const marketPage = (h1: string, lead: string) => new Response(`<!DOCTYPE 
 <link rel="icon" href="/img/mark-star.png"><link rel="stylesheet" href="/css/market.css">
 </head>
 <body>
-<header><a href="/" aria-label="Faberland, home"><img src="/img/mark-star.png" alt="" width="34" height="34"><img src="/img/faberland-gold.png" alt="Faberland" width="145" height="26"></a><nav aria-label="Market"><a href="/market">Market</a><a href="/wallet">Wallet</a><a href="/account">Account</a></nav></header>
+<header><a href="/" aria-label="Faberland, home"><img src="/img/mark-star.webp" alt="" width="34" height="34"><img src="/img/faberland-gold.webp" alt="Faberland" width="145" height="26"></a><nav aria-label="Market"><a href="/market">Market</a><a href="/wallet">Wallet</a><a href="/account">Account</a></nav></header>
 <main><h1>${h1}</h1><p class="lead">${lead}</p><div id="view"></div></main>
 <noscript><p>This page needs JavaScript.</p></noscript>
 <script type="module" src="/js/market.js"></script>

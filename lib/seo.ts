@@ -37,7 +37,8 @@ const ABOUT: Record<string, string> = {
   privacy: "What Faberland collects, why, how long it is kept, and how to ask for a copy or have it deleted.",
   cookies: "The few cookies Faberland uses: to keep you signed in and to remember tester access. Page statistics work without cookies.",
   contact: "Write to the Faberland team in Montreal about selling, testing, partnerships or a problem. One form for everything.",
-  map: "The Faberland city map in 3D. Zoom in and tap any of the 48 numbered spaces to see its size and monthly price.",
+  hub: "The Hub of Faberland in 3D, with a portal to each of the seventeen other worlds around it. Pick one and step through.",
+  map: "The 48 spaces for rent in Faberland, on a 3D plan. Tap a number to see its size and monthly price.",
 }
 const STATE: Record<string, string> = { building: "Being built for Faberland, a VR city on Meta Quest.", planned: "Planned for Faberland, a VR city on Meta Quest.", later: "Coming later to Faberland, a VR city on Meta Quest." }
 const world = (id: string) => (id.startsWith("worlds-") ? id.slice(7) : "")

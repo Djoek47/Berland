@@ -82,20 +82,20 @@ void main(){ float lead=uWipe-vO.x-vO.y*.35; if(uBev>.5&&lead<0.) discard; vec3 
 #endif
  oC=vec4(c,1.); }`
 export function metal(shared, color = '#ffd58c', rough = .16) { return new THREE.ShaderMaterial({ defines: kind(shared), glslVersion: THREE.GLSL3, vertexShader: GV, fragmentShader: MF, side: THREE.DoubleSide, uniforms: { ...plain(shared), uCol: { value: new THREE.Color(color) }, uRough: { value: rough }, uEmit: { value: .03 }, uBev: { value: 0 }, uMidY: { value: 0 }, uPil: { value: 0 }, uWipe: { value: 99 } } }) }
-let geos
-export function geometry(q) {
-  if (geos) return geos; const seg = q ? 128 : 72, rows = q ? 56 : 32
-  const rib = (pr, n = 180) => { const p = [], N = [], I = []; for (let k = 0; k < pr.length; k++) { const a = pr[k], b = pr[(k + 1) % pr.length]; const nx = b[1] - a[1], ny = -(b[0] - a[0]), l = Math.hypot(nx, ny), o = p.length / 3; for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2, s = Math.sin(t), c = Math.cos(t); for (const v of [a, b]) { p.push(s * v[0], v[1], c * v[0]); N.push(s * nx / l, ny / l, c * nx / l) } } for (let i = 0; i < n; i++) { const z = o + i * 2; I.push(z, z + 2, z + 1, z + 1, z + 2, z + 3) } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g }
-  const circ = (r, y, w, h, m = 10) => [...Array(m)].map((_, i) => { const a = -i / m * Math.PI * 2; return [r + Math.cos(a) * w, y + Math.sin(a) * h] })
-  geos = { bowl: shell(-HB, 0, seg, rows), lid: shell(0, HT, seg, rows), ringB: rib(circ(R - .02, -.17, .2, .17)), ringL: rib(circ(R - .02, .17, .17, .15)), bead: new THREE.SphereGeometry(.1, 10, 8), knob: new THREE.SphereGeometry(1, 32, 20), hinge: new THREE.CylinderGeometry(.34, .34, 2.4, 24).rotateZ(Math.PI / 2) }
-  return geos
+const geos = []
+export function geometry(q) { // 0 and 1 for an egg up close, 2 for one far off
+  q = +q; if (geos[q]) return geos[q]; const seg = [72, 128, 44][q], rows = [32, 56, 18][q], far = q > 1
+  const rib = (pr, n = far ? 44 : 180) => { const p = [], N = [], I = []; for (let k = 0; k < pr.length; k++) { const a = pr[k], b = pr[(k + 1) % pr.length]; const nx = b[1] - a[1], ny = -(b[0] - a[0]), l = Math.hypot(nx, ny), o = p.length / 3; for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2, s = Math.sin(t), c = Math.cos(t); for (const v of [a, b]) { p.push(s * v[0], v[1], c * v[0]); N.push(s * nx / l, ny / l, c * nx / l) } } for (let i = 0; i < n; i++) { const z = o + i * 2; I.push(z, z + 2, z + 1, z + 1, z + 2, z + 3) } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g }
+  const circ = (r, y, w, h, m = far ? 5 : 10) => [...Array(m)].map((_, i) => { const a = -i / m * Math.PI * 2; return [r + Math.cos(a) * w, y + Math.sin(a) * h] })
+  geos[q] = { bowl: shell(-HB, 0, seg, rows), lid: shell(0, HT, seg, rows), ringB: rib(circ(R - .02, -.17, .2, .17)), ringL: rib(circ(R - .02, .17, .17, .15)), bead: new THREE.SphereGeometry(.1, 10, 8), knob: new THREE.SphereGeometry(1, far ? 10 : 32, far ? 7 : 20), hinge: new THREE.CylinderGeometry(.34, .34, 2.4, far ? 8 : 24).rotateZ(Math.PI / 2) }
+  return geos[q]
 }
 const average = l => l ? l.reduce((v, c) => [v[0] + c[0] * c[3], v[1] + c[1] * c[3], v[2] + c[2] * c[3]], [0, 0, 0]) : null, IVORY = [.60, .52, .33], PINE = [.10, .22, .12]
 let inkM
 const blank = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); blank.needsUpdate = true
 export class Egg {
   constructor(shared, { glass = false, tint = '#eaf6ff', line = '#fff1cc', scale = 1, high = true, name, lid, bowl, lift = 0 }) {
-    this.name = name; this.root = new THREE.Group(); this.root.scale.setScalar(scale); this.spinner = new THREE.Group(); this.root.add(this.spinner); this.shell = new THREE.Group(); this.root.add(this.shell); this.shellA = 0; this.s = { open: 0, day: 0, grow: 1.6, alpha: 1, fill: 0, sk: 0 }; this.scale = scale; this.shared = shared; this.drag = 0; this.angle = 0; this.parts = []; this.lift = lift; this.real = [] // lift: a lid that floats above the shell and never turns
+    this.name = name; this.high = +high; this.root = new THREE.Group(); this.root.scale.setScalar(scale); this.spinner = new THREE.Group(); this.root.add(this.spinner); this.shell = new THREE.Group(); this.root.add(this.shell); this.shellA = 0; this.s = { open: 0, day: 0, grow: 1.6, alpha: 1, fill: 0, sk: 0 }; this.scale = scale; this.shared = shared; this.drag = 0; this.angle = 0; this.parts = []; this.lift = lift; this.real = [] // lift: a lid that floats above the shell and never turns
     const g = geometry(high), gold = new THREE.Color('#ffd58c'); this.glassU = { uTint: { value: new THREE.Color(tint) }, uLine: { value: new THREE.Color(line) }, uCol: { value: gold }, uGlass: { value: glass ? 1 : 0 }, uEtch: { value: 1 }, uDeep: { value: 1 }, uAlpha: { value: 1 }, uDay: { value: 0 }, uIn: { value: 1 }, uSkin: { value: blank }, uSk: { value: 0 }, uFill: { value: 0 }, uRe: { value: 0 }, uE: { value: [average(lid) || IVORY, average(bowl) || PINE].map(c => new THREE.Vector3(...c)) } }
     const mk = side => new THREE.ShaderMaterial({ defines: kind(shared), glslVersion: THREE.GLSL3, vertexShader: GV, fragmentShader: GF, side, transparent: true, depthWrite: !glass, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: side === THREE.BackSide ? THREE.OneFactor : THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { ...plain(shared), ...this.glassU, uInv: { value: new THREE.Matrix4() }, uMod: { value: new THREE.Matrix4() } } })
     this.glass = []; this.lid = new THREE.Group(); this.lid.position.set(0, 0, -R); const lidIn = this.lidIn = new THREE.Group(); lidIn.position.z = R; this.lid.add(lidIn); this.shell.add(this.lid)
@@ -104,6 +104,7 @@ export class Egg {
     this.gold = metal(shared); this.gold.uniforms.uCol.value = gold; this.goldMeshes = []; const gm = (geo, parent, x = 0, y = 0, z = 0, s = 1) => { const m = new THREE.Mesh(geo, this.gold); m.position.set(x, y, z); m.scale.setScalar(s); m.frustumCulled = false; parent.add(m); this.goldMeshes.push(m); return m }
     gm(g.ringB, this.shell); gm(g.ringL, lidIn); gm(g.knob, lidIn, 0, HT + .12, 0, .36); gm(g.knob, this.shell, 0, -HB - .16, 0, .38); if (!lift) for (const x of [-1.6, 1.6]) gm(g.hinge, this.shell, x, 0, -R - .16)
   }
+  far(on) { if (on === !!this.isFar) return; this.isFar = on; const a = geometry(this.high), b = geometry(2); for (const m of [...this.glass, ...this.goldMeshes]) for (const k in a) if (m.geometry === (on ? a : b)[k]) { m.geometry = (on ? b : a)[k]; break } }
   setSkin(tex) { this.glassU.uSkin.value = tex } // this egg's own picture, never another's: the caller looks it up by the egg's name
   setWorld(w) { // attach baked world
     this.world = w; const m = this.wm = worldMaterial(this.shared); m.uniforms.uMn.value.fromArray(w.head.mn); m.uniforms.uSz.value.fromArray(w.head.sz); m.uniforms.uSeed.value = (this.name || 'x').length * 1.37; if (w.head.mir || w.head.two) { m.side = THREE.DoubleSide; m.uniforms.uTwo.value = 1 } this.holder = new THREE.Group(); this.holder.position.y = -.12; this.spinner.add(this.holder)
