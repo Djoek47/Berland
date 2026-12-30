@@ -265,3 +265,5 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:9px;font-wei
 /* on a phone: words first, over a still picture, then the 3D fades in */
 #world{transition:opacity .9s}.early body.loading #world{opacity:0}.early body.loading{background:#8a6070 url(../img/still-s.webp) 50% 30%/cover fixed}
 @media(max-width:900px){#intro{display:none}#load span{display:none}}
+/* a button beside a picture is never taller than its own words */
+.wv .acts{align-items:center}.wv .acts .btn{height:auto;align-self:center}
