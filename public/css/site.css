@@ -191,7 +191,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:9px;font-wei
   .menuopen #tabs,.orbit #tabs{display:none}
   #lid{display:none}#burger{font-size:14px;padding:0 13px}
   .open,.beat .txt,.beat.right .txt{padding-bottom:84px}
-  .beat.hero .txt{padding-bottom:84px}.beat.hero .lead,.beat.hero .acts .btn.go{display:none}
+  .beat.hero .txt{padding-bottom:84px}.beat.hero .acts .btn{display:none}.beat.hero .acts .btn.go:not(.vrgo){display:inline-flex}.beat.hero .lead{text-align:center;margin-inline:auto;font-size:16px;margin-top:8px}
   .beat.hero h1{font-size:30px;text-align:center;margin-inline:auto}.beat.hero .acts{justify-content:center}
   .open .acts .btn:not(.go),.beat:not(.hero) .acts .btn:not(.go){background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding:0 10px}
   .ringhead,[data-ln]{display:none}

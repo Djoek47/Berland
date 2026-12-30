@@ -1194,7 +1194,7 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Open the map",
+    "See the spaces",
     "map"
    ],
    [
@@ -2416,7 +2416,7 @@ export const PAGES = {
      {
       "cards": [
        { "k": "now", "s": "In testing", "t": "Windows version", "b": "", "m": "About the download", "a": "download" },
-       { "k": "now", "s": "In testing", "t": "Spaces to rent", "b": "", "m": "Open the map", "a": "map" }
+       { "k": "now", "s": "In testing", "t": "Spaces to rent", "b": "", "m": "See the spaces", "a": "map" }
       ]
      }
     ]
@@ -2680,7 +2680,7 @@ export const PAGES = {
       "p": "Spaces on both sides of the central road.",
       "a": [
        [
-        "Open the map",
+        "See the spaces",
         "map"
        ]
       ]
