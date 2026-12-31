@@ -27,7 +27,7 @@ export function shopOf({ LIVE, $, $$, esc, toast, go, view, store }) {
   async function shelf() {
     const s = await load(), box = $('#shop'); if (!at('shop') || !box) return
     if (s.error) return void (box.innerHTML = '<p class="sub">The shop did not answer. Please try again in a minute.</p>')
-    if (!s.products.length) return void (box.innerHTML = '<p class="sub">Our first pieces are on their way. They show here as soon as they are ready.</p>')
+    if (!s.products.length) return void (box.innerHTML = `<div class="soon pane"><p>Our first pieces are on their way.</p><div class="acts"><a class="btn go" href="${LIVE ? '/' : '#'}stores">See the stores</a><a class="btn" href="${LIVE ? '/' : '#'}contact">Contact us</a></div></div>`)
     box.innerHTML = `${s.sample ? '<p class="note">Private preview. This is a drawn sample. Your own pieces show here once your Printify store is connected.</p>' : !s.open ? '<p class="note">You can look around. Buying is not open yet.</p>' : s.test ? '<p class="note">Test mode: no real money moves and nothing is printed.</p>' : ''}<div class="shelf">${s.products.map((p, i) => `<button class="piece pane" type="button" data-item="${esc(p.id)}" style="--n:${i}"><span class="float"><img src="${esc(picture(p, p.variants[0].id))}" alt="" loading="lazy"></span><b>${esc(p.title)}</b><span>${from(p)}</span></button>`).join('')}</div>`
     const want = new URLSearchParams(location.search).get('item'); if (LIVE && want && s.products.some(p => p.id === want)) detail(want)
   }

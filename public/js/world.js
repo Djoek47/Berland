@@ -71,7 +71,7 @@ void main(){
   else if(m==14){ float F=.05+.95*pow(1.-max(0.,dot(V,wn)),5.); refl+=env(reflect(-V,wn),.05)*mix(.16,1.,F)*(.3+.7*uDay); emit+=vec3(1.,.66,.30)*(.75+.5*h21(floor(vP.xz*3.)+floor(vP.y*5.)))*mix(.06,2.7,nite); } // windows that read as words
   else if(m==2){ float F=.08+.92*pow(1.-max(0.,dot(V,wn)),4.); refl+=env(reflect(-V,wn),.02)*(.35+F); alb=vC*.25; }
   else if(m==3){ metal=1.; rough=vK/255.*.8+.12; }
-  else if(m==4){ vec2 q=vP.xz*3.; float t=uTime*.35; vec2 g=vec2(vn(q+t)-vn(q+vec2(.12,0.)+t)+.5*(vn(q*2.7-t*1.4)-vn(q*2.7+vec2(.12,0.)-t*1.4)),vn(q+t)-vn(q+vec2(0.,.12)+t)+.5*(vn(q*2.7-t*1.4)-vn(q*2.7+vec2(0.,.12)-t*1.4))); vec3 wn2=normalize(wn+uNM*vec3(g.x,0.,g.y)*.55); float F=.03+.97*pow(1.-max(0.,dot(V,wn2)),5.); refl+=env(reflect(-V,wn2),.03)*F*1.1; alb=vC*(.7+.3*vn(vP.xz*2.)); spec=1.; }
+  else if(m==4){ vec2 q=vP.xz*3.; float t=uTime*.35; vec2 g=vec2(vn(q+t)-vn(q+vec2(.12,0.)+t)+.5*(vn(q*2.7-t*1.4)-vn(q*2.7+vec2(.12,0.)-t*1.4)),vn(q+t)-vn(q+vec2(0.,.12)+t)+.5*(vn(q*2.7-t*1.4)-vn(q*2.7+vec2(0.,.12)-t*1.4))); vec3 wn2=normalize(wn+uNM*vec3(g.x,0.,g.y)*.55); float F=.03+.97*pow(1.-max(0.,dot(V,wn2)),5.); refl+=env(reflect(-V,wn2),.03)*F*1.1; alb=vC*(.7+.3*vn(vP.xz*2.)); float gl=max(0.,dot(reflect(-V,wn2),uNM*uSunL)); refl+=vec3(1.,.86,.62)*(pow(gl,260.)*9.+pow(gl,24.)*.35)*uDay; }
   else if(m==5){ emit+=vC*vK/16.*mix(.55,1.35,nite); alb=vC*.4; }
   else if(m==6){ vec3 an=abs(n); an/=an.x+an.y+an.z; vec3 q=vP*62.; vec3 q2=vP*19.; 
 #ifdef VR
@@ -79,13 +79,15 @@ void main(){
 #else
     float nr=1.-smoothstep(6.,40.,length(cameraPosition-vW)); {
 #endif
-    float h=vn(q.yz)*an.x+vn(q.zx)*an.y+vn(q.xy)*an.z, h2=vn(q2.yz+3.)*an.x+vn(q2.zx+3.)*an.y+vn(q2.xy+3.)*an.z; alb*=(.72+.6*h2)*mix(1.,.62+.76*h,nr); n=normalize(n+(vec3(vn(q.xy+9.),vn(q.yz+5.),vn(q.zx+2.))-.5)*.75*nr); } }
+    float h=vn(q.yz)*an.x+vn(q.zx)*an.y+vn(q.xy)*an.z, h2=vn(q2.yz+3.)*an.x+vn(q2.zx+3.)*an.y+vn(q2.xy+3.)*an.z; alb*=(.72+.6*h2)*mix(1.,.62+.76*h,nr); n=normalize(n+(vec3(vn(q.xy+9.),vn(q.yz+5.),vn(q.zx+2.))-.5)*.75*nr); }
+    float tr=vn(vP.xz*1.7+4.), bk=pow(max(0.,dot(-V,uNM*uSunL)),3.); alb*=mix(vec3(.80,.92,.86),vec3(1.34,1.16,.72),tr)*(1.+.35*max(0.,n.y)); emit+=vC*vec3(1.25,1.15,.35)*(bk*1.1+.10)*uDay*clamp(dot(vDay,vec3(.6)),0.,1.); }
   else if(m==8){ float dl; if(vK<.5){ dl=min(abs(-vUv.y+3.451),abs(-vUv.y-3.511)); } else dl=min(min(abs(vUv.x+3.158),abs(vUv.x-3.27)),abs(vUv.x-2.86)); float along=vK<.5?vUv.x:vUv.y; float a=fwidth(dl); float ln=smoothstep(.012+a,.012,dl)*step(.45,fract(along*2.2)); float ed=smoothstep(.01+a,.01,abs(dl-.36)); alb*=.75+.35*vn(vUv*14.); alb=mix(alb,vec3(.85,.72,.4),max(ln,ed*.6)*step(0.,.5)); rough=.35; float F=.03+.6*pow(1.-max(0.,dot(V,wn)),5.); refl+=env(reflect(-V,wn),.4)*F*.5; }
   else if(m==13){ vec2 c=vK<.5?vec2(.16):vec2(.055,.028); vec2 q=vUv/c; if(vK>.5) q.x+=.5*mod(floor(q.y),2.); vec2 f=fwidth(q),a=abs(fract(q)-.5); float ln=max(smoothstep(.5-.06-f.x,.5,a.x),smoothstep(.5-.06-f.y,.5,a.y))*(1.-smoothstep(.3,1.,max(f.x,f.y))); alb*=(.86+.28*h21(floor(q)))*(1.-.35*ln); }
-  else if(m==9){ float q=vn(vP.xz*9.)*.6+vn(vP.xz*31.)*.4; alb*=.7+.6*q; }
+  else if(m==9){ float q=vn(vP.xz*9.)*.6+vn(vP.xz*31.)*.4, pt=vn(vP.xz*.9+7.), bl=vn(vP.xz*vec2(120.,150.)); float nr=1.-smoothstep(8.,34.,length(cameraPosition-vW)); alb*=(.7+.6*q)*mix(1.,.62+.76*bl,nr)*mix(vec3(.82,.95,.80),vec3(1.22,1.10,.78),pt); }
   else if(m==10){ alb*=.82+.36*vn(vP.xz*6.+vP.y*7.); }
   else if(m==11){ float rp=sin((vP.x*.8+vP.z+vn(vP.xz*1.4)*1.6)*24.); float f=fwidth(vP.x)*24.; alb*=1.+.07*rp*(1.-smoothstep(.5,2.,f)); }
   else if(m==12){ alb*=.96+.06*vn(vP.xz*30.); refl+=vec3(1.)*pow(h21(floor(vP.xz*140.)),180.)*2.*uDay; }
+  if(m==0||m==12||m==10){ vec3 aw=abs(n); float wl=1.-aw.y, g1=vn(vec2(vP.x+vP.z,vP.y)*vec2(7.,2.2))*wl+vn(vP.xz*3.)*(1.-wl), g2=vn(vec2(vP.x*1.3-vP.z,vP.y*.6)*26.); alb*=mix(1.,.80+.26*g1+.16*g2,.85); alb*=mix(1.,.80,wl*(1.-smoothstep(.02,.45,vP.y))*step(-.05,vP.y)); }
   float nl=dot(n,uSunL), sh=nl>0.?shadow():0.; if(m==6) nl=nl*.65+.35;
   vec3 dayL=vDay*uAmb+uSunCol*max(0.,nl)*sh, niL=vNight*1.35+uMid*.13*(.4+.6*max(0.,n.y))+uSunC*.05*max(0.,nl)*vSun+uHor*.30*pow(max(0.,1.-abs(n.y)),2.)*max(0.,dot(wn,normalize(vec3(uSunD.x,0.,uSunD.z))))+step(n.y,-.05)*step(vP.y,-.1)*(uHor*.22+uMid*.12);
   alb*=1.-.20*smoothstep(.45,.95,dot(alb,vec3(.3,.6,.1)))*uDay; // white stone keeps its shape in full sun
@@ -93,6 +95,9 @@ void main(){
   vec3 col;
   if(metal>.5){ vec3 rf=reflect(-V,wn); float ao=clamp(dot(vDay,vec3(.4))+.25,0.,1.); vec3 f0=vC; col=(env(rf,rough)*mix(f0,vec3(1.),pow(1.-max(0.,dot(V,wn)),5.)))*ao*(.35+.65*uDay+.3*nite)+f0*L*.35+f0*vNight*nite; }
   else col=alb*L+emit+refl*mix(1.,clamp(dot(vDay,vec3(.5))+.2,0.,1.),.8);
+#ifndef VR
+  if(metal<.5&&m!=4&&m!=1&&m!=7&&m!=5){ float F=.03+.5*pow(1.-max(0.,dot(V,wn)),5.); col+=env(reflect(-V,wn),.62)*F*clamp(dot(vDay,vec3(.55)),0.,1.)*(.25+.75*uDay)*.8; }
+#endif
   if(uPick>0.){ vec2 q=abs(vP.xz-uPickR.xy)-uPickR.zw; float d=max(q.x,q.y); float k=smoothstep(.02,-.01,d)*step(.02,vP.y)*uPick; col=mix(col,col*.55+vec3(1.,.62,.08)*(1.1+.35*sin(uTime*3.)),k*.75); }
   if(uMir>.5) col=col*vec3(.30,.33,.37)+vec3(.002,.004,.008);
   

@@ -14,6 +14,7 @@ export default {
   headers: async () => [
     { source: "/(.*)", headers: Object.entries({ "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Content-Security-Policy": csp }).map(([key, value]) => ({ key, value })) },
     { source: "/(market|pay|wallet)", headers: [{ key: "Content-Security-Policy", value: market }] },
+    { source: "/b/:file(.*-[A-Z0-9]{8}\\.js)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }, // packed code: a new version gets a new name
     { source: "/(data|fonts|img)/(.*)", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
     { source: "/(data|img)/(.*)", has: [{ type: "query", key: "v" }], headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }, // the number in the address changes with the files
   ],
