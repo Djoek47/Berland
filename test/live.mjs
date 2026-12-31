@@ -40,7 +40,7 @@ const heads = await Promise.all(map.map((p) => any.go(p).then((r) => [p, r.text.
 ok("search texts differ and shared pictures exist", new Set(heads.map((h) => h[1])).size === map.length && heads.every((h) => h[2] === h[0]) && (await Promise.all([...new Set(heads.map((h) => h[3]))].map((p) => any.go(p)))).every((r) => r.status === 200))
 ok("private pages stay out of search", (await Promise.all(["/account", "/testers", "/cart", "/order", "/login", "/signup"].map((p) => any.go(p)))).every((r) => /content="noindex"/.test(r.text)))
 const pace = await any.go("/pace.js"); ok("every page is measured", pace.status === 200 && /injectSpeedInsights\(\{ beforeSend/.test(pace.text) && !/^export/m.test(pace.text) && (await Promise.all(map.map((p) => any.go(p)))).every((r) => r.text.includes('src="/pace.js"')))
-ok("unknown page is 404", (await any.go("/nothing-here")).status === 404); ok("old addresses move", (await any.go("/marketplace")).to === "/spaces" && (await any.go("/faberplot/12")).to === "/map")
+ok("unknown page is 404", (await any.go("/nothing-here")).status === 404); ok("old addresses move", (await any.go("/marketplace")).to === "/map" && (await any.go("/faberplot/12")).to === "/map")
 const oldRoutes = ["reset", "debug", "database-status", "process-rental", "create-checkout-session", "user-plots", "opensea", "test-expiring"]; ok("old open routes are gone", (await Promise.all(oldRoutes.map((r) => any.go("/api/" + r)))).every((r) => r.status === 404))
 const h = (await any.go("/")).headers; ok("security headers", h.get("x-frame-options") === "DENY" && /default-src 'self'/.test(h.get("content-security-policy")))
 // messages

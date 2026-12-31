@@ -1,4 +1,6 @@
-const old = { "/marketplace": "/spaces", "/about": "/company", "/discover": "/", "/screenshots": "/showcase", "/business-advantages": "/spaces", "/roadmap": "/progress", "/installation-guide": "/get-started", "/dashboard": "/account", "/success": "/account", "/checkout": "/cart", "/products": "/shop", "/merch": "/shop", "/faberplot/:id": "/map", "/manage-plot/:id": "/account" }
+import { MOVED, pathOf } from "./public/js/content.js"
+
+const old = { ...Object.fromEntries(Object.entries(MOVED).map(([from, to]) => ["/" + from, pathOf(to)])), "/marketplace": "/map", "/about": "/company", "/discover": "/", "/screenshots": "/showcase", "/business-advantages": "/map", "/roadmap": "/how-it-works", "/installation-guide": "/get-started", "/dashboard": "/account", "/success": "/account", "/checkout": "/cart", "/products": "/shop", "/merch": "/shop", "/faberplot/:id": "/map", "/manage-plot/:id": "/account" }
 const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.printify.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
 
 // The market pages may also talk to Coinbase, which keeps the wallets made from an email address. Nothing else on the site may.

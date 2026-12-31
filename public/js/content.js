@@ -1,8 +1,10 @@
 // Page text. Edit here.
 export const pathOf = id => id === 'home' ? '/' : id.startsWith('worlds-') ? '/worlds/' + id.slice(7) : '/' + id
 export const idOf = path => path.replace(/^\/+|\/+$/g, '').replace(/^worlds\//, 'worlds-') || 'home'
+// Pages that became part of another one. Their old addresses still work.
+export const MOVED = {"portals":"hub","avatars":"experiences","together":"experiences","games":"experiences","events":"experiences","spaces":"map","clothing":"shop","items":"stores","at-home":"stores","paying":"shop","cloud":"get-started","headset":"get-started","download":"get-started","progress":"how-it-works","faq":"contact","cookies":"privacy"}
 // What the browser tab and search results call each page. The heading on the page itself is its h1.
-const TITLES = {worlds: 'Eighteen virtual reality worlds', experiences: 'Things to do in a VR city', portals: 'Portals between VR worlds', avatars: 'Choose your VR avatar', together: 'Meet your friends in VR', games: 'VR games and riddles', events: 'Shows and events in VR', stores: 'Virtual stores you walk into', shop: 'Clothing shop', spaces: 'Rent a virtual store space', cars: 'Virtual cars to start and drive', clothing: 'Virtual clothing try-on', items: 'Virtual items for avatars, cars and rooms', 'at-home': 'Shop for your home in VR', paying: 'Paying and delivery', sellers: 'Sell your products in VR', creators: 'Build your own VR world', 'connect-ai': 'Connect your AI assistant by MCP', 'get-started': 'How to play on Meta Quest', cloud: 'Streaming VR without a gaming PC', headset: 'Hands, eyes and comfort in VR', download: 'Download the tester version', progress: 'What is built and what comes next', showcase: 'Pictures of the worlds', company: 'Visser Studio Inc., Montreal', faq: 'Questions and answers', safety: 'Safety, blocking and reporting', map: 'City map and space prices'}
+const TITLES = {worlds: 'Eighteen virtual reality worlds', experiences: 'Things to do in a VR city', stores: 'Virtual stores you walk into', shop: 'Clothing shop', cars: 'Virtual cars to start and drive', sellers: 'Sell your products in VR', creators: 'Build your own VR world', 'connect-ai': 'Connect your AI assistant by MCP', 'get-started': 'How to play on Meta Quest', showcase: 'Pictures of the worlds', company: 'Visser Studio Inc., Montreal', safety: 'Safety, blocking and reporting', map: 'Virtual store spaces to rent', hub: 'The Hub and its seventeen portals', privacy: 'Privacy and cookies', contact: 'Contact, questions and answers'}
 export const titleOf = id => id === 'home' ? 'Faberland: a virtual reality city for Meta Quest' : `${id === 'account' ? 'My account' : TITLES[id] || PAGES[id].h1.replace(/\.$/, '') + (/^worlds-/.test(id) ? ', a VR world' : '')} | Faberland`
 // How long a space can be rented: months paid for, days given, percent off. The server charges from this same table.
 export const TERMS = { month: [1, 30, 0], quarter: [3, 90, 10], year: [12, 365, 20] }
@@ -40,54 +42,179 @@ export const PAGES = {
   "actions": [],
   "sections": [
    {
-    "h": "The first ten",
+    "h": "All of them",
     "p": "",
     "blocks": [
      {
       "cards": [
-       { "k": "planned", "s": "Planned", "t": "The Hub", "b": "Where everyone arrives.", "m": "Look inside", "a": "worlds-hub-plaza" },
-       { "k": "planned", "s": "Planned", "t": "Room 101", "b": "A room that is yours.", "m": "Look inside", "a": "worlds-private-room" },
-       { "k": "building", "s": "Being built", "t": "The Desert", "b": "The driving world.", "m": "Look inside", "a": "worlds-desert" },
-       { "k": "planned", "s": "Planned", "t": "The City of Brass", "b": "A city of riddles.", "m": "Look inside", "a": "worlds-city-of-brass" },
-       { "k": "planned", "s": "Planned", "t": "The Dealership", "b": "Used and classic cars.", "m": "Look inside", "a": "worlds-dealership" },
-       { "k": "planned", "s": "Planned", "t": "The Fashion District", "b": "Clothes and brand stores.", "m": "Look inside", "a": "worlds-fashion-district" },
-       { "k": "planned", "s": "Planned", "t": "Streamer World", "b": "Broadcast from inside.", "m": "Look inside", "a": "worlds-streamer-studio" },
-       { "k": "planned", "s": "Planned", "t": "The Snow Globe", "b": "A winter market in a globe.", "m": "Look inside", "a": "worlds-christmas-snow-globe" },
-       { "k": "building", "s": "Being built", "t": "The Library", "b": "Free books, read together.", "m": "Look inside", "a": "worlds-library" },
-       { "k": "planned", "s": "Planned", "t": "The Museum", "b": "Art at full size.", "m": "Look inside", "a": "worlds-museum" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Then eight more",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "later", "s": "Coming later", "t": "The Oak Forest", "b": "A quiet road through the trees.", "m": "Look inside", "a": "worlds-oak-forest" },
-       { "k": "later", "s": "Coming later", "t": "Nine Rings", "b": "Lanes, targets and a score.", "m": "Look inside", "a": "worlds-shooting-range" },
-       { "k": "later", "s": "Coming later", "t": "The Garden", "b": "Classes and calm by the water.", "m": "Look inside", "a": "worlds-garden" },
-       { "k": "later", "s": "Coming later", "t": "The Last Second", "b": "Midnight, all together.", "m": "Look inside", "a": "worlds-new-years-countdown" },
-       { "k": "later", "s": "Coming later", "t": "Aurora Glass", "b": "Ice towers under northern lights.", "m": "Look inside", "a": "worlds-aurora-glass" },
-       { "k": "later", "s": "Coming later", "t": "Sky Falls", "b": "Islands that pour into the clouds.", "m": "Look inside", "a": "worlds-sky-falls" },
-       { "k": "later", "s": "Coming later", "t": "The Atelier", "b": "A clockwork workshop inside an egg.", "m": "Look inside", "a": "worlds-the-atelier" },
-       { "k": "later", "s": "Coming later", "t": "The Ever Mall", "b": "A mall with no last floor.", "m": "Look inside", "a": "worlds-ever-mall" }
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "The Hub",
+        "b": "Where everyone arrives.",
+        "m": "",
+        "a": "worlds-hub-plaza",
+        "pic": "hub-plaza"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Room 101",
+        "b": "A room that is yours.",
+        "m": "",
+        "a": "worlds-private-room",
+        "pic": "private-room"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "The Desert",
+        "b": "The driving world.",
+        "m": "",
+        "a": "worlds-desert",
+        "pic": "desert"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "The City of Brass",
+        "b": "A city of riddles.",
+        "m": "",
+        "a": "worlds-city-of-brass",
+        "pic": "city-of-brass"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "The Dealership",
+        "b": "Used and classic cars.",
+        "m": "",
+        "a": "worlds-dealership",
+        "pic": "dealership"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "The Fashion District",
+        "b": "Clothes and brand stores.",
+        "m": "",
+        "a": "worlds-fashion-district",
+        "pic": "fashion-district"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Streamer World",
+        "b": "Broadcast from inside.",
+        "m": "",
+        "a": "worlds-streamer-studio",
+        "pic": "streamer-studio"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "The Snow Globe",
+        "b": "A winter market in a globe.",
+        "m": "",
+        "a": "worlds-christmas-snow-globe",
+        "pic": "christmas-snow-globe"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "The Library",
+        "b": "Free books, read together.",
+        "m": "",
+        "a": "worlds-library",
+        "pic": "library"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "The Museum",
+        "b": "Art at full size.",
+        "m": "",
+        "a": "worlds-museum",
+        "pic": "museum"
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "The Oak Forest",
+        "b": "A quiet road through the trees.",
+        "m": "",
+        "a": "worlds-oak-forest",
+        "pic": "oak-forest"
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "Nine Rings",
+        "b": "Lanes, targets and a score.",
+        "m": "",
+        "a": "worlds-shooting-range",
+        "pic": "shooting-range"
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "The Garden",
+        "b": "Classes and calm by the water.",
+        "m": "",
+        "a": "worlds-garden",
+        "pic": "garden"
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "The Last Second",
+        "b": "Midnight, all together.",
+        "m": "",
+        "a": "worlds-new-years-countdown",
+        "pic": "new-years-countdown"
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "Aurora Glass",
+        "b": "Ice towers under northern lights.",
+        "m": "",
+        "a": "worlds-aurora-glass",
+        "pic": "aurora-glass"
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "Sky Falls",
+        "b": "Islands that pour into the clouds.",
+        "m": "",
+        "a": "worlds-sky-falls",
+        "pic": "sky-falls"
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "The Atelier",
+        "b": "A clockwork workshop inside an egg.",
+        "m": "",
+        "a": "worlds-the-atelier",
+        "pic": "the-atelier"
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "The Ever Mall",
+        "b": "A mall with no last floor.",
+        "m": "",
+        "a": "worlds-ever-mall",
+        "pic": "ever-mall"
+       }
       ]
      }
     ]
    }
   ],
-  "end": [
-   [
-    "The Hub and its portals",
-    "hub"
-   ],
-   [
-    "Design your own",
-    "eggs"
-   ]
-  ]
+  "end": []
  },
  "hub": {
   "title": "The Hub and its portals",
@@ -95,7 +222,17 @@ export const PAGES = {
   "lead": "Every world has a door here. Pick one.",
   "note": "",
   "actions": [],
-  "sections": [],
+  "sections": [
+   {
+    "h": "Who may come in?",
+    "p": "",
+    "blocks": [
+     {
+      "demo": "keys"
+     }
+    ]
+   }
+  ],
   "end": []
  },
  "worlds-hub-plaza": {
@@ -820,7 +957,7 @@ export const PAGES = {
  "experiences": {
   "title": "Things to do",
   "h1": "Things to do.",
-  "lead": "More than shops.",
+  "lead": "Pick one. You land in the spot.",
   "note": "",
   "actions": [],
   "sections": [
@@ -830,10 +967,66 @@ export const PAGES = {
     "blocks": [
      {
       "cards": [
-       { "k": "building", "s": "Being built", "t": "Drive", "b": "Fifty corners in the desert.", "m": "About the cars", "a": "cars" },
-       { "k": "building", "s": "Being built", "t": "Fly", "b": "Lift off and cross the city.", "m": "In the headset", "a": "headset" },
-       { "k": "planned", "s": "Planned", "t": "Solve riddles", "b": "The first one wins you the Brass Blade.", "m": "Games and riddles", "a": "games" },
-       { "k": "planned", "s": "Planned", "t": "Shout about markets", "b": "A loud floor with no real trades.", "m": "Games and riddles", "a": "games" }
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Drive the hairpins",
+        "b": "",
+        "m": "",
+        "a": "worlds-desert",
+        "pic": "desert",
+        "spot": 1
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Solve a riddle",
+        "b": "",
+        "m": "",
+        "a": "worlds-city-of-brass",
+        "pic": "city-of-brass",
+        "spot": 1
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Skate",
+        "b": "",
+        "m": "",
+        "a": "worlds-christmas-snow-globe",
+        "pic": "christmas-snow-globe",
+        "spot": 2
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "Take aim",
+        "b": "",
+        "m": "",
+        "a": "worlds-shooting-range",
+        "pic": "shooting-range",
+        "spot": 0
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Argue about markets",
+        "b": "A loud floor with no real trades.",
+        "m": "",
+        "a": "worlds-hub-plaza",
+        "pic": "hub-plaza",
+        "spot": 2
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "Watch the clock heart",
+        "b": "",
+        "m": "",
+        "a": "worlds-the-atelier",
+        "pic": "the-atelier",
+        "spot": 1
+       }
       ]
      }
     ]
@@ -844,368 +1037,287 @@ export const PAGES = {
     "blocks": [
      {
       "cards": [
-       { "k": "building", "s": "Being built", "t": "Visit with friends", "b": "Talk as if you were side by side.", "m": "Playing together", "a": "together" },
-       { "k": "planned", "s": "Planned", "t": "Your own room", "b": "Guests come in with your key.", "m": "Room 101", "a": "worlds-private-room" },
-       { "k": "planned", "s": "Planned", "t": "Watch a show", "b": "Sit in the crowd.", "m": "Shows and events", "a": "events" }
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Watch a show",
+        "b": "",
+        "m": "",
+        "a": "worlds-streamer-studio",
+        "pic": "streamer-studio",
+        "spot": 0
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "Count to midnight",
+        "b": "",
+        "m": "",
+        "a": "worlds-new-years-countdown",
+        "pic": "new-years-countdown",
+        "spot": 0
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Your own room",
+        "b": "",
+        "m": "",
+        "a": "worlds-private-room",
+        "pic": "private-room",
+        "spot": 1
+       }
       ]
      }
     ]
    },
+   {
+    "h": "Slow down",
+    "p": "",
+    "blocks": [
+     {
+      "cards": [
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Read a book",
+        "b": "",
+        "m": "",
+        "a": "worlds-library",
+        "pic": "library",
+        "spot": 0
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "See the art",
+        "b": "",
+        "m": "",
+        "a": "worlds-museum",
+        "pic": "museum",
+        "spot": 0
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "Walk in the trees",
+        "b": "",
+        "m": "",
+        "a": "worlds-oak-forest",
+        "pic": "oak-forest",
+        "spot": 1
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "Stretch",
+        "b": "",
+        "m": "",
+        "a": "worlds-garden",
+        "pic": "garden",
+        "spot": 0
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "Watch the sky",
+        "b": "",
+        "m": "",
+        "a": "worlds-aurora-glass",
+        "pic": "aurora-glass",
+        "spot": 2
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "Cross a waterfall",
+        "b": "",
+        "m": "",
+        "a": "worlds-sky-falls",
+        "pic": "sky-falls",
+        "spot": 2
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": "With friends",
+    "p": "",
+    "blocks": [
+     {
+      "cards": [
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Voice",
+        "b": "People near you sound near.",
+        "m": "",
+        "i": "voice"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Chat",
+        "b": "When you would rather type.",
+        "m": "",
+        "i": "chat"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Squads",
+        "b": "Up to six. Split up, then rejoin.",
+        "m": "",
+        "i": "group"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Your avatar",
+        "b": "One you, in every world.",
+        "m": "",
+        "i": "person"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Guests",
+        "b": "Let friends into your room.",
+        "m": "",
+        "i": "key"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Mute and block",
+        "b": "You decide who you hear.",
+        "m": "",
+        "i": "mute"
+       }
+      ]
+     },
+     {
+      "note": "Tested with up to four people so far."
+     }
+    ]
+   }
+  ],
+  "end": []
+ },
+ "stores": {
+  "title": "Stores",
+  "h1": "Stores you walk into.",
+  "lead": "",
+  "note": "Rented stores cannot take payments yet.",
+  "actions": [],
+  "sections": [
    {
     "h": "Look around",
     "p": "",
     "blocks": [
      {
       "cards": [
-       { "k": "building", "s": "Being built", "t": "Stores", "b": "See things from every side.", "m": "About stores", "a": "stores" },
-       { "k": "planned", "s": "Planned", "t": "Library", "b": "Free books and story time.", "m": "The Library", "a": "worlds-library" },
-       { "k": "planned", "s": "Planned", "t": "Museum", "b": "Art at full size.", "m": "The Museum", "a": "worlds-museum" },
-       { "k": "building", "s": "Being built", "t": "Change your look", "b": "Pick an avatar and dress it.", "m": "About avatars", "a": "avatars" }
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Clothing",
+        "b": "Our own line, printed to order.",
+        "m": "",
+        "a": "shop",
+        "pic": "fashion-district"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Cars",
+        "b": "Sit in, start it, drive it.",
+        "m": "",
+        "a": "cars",
+        "pic": "dealership"
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "Spaces to rent",
+        "b": "48 spaces, from $53 a month.",
+        "m": "",
+        "a": "map",
+        "pic": "ever-mall"
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "Sell with us",
+        "b": "Send it, see it, approve it.",
+        "m": "",
+        "a": "sellers",
+        "pic": "the-atelier"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": "On the way",
+    "p": "",
+    "blocks": [
+     {
+      "cards": [
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Pay on your phone",
+        "b": "Scan a code in the headset, pay on a Stripe page.",
+        "m": "",
+        "i": "phone"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Try it on",
+        "b": "Your avatar wears it first.",
+        "m": "",
+        "i": "shirt"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Virtual items",
+        "b": "Outfits, car paint, things for your room.",
+        "m": "",
+        "i": "gift"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Two in one",
+        "b": "Buy the hoodie, your avatar gets one too.",
+        "m": "",
+        "i": "pair"
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "Furniture",
+        "b": "Stand next to the sofa in your own room before you buy it.",
+        "m": "",
+        "i": "sofa"
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "Groceries",
+        "b": "Fill a basket by hand. A partner store packs it.",
+        "m": "",
+        "i": "basket"
+       }
       ]
      }
     ]
    }
   ],
-  "end": [
-   [
-    "See the worlds",
-    "worlds"
-   ],
-   [
-    "How it all fits",
-    "how-it-works"
-   ]
-  ]
- },
- "portals": {
-  "title": "Portals and keys",
-  "h1": "Step through. You are there.",
-  "lead": "You see the other side before you walk in.",
-  "note": "",
-  "actions": [],
-  "sections": [
-   {
-    "h": "Four kinds of door",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "building", "s": "Being built", "t": "Between worlds", "b": "One in the Hub for every egg.", "m": "The Hub", "a": "worlds-hub-plaza" },
-       { "k": "building", "s": "Being built", "t": "Into a store", "b": "The room can be bigger than its building.", "m": "About stores", "a": "stores" },
-       { "k": "planned", "s": "Planned", "t": "Panels you fly into", "b": "Fly at a panel and land in its store.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Panels you drive into", "b": "Drive in and roll out in a garage.", "m": "About the cars", "a": "cars" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "You choose who comes in",
-    "p": "Try a rule.",
-    "blocks": [
-     {
-      "demo": "keys"
-     }
-    ]
-   }
-  ],
-  "end": [
-   [
-    "See the Hub",
-    "hub"
-   ],
-   [
-    "Your own room",
-    "worlds-private-room"
-   ]
-  ]
- },
- "avatars": {
-  "title": "Avatars",
-  "h1": "Choose who you are.",
-  "lead": "One you, in every world.",
-  "note": "",
-  "actions": [],
-  "sections": [
-   {
-    "h": "Make it yours",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "building", "s": "Being built", "t": "Pick one", "b": "Tall or small, simple or loud.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Dress it", "b": "Clothes from the stores stay on.", "m": "About clothing", "a": "clothing" },
-       { "k": "planned", "s": "Planned", "t": "Finish the look", "b": "Watches, jewellery, bags, makeup.", "m": "" },
-       { "k": "later", "s": "Coming later", "t": "Your own face", "b": "Made from a photo, if you want.", "m": "" },
-       { "k": "later", "s": "Coming later", "t": "Your own moves", "b": "Steps that follow yours.", "m": "" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Try something on",
-    "p": "",
-    "blocks": [
-     {
-      "steps": [
-       { "s": "", "t": "Take it off the rail", "b": "", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "See it on you", "b": "Made to its real measurements.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Turn in the mirror", "b": "Or ask a friend.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Keep it", "b": "The virtual one, or the real one sent home.", "m": "" }
-      ]
-     },
-     {
-      "note": "A 3D fit does not promise how the real one fits you."
-     }
-    ]
-   }
-  ],
-  "end": [
-   [
-    "Virtual items",
-    "items"
-   ],
-   [
-    "Playing together",
-    "together"
-   ]
-  ]
- },
- "together": {
-  "title": "Playing together",
-  "h1": "Better with people.",
-  "lead": "Meet, talk, then go somewhere.",
-  "note": "Tested with up to four people so far.",
-  "actions": [],
-  "sections": [
-   {
-    "h": "Talk",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "building", "s": "Being built", "t": "Voice", "b": "People near you sound near.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Text chat", "b": "When you would rather type.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Quick phrases", "b": "Say hello with one press.", "m": "" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Go as a group",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "building", "s": "Being built", "t": "Friends", "b": "See who is in and join them.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Squads", "b": "Up to six. Split up, then rejoin.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Guests", "b": "Let friends into your room.", "m": "Portals and keys", "a": "portals" },
-       { "k": "planned", "s": "Planned", "t": "Room for a crowd", "b": "Up to a thousand, across many worlds.", "m": "" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Or have quiet",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "building", "s": "Being built", "t": "Mute, block, report", "b": "You decide who you hear.", "m": "Safety", "a": "safety" }
-      ]
-     }
-    ]
-   }
-  ],
-  "end": [
-   [
-    "Shows and events",
-    "events"
-   ],
-   [
-    "Games",
-    "games"
-   ]
-  ]
- },
- "games": {
-  "title": "Games and riddles",
-  "h1": "Come and play.",
-  "lead": "Some of it is on the walls. Some of it you have to find.",
-  "note": "",
-  "actions": [],
-  "sections": [
-   {
-    "h": "Riddles",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "planned", "s": "Planned", "t": "The City of Brass", "b": "Solve the first enigma, win the Brass Blade.", "m": "The City of Brass", "a": "worlds-city-of-brass" },
-       { "k": "later", "s": "Coming later", "t": "Five islands", "b": "A temple asks a question.", "m": "Sky Falls", "a": "worlds-sky-falls" },
-       { "k": "later", "s": "Coming later", "t": "The clock heart", "b": "A puzzle of timing.", "m": "The Atelier", "a": "worlds-the-atelier" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Games",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "building", "s": "Being built", "t": "The mountain loop", "b": "Fifty corners and a clock.", "m": "The Desert", "a": "worlds-desert" },
-       { "k": "planned", "s": "Planned", "t": "The trading floor", "b": "Loud, with no real trades.", "m": "The Hub", "a": "worlds-hub-plaza" },
-       { "k": "planned", "s": "Planned", "t": "Ice and sleds", "b": "A rink and a sled run.", "m": "The Snow Globe", "a": "worlds-christmas-snow-globe" },
-       { "k": "later", "s": "Coming later", "t": "The range", "b": "Lanes, targets and a score.", "m": "Nine Rings", "a": "worlds-shooting-range" }
-      ]
-     },
-     {
-      "note": "What you win is yours to keep and show. It is not money."
-     }
-    ]
-   }
-  ],
-  "end": [
-   [
-    "Playing together",
-    "together"
-   ],
-   [
-    "Things to do",
-    "experiences"
-   ]
-  ]
- },
- "events": {
-  "title": "Shows and events",
-  "h1": "Take a seat, or take the stage.",
-  "lead": "Watch together, or perform.",
-  "note": "",
-  "actions": [],
-  "sections": [
-   {
-    "h": "For the audience",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "planned", "s": "Planned", "t": "Live from the Studio", "b": "In the stands, close to the stage.", "m": "Streamer World", "a": "worlds-streamer-studio" },
-       { "k": "planned", "s": "Planned", "t": "Story time and book clubs", "b": "In the Library.", "m": "The Library", "a": "worlds-library" },
-       { "k": "planned", "s": "Planned", "t": "Talks and tours", "b": "Through the Museum.", "m": "The Museum", "a": "worlds-museum" },
-       { "k": "later", "s": "Coming later", "t": "The Last Second", "b": "Midnight, with fireworks.", "m": "Look inside", "a": "worlds-new-years-countdown" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "For streamers",
-    "p": "",
-    "blocks": [
-     {
-      "steps": [
-       { "k": "planned", "s": "Planned", "t": "Place your camera", "b": "Or let it follow you.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Send it to OBS", "b": "A steady picture, not a shaking one.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Hide the names", "b": "One switch.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Go live", "b": "In the room and at home.", "m": "" }
-      ]
-     }
-    ]
-   }
-  ],
-  "end": [
-   [
-    "Put on your own event",
-    "contact"
-   ],
-   [
-    "Playing together",
-    "together"
-   ]
-  ]
- },
- "stores": {
-  "title": "Stores",
-  "h1": "Stores you walk into.",
-  "lead": "Walk in and look from every side.",
-  "note": "Rented stores cannot take payments yet.",
-  "actions": [
-   [
-    "Faberland clothing",
-    "shop"
-   ],
-   [
-    "Spaces to rent",
-    "spaces"
-   ],
-   [
-    "Sell with us",
-    "sellers"
-   ]
-  ],
-  "sections": [
-   {
-    "h": "Inside a store",
-    "p": "",
-    "blocks": [
-     {
-      "band": "img/store-interior.webp",
-      "alt": "Inside a Faberland store, with shirts on display",
-      "p": "Room to stand back and look.",
-      "a": [
-       [
-        "More pictures",
-        "showcase"
-       ]
-      ]
-     }
-    ]
-   },
-   {
-    "h": "What you will find",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "planned", "s": "Planned", "t": "Faberland's own store", "b": "Shaped as a gown, in the Fashion District.", "m": "The Fashion District", "a": "worlds-fashion-district" },
-       { "k": "planned", "s": "Planned", "t": "Brands and makers", "b": "Run by the people who make the things.", "m": "Bring your brand", "a": "sellers" },
-       { "k": "building", "s": "Being built", "t": "Clothing", "b": "On your avatar, then at your door.", "m": "About clothing", "a": "clothing" },
-       { "k": "building", "s": "Being built", "t": "Cars", "b": "Linked to real cars for sale.", "m": "About the cars", "a": "cars" },
-       { "k": "planned", "s": "Planned", "t": "Virtual items", "b": "Outfits, car paint, furniture.", "m": "Virtual items", "a": "items" },
-       { "k": "later", "s": "Coming later", "t": "Furniture and groceries", "b": "Seen at home first.", "m": "Shop from home", "a": "at-home" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "How it works",
-    "p": "",
-    "blocks": [
-     {
-      "steps": [
-       { "s": "", "t": "Walk in", "b": "", "m": "" },
-       { "s": "", "t": "Look closely", "b": "At its real size.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Try it", "b": "On your avatar.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Pay on your phone", "b": "Scan the code in the headset.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Get it", "b": "The seller sends it.", "m": "" }
-      ]
-     }
-    ]
-   }
-  ],
-  "end": [
-   [
-    "See the spaces",
-    "map"
-   ],
-   [
-    "How paying works",
-    "paying"
-   ],
-   [
-    "Help with a store",
-    "contact"
-   ]
-  ]
+  "end": []
  },
  "shop": {
   "title": "Shop",
@@ -1220,16 +1332,32 @@ export const PAGES = {
     "blocks": [
      {
       "steps": [
-       { "t": "Pick a piece", "b": "Colour and size.", "s": "" },
-       { "t": "Pay on Stripe", "b": "Full price first, delivery included.", "s": "" },
-       { "t": "We print it", "b": "", "s": "" },
-       { "t": "Follow it home", "b": "On your order page.", "s": "" }
+       {
+        "t": "Pick a piece",
+        "b": "Colour and size.",
+        "s": ""
+       },
+       {
+        "t": "Pay on Stripe",
+        "b": "Full price first, delivery included.",
+        "s": ""
+       },
+       {
+        "t": "We print it",
+        "b": "",
+        "s": ""
+       },
+       {
+        "t": "Follow it home",
+        "b": "On your order page.",
+        "s": ""
+       }
       ]
      }
     ]
    },
    {
-    "h": "Sizes, returns and prices",
+    "h": "Sizes, returns and delivery",
     "p": "",
     "fold": 1,
     "blocks": [
@@ -1246,6 +1374,14 @@ export const PAGES = {
        [
         "Prices",
         "In US dollars. Your country may charge import tax on a parcel from abroad."
+       ],
+       [
+        "Delivery",
+        "You see the full price before you pay, delivery included. A print shop makes and sends each piece."
+       ],
+       [
+        "Your card",
+        "Stripe handles it. We never see the number."
        ]
       ]
      }
@@ -1254,8 +1390,8 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Clothing in the city",
-    "clothing"
+    "Look inside the store",
+    "worlds-fashion-district"
    ],
    [
     "Ask about an order",
@@ -1291,87 +1427,107 @@ export const PAGES = {
    ]
   ]
  },
- "spaces": {
-  "title": "Spaces to rent",
-  "h1": "48 spaces. Published prices.",
-  "lead": "A fixed monthly price for every space.",
-  "note": "In testing. Rentals run in test mode until launch.",
-  "actions": [
-   [
-    "See the plan",
-    "map"
-   ],
-   [
-    "Sell with us",
-    "sellers"
-   ]
-  ],
-  "sections": [
-   {
-    "h": "What you get",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "s": "", "t": "A room of your own", "b": "Bigger inside than outside, if you like.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Redesigns", "b": "Send a Blender file for a new season.", "m": "" },
-       { "s": "", "t": "No building costs", "b": "No power, no cleaning, no closing time.", "m": "" }
-      ]
-     }
-    ]
-   }
-  ],
-  "end": [
-   [
-    "Pick your space",
-    "map"
-   ]
-  ]
- },
  "cars": {
   "title": "Cars",
   "h1": "Get in and start it.",
-  "lead": "Open the door, sit down, wake it up.",
+  "lead": "",
   "note": "Being built now. The list of cars can change.",
   "actions": [],
   "sections": [
-   {
-    "h": "In the car",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "building", "s": "Being built", "t": "Walk around it", "b": "Every door opens.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Sit and start", "b": "The gauges come alive.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Hear it", "b": "Every car has its own sound.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Change gear", "b": "Stick or paddles.", "m": "" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Make it yours",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "planned", "s": "Planned", "t": "Paint", "b": "Another colour, same light.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Inside", "b": "Seats and trim.", "m": "" },
-       { "k": "later", "s": "Coming later", "t": "Wheels", "b": "From a rack in the garage.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Your garage", "b": "Saved for next time.", "m": "" }
-      ]
-     }
-    ]
-   },
    {
     "h": "Where you drive",
     "p": "",
     "blocks": [
      {
       "cards": [
-       { "k": "building", "s": "Being built", "t": "The Desert loop", "b": "Fifty corners.", "m": "The Desert", "a": "worlds-desert" },
-       { "k": "planned", "s": "Planned", "t": "The Dealership", "b": "Each car linked to a real one.", "m": "The Dealership", "a": "worlds-dealership" },
-       { "k": "later", "s": "Coming later", "t": "The forest road", "b": "Slow, green and quiet.", "m": "The Oak Forest", "a": "worlds-oak-forest" }
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "The Desert loop",
+        "b": "",
+        "m": "",
+        "a": "worlds-desert",
+        "pic": "desert",
+        "spot": 1
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "The Dealership",
+        "b": "",
+        "m": "",
+        "a": "worlds-dealership",
+        "pic": "dealership",
+        "spot": 1
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "The forest road",
+        "b": "",
+        "m": "",
+        "a": "worlds-oak-forest",
+        "pic": "oak-forest",
+        "spot": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": "In the car",
+    "p": "",
+    "blocks": [
+     {
+      "cards": [
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Every door opens",
+        "b": "Walk around it first.",
+        "m": "",
+        "i": "door"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Start it",
+        "b": "The gauges come alive.",
+        "m": "",
+        "i": "power"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Hear it",
+        "b": "Every car has its own sound.",
+        "m": "",
+        "i": "voice"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Change gear",
+        "b": "Stick or paddles.",
+        "m": "",
+        "i": "gear"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Paint it",
+        "b": "Another colour, same light.",
+        "m": "",
+        "i": "brush"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Your garage",
+        "b": "Saved for next time.",
+        "m": "",
+        "i": "home"
+       }
       ]
      }
     ]
@@ -1381,90 +1537,46 @@ export const PAGES = {
    [
     "Sell cars with us",
     "contact"
-   ],
-   [
-    "See the worlds",
-    "worlds"
    ]
   ]
  },
- "clothing": {
-  "title": "Clothing",
-  "h1": "See it on before you buy.",
-  "lead": "Your avatar wears it, in your size.",
-  "note": "Trying clothes on is not open yet.",
-  "actions": [
-   [
-    "Faberland clothing",
-    "shop"
-   ]
-  ],
+ "map": {
+  "title": "Spaces to rent",
+  "h1": "Spaces to rent",
+  "lead": "Tap a number to see its size and monthly price.",
+  "note": "In testing. Rentals run in test mode until launch.",
+  "actions": [],
   "sections": [
    {
-    "h": "For visitors",
+    "h": "What you get",
     "p": "",
     "blocks": [
      {
       "cards": [
-       { "k": "building", "s": "Being built", "t": "Your avatar", "b": "Pick one, then dress it.", "m": "About avatars", "a": "avatars" },
-       { "k": "planned", "s": "Planned", "t": "Your size", "b": "Made to real measurements.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Faberland's own line", "b": "Printed to order.", "m": "Open the shop", "a": "shop" },
-       { "k": "planned", "s": "Planned", "t": "Both of you wear it", "b": "Buy the hoodie, your avatar gets one too.", "m": "Virtual items", "a": "items" }
-      ]
-     },
-     {
-      "note": "A 3D fit does not promise how the real one fits you."
-     }
-    ]
-   },
-   {
-    "h": "More than clothes",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "building", "s": "Being built", "t": "A hat to match", "b": "", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Watches and jewellery", "b": "Hold out your wrist.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Bags", "b": "At their real size.", "m": "" },
-       { "k": "later", "s": "Coming later", "t": "Makeup", "b": "Try, change your mind, try again.", "m": "" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "For makers: what to measure",
-    "p": "",
-    "fold": 1,
-    "blocks": [
-     {
-      "note": "In centimetres, for every size you sell."
-     },
-     {
-      "rows": [
-       [
-        "T-shirt, sweatshirt",
-        "Chest, body length, shoulders, sleeve, hem"
-       ],
-       [
-        "Hoodie",
-        "The same, plus hood height and width"
-       ],
-       [
-        "Jacket, coat",
-        "Chest, shoulders, sleeve, back length, hem, collar, how it closes"
-       ],
-       [
-        "Dress",
-        "Bust, waist, hips, length from the shoulder, shoulder or strap width, hem"
-       ],
-       [
-        "Trousers, shorts",
-        "Waist, hips, thigh, inside leg, outside leg, leg opening"
-       ],
-       [
-        "Cap",
-        "Head size range, crown height, brim length"
-       ]
+       {
+        "k": "",
+        "s": "",
+        "t": "A room of your own",
+        "b": "Bigger inside than outside, if you like.",
+        "m": "",
+        "i": "home"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Redesigns",
+        "b": "Send a Blender file for a new season.",
+        "m": "",
+        "i": "brush"
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "No building costs",
+        "b": "No power, no cleaning, no closing time.",
+        "m": "",
+        "i": "coin"
+       }
       ]
      }
     ]
@@ -1472,183 +1584,8 @@ export const PAGES = {
   ],
   "end": [
    [
-    "How to sell",
+    "Sell with us",
     "sellers"
-   ],
-   [
-    "Stores",
-    "stores"
-   ]
-  ]
- },
- "items": {
-  "title": "Virtual items",
-  "h1": "Things that live here.",
-  "lead": "Made for Faberland, yours in every world.",
-  "note": "Nothing is for sale on this page yet.",
-  "actions": [],
-  "sections": [
-   {
-    "h": "What there will be",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "planned", "s": "Planned", "t": "Clothes for your avatar", "b": "From quiet to impossible.", "m": "About avatars", "a": "avatars" },
-       { "k": "planned", "s": "Planned", "t": "Paint for your car", "b": "Change it back any time.", "m": "About the cars", "a": "cars" },
-       { "k": "planned", "s": "Planned", "t": "Things for your room", "b": "Furniture, lights and art.", "m": "Room 101", "a": "worlds-private-room" },
-       { "k": "planned", "s": "Planned", "t": "The hoodie you bought", "b": "Its twin, for your avatar.", "m": "Open the shop", "a": "shop" },
-       { "k": "planned", "s": "Planned", "t": "The Brass Blade", "b": "You cannot buy it. You win it.", "m": "Games and riddles", "a": "games" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Always with you",
-    "p": "",
-    "blocks": [
-     {
-      "rows": [
-       [
-        "One inventory",
-        "In every egg."
-       ],
-       [
-        "One account",
-        "On any headset or PC."
-       ]
-      ]
-     }
-    ]
-   }
-  ],
-  "end": [
-   [
-    "Clothing",
-    "clothing"
-   ],
-   [
-    "Stores",
-    "stores"
-   ]
-  ]
- },
- "at-home": {
-  "title": "Shop from home",
-  "h1": "See it in your own room first.",
-  "lead": "Stand next to the sofa before you buy it.",
-  "note": "Both come later, after the first stores.",
-  "actions": [],
-  "sections": [
-   {
-    "h": "Furniture, on your phone",
-    "p": "",
-    "blocks": [
-     {
-      "steps": [
-       { "k": "later", "s": "Coming later", "t": "Choose it in a store", "b": "At its real size.", "m": "" },
-       { "k": "later", "s": "Coming later", "t": "Open it on your phone", "b": "Point at the floor.", "m": "" },
-       { "k": "later", "s": "Coming later", "t": "See it standing there", "b": "Move it, turn it.", "m": "" },
-       { "k": "later", "s": "Coming later", "t": "Decide", "b": "", "m": "" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Groceries, by hand",
-    "p": "",
-    "blocks": [
-     {
-      "steps": [
-       { "k": "later", "s": "Coming later", "t": "Fill your basket", "b": "Or say what you need.", "m": "" },
-       { "k": "later", "s": "Coming later", "t": "Watch the total", "b": "Only you can see it.", "m": "" },
-       { "k": "later", "s": "Coming later", "t": "A partner packs it", "b": "A real shop near you.", "m": "" },
-       { "k": "later", "s": "Coming later", "t": "It comes to your door", "b": "", "m": "" }
-      ]
-     }
-    ]
-   }
-  ],
-  "end": [
-   [
-    "Sell through it",
-    "contact"
-   ],
-   [
-    "Stores",
-    "stores"
-   ]
-  ]
- },
- "paying": {
-  "title": "Paying and delivery",
-  "h1": "Pay once. It comes to you.",
-  "lead": "One cart for every store.",
-  "note": "Payments in the city run in test mode. No real money moves there yet.",
-  "actions": [],
-  "sections": [
-   {
-    "h": "In a store",
-    "p": "",
-    "blocks": [
-     {
-      "steps": [
-       { "s": "", "t": "Put it in your cart", "b": "From any world.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Scan the code", "b": "Your phone opens the cart.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Pay on your phone", "b": "On a Stripe page.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Follow it home", "b": "", "m": "" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Delivery, returns and your card",
-    "p": "",
-    "fold": 1,
-    "blocks": [
-     {
-      "rows": [
-       [
-        "Who sends it",
-        "The seller. For Faberland clothing, a print shop makes and sends each piece."
-       ],
-       [
-        "What it costs",
-        "You see the full price before you pay, delivery included."
-       ],
-       [
-        "If it is damaged or wrong",
-        "Write to us within 30 days with a photo."
-       ],
-       [
-        "Your card",
-        "Stripe handles it. We never see the number."
-       ]
-      ]
-     }
-    ]
-   },
-   {
-    "h": "On this website",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "building", "s": "Being built", "t": "Faberland clothing", "b": "Our own line.", "m": "Open the shop", "a": "shop" },
-       { "k": "building", "s": "Being built", "t": "Spaces to rent", "b": "Pick one and pay once.", "m": "See the spaces", "a": "spaces" }
-      ]
-     }
-    ]
-   }
-  ],
-  "end": [
-   [
-    "Stores",
-    "stores"
-   ],
-   [
-    "Questions",
-    "faq"
    ]
   ]
  },
@@ -1659,12 +1596,12 @@ export const PAGES = {
   "note": "Sending files online is not open yet. Write to us first.",
   "actions": [
    [
-    "Tell us about your products",
+    "Tell us what you sell",
     "sellers"
    ],
    [
-    "Spaces and prices",
-    "spaces"
+    "See the spaces",
+    "map"
    ]
   ],
   "sections": [
@@ -1674,12 +1611,36 @@ export const PAGES = {
     "blocks": [
      {
       "steps": [
-       { "t": "Send", "b": "Files or measurements.", "s": "" },
-       { "t": "Checks", "b": "", "s": "" },
-       { "t": "Build", "b": "We bring your design in.", "s": "" },
-       { "t": "Your approval", "b": "Nothing sells until you say yes.", "s": "" },
-       { "t": "Our review", "b": "Rights and content.", "s": "" },
-       { "t": "On sale", "b": "", "s": "" }
+       {
+        "t": "Send",
+        "b": "Files or measurements.",
+        "s": ""
+       },
+       {
+        "t": "Checks",
+        "b": "",
+        "s": ""
+       },
+       {
+        "t": "Build",
+        "b": "We bring your design in.",
+        "s": ""
+       },
+       {
+        "t": "Your approval",
+        "b": "Nothing sells until you say yes.",
+        "s": ""
+       },
+       {
+        "t": "Our review",
+        "b": "Rights and content.",
+        "s": ""
+       },
+       {
+        "t": "On sale",
+        "b": "",
+        "s": ""
+       }
       ]
      }
     ]
@@ -1690,12 +1651,54 @@ export const PAGES = {
     "blocks": [
      {
       "cards": [
-       { "k": "planned", "s": "Planned", "t": "Change without a restart", "b": "While people are inside.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Be seen from the street", "b": "A panel can be a portal to you.", "m": "Panels and portals", "a": "portals" },
-       { "k": "building", "s": "Being built", "t": "Sell for real", "b": "Visitors pay on their phone.", "m": "How paying works", "a": "paying" },
-       { "k": "planned", "s": "Planned", "t": "Hold an event", "b": "Open a collection with a crowd.", "m": "Shows and events", "a": "events" },
-       { "k": "planned", "s": "Planned", "t": "Straight to you", "b": "Paid directly, less a share for Faberland.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Every one is checked", "b": "A person looks at each advert.", "m": "" }
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Change while open",
+        "b": "No restart, people stay inside.",
+        "m": "",
+        "i": "swap"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Be seen from the street",
+        "b": "A panel can be a portal to you.",
+        "m": "",
+        "i": "portal"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Sell for real",
+        "b": "Visitors pay on their phone.",
+        "m": "",
+        "i": "phone"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Hold an event",
+        "b": "Open a collection with a crowd.",
+        "m": "",
+        "i": "stage"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Get paid directly",
+        "b": "Less a share for Faberland, published before selling opens.",
+        "m": "",
+        "i": "coin"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Redesign it",
+        "b": "Every version is kept. The last one can be put back.",
+        "m": "",
+        "i": "brush"
+       }
       ]
      }
     ]
@@ -1770,21 +1773,6 @@ export const PAGES = {
     ]
    },
    {
-    "h": "Redesign your store",
-    "p": "",
-    "fold": 1,
-    "blocks": [
-     {
-      "steps": [
-       { "t": "You send it", "b": "Every upload is kept as a new version.", "s": "" },
-       { "t": "We apply and test it", "b": "We fit it into your space and test it in virtual reality.", "s": "" },
-       { "t": "You look", "b": "We send pictures or a private test visit. Ask for changes or approve.", "s": "" },
-       { "t": "It goes live", "b": "Your last version can be put back.", "s": "" }
-      ]
-     }
-    ]
-   },
-   {
     "h": "Rights and terms",
     "p": "",
     "fold": 1,
@@ -1814,90 +1802,7 @@ export const PAGES = {
     ]
    }
   ],
-  "end": [
-   [
-    "Use your own AI",
-    "connect-ai"
-   ],
-   [
-    "Questions",
-    "faq"
-   ]
-  ]
- },
- "creators": {
-  "title": "Create a world",
-  "h1": "Build a world of your own.",
-  "lead": "A place under your own name.",
-  "note": "The creator tools are not open yet. You can design the egg today.",
-  "actions": [
-   [
-    "Design your egg",
-    "eggs"
-   ],
-   [
-    "Tell us your idea",
-    "creators"
-   ]
-  ],
-  "sections": [
-   {
-    "h": "How you will build it",
-    "p": "",
-    "blocks": [
-     {
-      "steps": [
-       { "t": "Pick an egg", "b": "Try it today.", "s": "" },
-       { "t": "Name it", "b": "", "s": "" },
-       { "t": "Choose who enters", "b": "Everyone, a list, a key or renters.", "s": "" },
-       { "t": "Place your pieces", "b": "From an approved kit.", "s": "" },
-       { "t": "Preview", "b": "Walk through it alone.", "s": "" },
-       { "t": "Publish", "b": "After our review.", "s": "" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "What you can put in it",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "planned", "s": "Planned", "t": "A place to meet", "b": "With voice and guests.", "m": "Playing together", "a": "together" },
-       { "k": "planned", "s": "Planned", "t": "A store", "b": "Sell what you make.", "m": "For sellers", "a": "sellers" },
-       { "k": "planned", "s": "Planned", "t": "A riddle", "b": "Hide something.", "m": "Games", "a": "games" },
-       { "k": "planned", "s": "Planned", "t": "A stage", "b": "A class or a concert.", "m": "Shows and events", "a": "events" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Tell us your idea",
-    "p": "",
-    "blocks": [
-     {
-      "form": [
-       "AboutA questionI want to test FaberlandI want to sellI want to create a worldHelp with my storePartnership or pressReport a problem or take something down",
-       "Your name",
-       "Your email",
-       "What would your world be?",
-       "Leave this empty"
-      ],
-      "topic": "creator"
-     }
-    ]
-   }
-  ],
-  "end": [
-   [
-    "See our worlds",
-    "worlds"
-   ],
-   [
-    "How it works",
-    "how-it-works"
-   ]
-  ]
+  "end": []
  },
  "eggs": {
   "title": "Design your egg",
@@ -1939,10 +1844,34 @@ export const PAGES = {
     "blocks": [
      {
       "steps": [
-       { "k": "building", "s": "Being built", "t": "The shell", "b": "Your design, for real.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "The land", "b": "A place to fill.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "The door", "b": "You choose who comes in.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "The day and the night", "b": "It opens by morning.", "m": "" }
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "The shell",
+        "b": "Your design, for real.",
+        "m": ""
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "The land",
+        "b": "A place to fill.",
+        "m": ""
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "The door",
+        "b": "You choose who comes in.",
+        "m": ""
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "The day and the night",
+        "b": "It opens by morning.",
+        "m": ""
+       }
       ]
      }
     ]
@@ -1966,12 +1895,83 @@ export const PAGES = {
    [
     "Create a world",
     "creators"
-   ],
-   [
-    "See our worlds",
-    "worlds"
    ]
   ]
+ },
+ "creators": {
+  "title": "Create a world",
+  "h1": "Build a world of your own.",
+  "lead": "A place under your own name.",
+  "note": "The creator tools are not open yet. You can design the egg today.",
+  "actions": [
+   [
+    "Design your egg",
+    "eggs"
+   ],
+   [
+    "Tell us your idea",
+    "creators"
+   ]
+  ],
+  "sections": [
+   {
+    "h": "How you will build it",
+    "p": "",
+    "blocks": [
+     {
+      "steps": [
+       {
+        "t": "Pick an egg",
+        "b": "Try it today.",
+        "s": ""
+       },
+       {
+        "t": "Name it",
+        "b": "",
+        "s": ""
+       },
+       {
+        "t": "Choose who enters",
+        "b": "Everyone, a list, a key or renters.",
+        "s": ""
+       },
+       {
+        "t": "Place your pieces",
+        "b": "From an approved kit.",
+        "s": ""
+       },
+       {
+        "t": "Preview",
+        "b": "Walk through it alone.",
+        "s": ""
+       },
+       {
+        "t": "Publish",
+        "b": "After our review.",
+        "s": ""
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Tell us your idea",
+    "p": "",
+    "blocks": [
+     {
+      "form": [
+       "AboutA questionI want to test FaberlandI want to sellI want to create a worldHelp with my storePartnership or pressReport a problem or take something down",
+       "Your name",
+       "Your email",
+       "What would your world be?",
+       "Leave this empty"
+      ],
+      "topic": "creator"
+     }
+    ]
+   }
+  ],
+  "end": []
  },
  "connect-ai": {
   "title": "Use your AI",
@@ -1995,9 +1995,21 @@ export const PAGES = {
     "blocks": [
      {
       "steps": [
-       { "t": "Open your assistant's settings", "b": "Find connectors or MCP servers.", "s": "" },
-       { "t": "Add a new one", "b": "Paste the address.", "s": "" },
-       { "t": "Ask", "b": "\"What do I need to sell a hoodie?\"", "s": "" }
+       {
+        "t": "Open your assistant's settings",
+        "b": "Find connectors or MCP servers.",
+        "s": ""
+       },
+       {
+        "t": "Add a new one",
+        "b": "Paste the address.",
+        "s": ""
+       },
+       {
+        "t": "Ask",
+        "b": "\"What do I need to sell a hoodie?\"",
+        "s": ""
+       }
       ]
      }
     ]
@@ -2026,19 +2038,6 @@ export const PAGES = {
         "Only when you ask, with your own name and email."
        ]
       ]
-     }
-    ]
-   },
-   {
-    "h": "Coming next",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "planned", "s": "Planned", "t": "Send your products", "b": "", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Run the checks", "b": "", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Ask for review", "b": "", "m": "" }
-      ]
      },
      {
       "note": "It cannot touch money, see another seller's things, or publish without your yes and ours."
@@ -2050,52 +2049,55 @@ export const PAGES = {
    [
     "What to send",
     "sellers"
-   ],
-   [
-    "Questions",
-    "faq"
    ]
   ]
  },
  "get-started": {
   "title": "Play",
   "h1": "Put on the headset. Walk in.",
-  "lead": "Made for Meta Quest. Two ways in.",
+  "lead": "Made for Meta Quest.",
   "note": "",
   "actions": [
    [
-    "Download",
-    "download"
+    "Tester download",
+    "testers"
    ],
    [
-    "Create an account",
-    "signup"
+    "Ask to test",
+    "get-started"
    ]
   ],
   "sections": [
    {
-    "h": "Choose your way",
+    "h": "Three ways in",
     "p": "",
     "blocks": [
      {
       "cards": [
-       { "k": "now", "s": "In testing", "t": "Your own PC", "b": "By cable or over Wi-Fi.", "m": "Get the Windows version", "a": "download" },
-       { "k": "planned", "s": "Planned", "t": "From the cloud", "b": "No gaming PC needed.", "m": "About streaming", "a": "cloud" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Your first visit",
-    "p": "",
-    "blocks": [
-     {
-      "steps": [
-       { "k": "building", "s": "Being built", "t": "Sign in once", "b": "", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Pick an avatar", "b": "", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Choose your way in", "b": "", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Arrive at the Hub", "b": "", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Walk through a portal", "b": "", "m": "" }
+       {
+        "k": "now",
+        "s": "In testing",
+        "t": "Your own PC",
+        "b": "By cable or over Wi-Fi. The sharpest picture.",
+        "m": "",
+        "i": "pc"
+       },
+       {
+        "k": "now",
+        "s": "In testing",
+        "t": "This website, in VR",
+        "b": "Open this page in your headset's browser, then press Enter VR.",
+        "m": "",
+        "i": "headset"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "From the cloud",
+        "b": "A strong computer far away runs the city. Your Quest shows it. Not open yet.",
+        "m": "",
+        "i": "cloud"
+       }
       ]
      }
     ]
@@ -2126,151 +2128,6 @@ export const PAGES = {
       ]
      }
     ]
-   }
-  ],
-  "end": [
-   [
-    "In the headset",
-    "headset"
-   ],
-   [
-    "See the worlds",
-    "worlds"
-   ],
-   [
-    "Questions",
-    "faq"
-   ]
-  ]
- },
- "cloud": {
-  "title": "Play from the cloud",
-  "h1": "No gaming PC? Stream it.",
-  "lead": "A strong computer far away runs the city. Your Quest shows it.",
-  "note": "Planned. Not open yet.",
-  "actions": [
-   [
-    "Tell me when it opens",
-    "contact"
-   ],
-   [
-    "Play on a PC today",
-    "get-started"
-   ]
-  ],
-  "sections": [
-   {
-    "h": "How it will work",
-    "p": "",
-    "blocks": [
-     {
-      "steps": [
-       { "k": "planned", "s": "Planned", "t": "Open the link", "b": "Nothing to install.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Sign in", "b": "", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Step in", "b": "", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Stay together", "b": "Same place as friends on a PC.", "m": "" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Which way suits you",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "now", "s": "In testing", "t": "Your own PC", "b": "The sharpest picture.", "m": "Get the Windows version", "a": "download" },
-       { "k": "planned", "s": "Planned", "t": "From the cloud", "b": "Only a headset and fast Wi-Fi.", "m": "" }
-      ]
-     }
-    ]
-   }
-  ],
-  "end": [
-   [
-    "How to play",
-    "get-started"
-   ],
-   [
-    "In the headset",
-    "headset"
-   ]
-  ]
- },
- "headset": {
-  "title": "In the headset",
-  "h1": "Made for eyes and hands.",
-  "lead": "Look around. Reach out. That is all.",
-  "note": "",
-  "actions": [],
-  "sections": [
-   {
-    "h": "What you feel",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "building", "s": "Being built", "t": "Hands that show the way", "b": "What you can take lights up.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "A small tap", "b": "When you touch or grab.", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Menus where you look", "b": "At a size you can read.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Fly", "b": "Lift off and land on a roof.", "m": "" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "New to it?",
-    "p": "",
-    "blocks": [
-     {
-      "list": [
-       "Clear some floor, or sit down.",
-       "Walk before you fly.",
-       "Take a break if you feel unwell."
-      ]
-     }
-    ]
-   }
-  ],
-  "end": [
-   [
-    "How to play",
-    "get-started"
-   ],
-   [
-    "The cars",
-    "cars"
-   ]
-  ]
- },
- "download": {
-  "title": "Download",
-  "h1": "Download Faberland.",
-  "lead": "For invited testers today. The public version comes later.",
-  "note": "",
-  "actions": [
-   [
-    "Tester download",
-    "testers"
-   ],
-   [
-    "Ask to be a tester",
-    "download"
-   ]
-  ],
-  "sections": [
-   {
-    "h": "Versions",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "now", "s": "In testing", "t": "Windows PC, for testers", "b": "Needs a password.", "m": "Tester download", "a": "testers" },
-       { "k": "planned", "s": "Planned", "t": "Windows PC, for everyone", "b": "", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "From the cloud", "b": "Nothing to download.", "m": "About streaming", "a": "cloud" }
-      ]
-     }
-    ]
    },
    {
     "h": "Install on a PC",
@@ -2279,14 +2136,89 @@ export const PAGES = {
     "blocks": [
      {
       "steps": [
-       { "t": "Download", "b": "Enter your password on the tester page and get the file.", "s": "" },
-       { "t": "Unpack", "b": "Put the folder somewhere with free space.", "s": "" },
-       { "t": "Connect your Quest", "b": "Start Meta Quest Link and put on the headset.", "s": "" },
-       { "t": "Start Faberland", "b": "Open the app in the folder, then look into the headset.", "s": "" }
+       {
+        "t": "Download",
+        "b": "Enter your password on the tester page and get the file.",
+        "s": ""
+       },
+       {
+        "t": "Unpack",
+        "b": "Put the folder somewhere with free space.",
+        "s": ""
+       },
+       {
+        "t": "Connect your Quest",
+        "b": "Start Meta Quest Link and put on the headset.",
+        "s": ""
+       },
+       {
+        "t": "Start Faberland",
+        "b": "Open the app in the folder, then look into the headset.",
+        "s": ""
+       }
       ]
      },
      {
       "note": "If your invitation gives different steps, follow those."
+     }
+    ]
+   },
+   {
+    "h": "Your first visit",
+    "p": "",
+    "blocks": [
+     {
+      "steps": [
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Sign in once",
+        "b": "",
+        "m": ""
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Pick an avatar",
+        "b": "",
+        "m": ""
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Choose your way in",
+        "b": "",
+        "m": ""
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Arrive at the Hub",
+        "b": "",
+        "m": ""
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Walk through a portal",
+        "b": "",
+        "m": ""
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "h": "New to virtual reality?",
+    "p": "",
+    "fold": 1,
+    "blocks": [
+     {
+      "list": [
+       "Clear some floor, or sit down.",
+       "Walk before you fly.",
+       "Take a break if you feel unwell."
+      ]
      }
     ]
    },
@@ -2307,16 +2239,7 @@ export const PAGES = {
     ]
    }
   ],
-  "end": [
-   [
-    "How to play",
-    "get-started"
-   ],
-   [
-    "Report a problem",
-    "contact"
-   ]
-  ]
+  "end": []
  },
  "how-it-works": {
   "title": "How it works",
@@ -2331,10 +2254,42 @@ export const PAGES = {
     "blocks": [
      {
       "cards": [
-       { "k": "building", "s": "Being built", "t": "Front door", "b": "One sign-in, then you choose your way in.", "m": "How to play", "a": "get-started", "w": 0 },
-       { "k": "now", "s": "In testing", "t": "On your own PC", "b": "Your PC runs it, your Quest shows it.", "m": "The Windows version", "a": "download", "w": -1 },
-       { "k": "planned", "s": "Planned", "t": "From the cloud", "b": "Streamed to your Quest, with no PC.", "m": "About streaming", "a": "cloud", "w": -2 },
-       { "k": "building", "s": "Being built", "t": "One shared world", "b": "Everyone stands in the same place.", "m": "Playing together", "a": "together", "w": -3 }
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Front door",
+        "b": "One sign-in, then you choose your way in.",
+        "m": "How to play",
+        "a": "get-started",
+        "w": 0
+       },
+       {
+        "k": "now",
+        "s": "In testing",
+        "t": "On your own PC",
+        "b": "Your PC runs it, your Quest shows it.",
+        "m": "The Windows version",
+        "a": "get-started",
+        "w": -1
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "From the cloud",
+        "b": "Streamed to your Quest, with no PC.",
+        "m": "About streaming",
+        "a": "get-started",
+        "w": -2
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "One shared world",
+        "b": "Everyone stands in the same place.",
+        "m": "Playing together",
+        "a": "experiences",
+        "w": -3
+       }
       ]
      }
     ]
@@ -2345,14 +2300,78 @@ export const PAGES = {
     "blocks": [
      {
       "cards": [
-       { "k": "building", "s": "Being built", "t": "Eighteen eggs", "b": "A different place in each.", "m": "See the worlds", "a": "worlds", "w": 2 },
-       { "k": "building", "s": "Being built", "t": "Portals and keys", "b": "Doors, and who may use them.", "m": "About portals", "a": "portals", "w": 1 },
-       { "k": "building", "s": "Being built", "t": "Avatars", "b": "Choose who you are.", "m": "About avatars", "a": "avatars", "w": 5 },
-       { "k": "planned", "s": "Planned", "t": "Library", "b": "Free books and story time.", "m": "The Library", "a": "worlds-library", "w": 8 },
-       { "k": "planned", "s": "Planned", "t": "Museum", "b": "Art at full size.", "m": "The Museum", "a": "worlds-museum", "w": 9 },
-       { "k": "planned", "s": "Planned", "t": "Games and riddles", "b": "Starting with the Brass Blade.", "m": "Games", "a": "games", "w": 3 },
-       { "k": "planned", "s": "Planned", "t": "Shows and events", "b": "Streamers, tours and a countdown.", "m": "Shows and events", "a": "events", "w": 6 },
-       { "k": "planned", "s": "Planned", "t": "Panels you fly into", "b": "A billboard that is a door.", "m": "About portals", "a": "portals", "w": -4 }
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Eighteen eggs",
+        "b": "A different place in each.",
+        "m": "See the worlds",
+        "a": "worlds",
+        "w": 2
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Portals and keys",
+        "b": "Doors, and who may use them.",
+        "m": "About portals",
+        "a": "hub",
+        "w": 1
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Avatars",
+        "b": "Choose who you are.",
+        "m": "About avatars",
+        "a": "experiences",
+        "w": 5
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Library",
+        "b": "Free books and story time.",
+        "m": "The Library",
+        "a": "worlds-library",
+        "w": 8
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Museum",
+        "b": "Art at full size.",
+        "m": "The Museum",
+        "a": "worlds-museum",
+        "w": 9
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Games and riddles",
+        "b": "Starting with the Brass Blade.",
+        "m": "Games",
+        "a": "experiences",
+        "w": 3
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Shows and events",
+        "b": "Streamers, tours and a countdown.",
+        "m": "Shows and events",
+        "a": "experiences",
+        "w": 6
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Panels you fly into",
+        "b": "A billboard that is a door.",
+        "m": "About portals",
+        "a": "hub",
+        "w": -4
+       }
       ]
      }
     ]
@@ -2363,13 +2382,69 @@ export const PAGES = {
     "blocks": [
      {
       "cards": [
-       { "k": "building", "s": "Being built", "t": "Cars", "b": "Sit in, start it, drive it.", "m": "About the cars", "a": "cars", "w": 4 },
-       { "k": "building", "s": "Being built", "t": "Clothing", "b": "On your avatar, then at your door.", "m": "About clothing", "a": "clothing", "w": 5 },
-       { "k": "planned", "s": "Planned", "t": "Virtual items", "b": "Clothes, paint and furniture.", "m": "Virtual items", "a": "items", "w": 16 },
-       { "k": "planned", "s": "Planned", "t": "Sellers and brands", "b": "48 spaces with published prices.", "m": "Sell with us", "a": "sellers", "w": -5 },
-       { "k": "planned", "s": "Planned", "t": "An egg of your own", "b": "Try the first part here.", "m": "Design your egg", "a": "eggs", "w": -6 },
-       { "k": "later", "s": "Coming later", "t": "Furniture in your room", "b": "Seen through your phone.", "m": "Shop from home", "a": "at-home", "w": 1 },
-       { "k": "later", "s": "Coming later", "t": "Groceries", "b": "Brought by a partner.", "m": "Shop from home", "a": "at-home", "w": 7 }
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Cars",
+        "b": "Sit in, start it, drive it.",
+        "m": "About the cars",
+        "a": "cars",
+        "w": 4
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Clothing",
+        "b": "On your avatar, then at your door.",
+        "m": "About clothing",
+        "a": "shop",
+        "w": 5
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Virtual items",
+        "b": "Clothes, paint and furniture.",
+        "m": "Virtual items",
+        "a": "stores",
+        "w": 16
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Sellers and brands",
+        "b": "48 spaces with published prices.",
+        "m": "Sell with us",
+        "a": "sellers",
+        "w": -5
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "An egg of your own",
+        "b": "Try the first part here.",
+        "m": "Design your egg",
+        "a": "eggs",
+        "w": -6
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "Furniture in your room",
+        "b": "Seen through your phone.",
+        "m": "Shop from home",
+        "a": "stores",
+        "w": 1
+       },
+       {
+        "k": "later",
+        "s": "Coming later",
+        "t": "Groceries",
+        "b": "Brought by a partner.",
+        "m": "Shop from home",
+        "a": "stores",
+        "w": 7
+       }
       ]
      }
     ]
@@ -2380,12 +2455,60 @@ export const PAGES = {
     "blocks": [
      {
       "cards": [
-       { "k": "building", "s": "Being built", "t": "Playing together", "b": "Voice, chat, friends and squads.", "m": "Playing together", "a": "together", "w": 0 },
-       { "k": "building", "s": "Being built", "t": "Paying and delivery", "b": "One cart, paid on your phone.", "m": "How paying works", "a": "paying", "w": -5 },
-       { "k": "planned", "s": "Planned", "t": "Stores that change by themselves", "b": "New stock with no download.", "m": "For sellers", "a": "sellers", "w": 5 },
-       { "k": "building", "s": "Being built", "t": "One account", "b": "Your things, in every egg.", "m": "My account", "a": "account", "w": 1 },
-       { "k": "now", "s": "In testing", "t": "Testing", "b": "Invited testers play first.", "m": "Where we are", "a": "progress", "w": -1 },
-       { "k": "building", "s": "Being built", "t": "Safe for everyone", "b": "Mute, block and report.", "m": "Safety", "a": "safety", "w": 8 }
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Playing together",
+        "b": "Voice, chat, friends and squads.",
+        "m": "Playing together",
+        "a": "experiences",
+        "w": 0
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Paying and delivery",
+        "b": "One cart, paid on your phone.",
+        "m": "How paying works",
+        "a": "shop",
+        "w": -5
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Stores that change by themselves",
+        "b": "New stock with no download.",
+        "m": "For sellers",
+        "a": "sellers",
+        "w": 5
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "One account",
+        "b": "Your things, in every egg.",
+        "m": "My account",
+        "a": "account",
+        "w": 1
+       },
+       {
+        "k": "now",
+        "s": "In testing",
+        "t": "Testing",
+        "b": "Invited testers play first.",
+        "m": "Where we are",
+        "a": "how-it-works",
+        "w": -1
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Safe for everyone",
+        "b": "Mute, block and report.",
+        "m": "Safety",
+        "a": "safety",
+        "w": 8
+       }
       ]
      }
     ]
@@ -2393,94 +2516,8 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Where we are",
-    "progress"
-   ],
-   [
-    "Questions",
-    "faq"
-   ]
-  ]
- },
- "progress": {
-  "title": "Progress",
-  "h1": "Where we are.",
-  "lead": "No dates until we are sure of them.",
-  "note": "",
-  "actions": [],
-  "sections": [
-   {
-    "h": "In testing",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "now", "s": "In testing", "t": "Windows version", "b": "", "m": "About the download", "a": "download" },
-       { "k": "now", "s": "In testing", "t": "Spaces to rent", "b": "", "m": "See the spaces", "a": "map" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Being built",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "building", "s": "Being built", "t": "Front door", "b": "", "m": "How to play", "a": "get-started" },
-       { "k": "building", "s": "Being built", "t": "Portals and keys", "b": "", "m": "About portals", "a": "portals" },
-       { "k": "building", "s": "Being built", "t": "Cars", "b": "", "m": "About the cars", "a": "cars" },
-       { "k": "building", "s": "Being built", "t": "Playing together", "b": "", "m": "Playing together", "a": "together" },
-       { "k": "building", "s": "Being built", "t": "Stores and checkout", "b": "", "m": "How paying works", "a": "paying" },
-       { "k": "building", "s": "Being built", "t": "Safety tools", "b": "", "m": "Safety", "a": "safety" },
-       { "k": "building", "s": "Being built", "t": "AI connection", "b": "", "m": "Use your AI", "a": "connect-ai" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Planned",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "planned", "s": "Planned", "t": "The first ten worlds", "b": "", "m": "See the worlds", "a": "worlds" },
-       { "k": "planned", "s": "Planned", "t": "Play from the cloud", "b": "", "m": "About streaming", "a": "cloud" },
-       { "k": "planned", "s": "Planned", "t": "Seller uploads", "b": "", "m": "For sellers", "a": "sellers" },
-       { "k": "planned", "s": "Planned", "t": "Shows and events", "b": "", "m": "Shows and events", "a": "events" },
-       { "k": "planned", "s": "Planned", "t": "Games and riddles", "b": "", "m": "Games", "a": "games" },
-       { "k": "planned", "s": "Planned", "t": "Virtual items", "b": "", "m": "Virtual items", "a": "items" },
-       { "k": "planned", "s": "Planned", "t": "An egg of your own", "b": "", "m": "Try the designer", "a": "eggs" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "Later",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "later", "s": "Coming later", "t": "Eight more worlds", "b": "", "m": "See them", "a": "worlds" },
-       { "k": "later", "s": "Coming later", "t": "Furniture and groceries", "b": "", "m": "Shop from home", "a": "at-home" },
-       { "k": "later", "s": "Coming later", "t": "Your own face and moves", "b": "", "m": "About avatars", "a": "avatars" }
-      ]
-     }
-    ]
-   }
-  ],
-  "end": [
-   [
-    "How it all fits",
-    "how-it-works"
-   ],
-   [
-    "Download",
-    "download"
-   ],
-   [
-    "Ask us",
-    "contact"
+    "How to play",
+    "get-started"
    ]
   ]
  },
@@ -2492,164 +2529,174 @@ export const PAGES = {
   "actions": [],
   "sections": [
    {
-    "h": "The Dealership",
+    "h": "Open an album",
     "p": "",
     "blocks": [
      {
-      "pics": "dealership"
-     }
-    ]
-   },
-   {
-    "h": "The Ever Mall",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "ever-mall"
-     }
-    ]
-   },
-   {
-    "h": "The Fashion District",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "fashion-district"
-     }
-    ]
-   },
-   {
-    "h": "The Library",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "library"
-     }
-    ]
-   },
-   {
-    "h": "The Hub",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "hub-plaza"
-     }
-    ]
-   },
-   {
-    "h": "Room 101",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "private-room"
-     }
-    ]
-   },
-   {
-    "h": "The Desert",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "desert"
-     }
-    ]
-   },
-   {
-    "h": "The City of Brass",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "city-of-brass"
-     }
-    ]
-   },
-   {
-    "h": "Streamer World",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "streamer-studio"
-     }
-    ]
-   },
-   {
-    "h": "The Snow Globe",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "christmas-snow-globe"
-     }
-    ]
-   },
-   {
-    "h": "The Museum",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "museum"
-     }
-    ]
-   },
-   {
-    "h": "The Oak Forest",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "oak-forest"
-     }
-    ]
-   },
-   {
-    "h": "Nine Rings",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "shooting-range"
-     }
-    ]
-   },
-   {
-    "h": "The Garden",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "garden"
-     }
-    ]
-   },
-   {
-    "h": "The Last Second",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "new-years-countdown"
-     }
-    ]
-   },
-   {
-    "h": "Aurora Glass",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "aurora-glass"
-     }
-    ]
-   },
-   {
-    "h": "Sky Falls",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "sky-falls"
-     }
-    ]
-   },
-   {
-    "h": "The Atelier",
-    "p": "",
-    "blocks": [
-     {
-      "pics": "the-atelier"
+      "cards": [
+       {
+        "k": "",
+        "s": "",
+        "t": "The Dealership",
+        "b": "",
+        "m": "",
+        "pic": "dealership",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "The Ever Mall",
+        "b": "",
+        "m": "",
+        "pic": "ever-mall",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "The Fashion District",
+        "b": "",
+        "m": "",
+        "pic": "fashion-district",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "The Library",
+        "b": "",
+        "m": "",
+        "pic": "library",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "The Hub",
+        "b": "",
+        "m": "",
+        "pic": "hub-plaza",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "Room 101",
+        "b": "",
+        "m": "",
+        "pic": "private-room",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "The Desert",
+        "b": "",
+        "m": "",
+        "pic": "desert",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "The City of Brass",
+        "b": "",
+        "m": "",
+        "pic": "city-of-brass",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "Streamer World",
+        "b": "",
+        "m": "",
+        "pic": "streamer-studio",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "The Snow Globe",
+        "b": "",
+        "m": "",
+        "pic": "christmas-snow-globe",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "The Museum",
+        "b": "",
+        "m": "",
+        "pic": "museum",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "The Oak Forest",
+        "b": "",
+        "m": "",
+        "pic": "oak-forest",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "Nine Rings",
+        "b": "",
+        "m": "",
+        "pic": "shooting-range",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "The Garden",
+        "b": "",
+        "m": "",
+        "pic": "garden",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "The Last Second",
+        "b": "",
+        "m": "",
+        "pic": "new-years-countdown",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "Aurora Glass",
+        "b": "",
+        "m": "",
+        "pic": "aurora-glass",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "Sky Falls",
+        "b": "",
+        "m": "",
+        "pic": "sky-falls",
+        "look": 1
+       },
+       {
+        "k": "",
+        "s": "",
+        "t": "The Atelier",
+        "b": "",
+        "m": "",
+        "pic": "the-atelier",
+        "look": 1
+       }
+      ]
      }
     ]
    },
@@ -2661,12 +2708,7 @@ export const PAGES = {
       "band": "img/store-interior.webp",
       "alt": "Inside a Faberland store, with shirts on display",
       "p": "A room you can walk around in.",
-      "a": [
-       [
-        "About stores",
-        "stores"
-       ]
-      ]
+      "a": []
      }
     ]
    },
@@ -2678,22 +2720,12 @@ export const PAGES = {
       "band": "img/district-plan.webp",
       "alt": "The shopping district seen from above, with numbered spaces",
       "p": "Spaces on both sides of the central road.",
-      "a": [
-       [
-        "See the spaces",
-        "map"
-       ]
-      ]
+      "a": []
      }
     ]
    }
   ],
-  "end": [
-   [
-    "The worlds",
-    "worlds"
-   ]
-  ]
+  "end": []
  },
  "company": {
   "title": "Company",
@@ -2708,9 +2740,24 @@ export const PAGES = {
     "blocks": [
      {
       "cards": [
-       { "s": "", "t": "Sylla Guillaume Mugabo", "b": "President and CTO.", "m": "" },
-       { "s": "", "t": "Vincent Trudel Akotehin", "b": "Secretary and COO.", "m": "" },
-       { "s": "", "t": "Cisse Mugabo", "b": "Financial strategy and planning.", "m": "" }
+       {
+        "s": "",
+        "t": "Sylla Guillaume Mugabo",
+        "b": "President and CTO.",
+        "m": ""
+       },
+       {
+        "s": "",
+        "t": "Vincent Trudel Akotehin",
+        "b": "Secretary and COO.",
+        "m": ""
+       },
+       {
+        "s": "",
+        "t": "Cisse Mugabo",
+        "b": "Financial strategy and planning.",
+        "m": ""
+       }
       ]
      }
     ]
@@ -2718,19 +2765,15 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Partnership or press",
-    "contact"
-   ],
-   [
-    "Contact us",
+    "Write to us",
     "contact"
    ]
   ]
  },
- "faq": {
-  "title": "Questions",
-  "h1": "Questions.",
-  "lead": "",
+ "contact": {
+  "title": "Contact",
+  "h1": "Contact us.",
+  "lead": "We answer by email.",
   "note": "",
   "actions": [],
   "sections": [
@@ -2766,7 +2809,8 @@ export const PAGES = {
        ]
       ]
      }
-    ]
+    ],
+    "fold": 1
    },
    {
     "h": "Your account",
@@ -2788,7 +2832,8 @@ export const PAGES = {
        ]
       ]
      }
-    ]
+    ],
+    "fold": 1
    },
    {
     "h": "Clothing",
@@ -2814,7 +2859,8 @@ export const PAGES = {
        ]
       ]
      }
-    ]
+    ],
+    "fold": 1
    },
    {
     "h": "Renting and selling",
@@ -2840,7 +2886,8 @@ export const PAGES = {
        ]
       ]
      }
-    ]
+    ],
+    "fold": 1
    },
    {
     "h": "Testing",
@@ -2858,15 +2905,11 @@ export const PAGES = {
        ]
       ]
      }
-    ]
+    ],
+    "fold": 1
    }
   ],
-  "end": [
-   [
-    "Ask something else",
-    "contact"
-   ]
-  ]
+  "end": []
  },
  "safety": {
   "title": "Safety",
@@ -2886,10 +2929,38 @@ export const PAGES = {
     "blocks": [
      {
       "cards": [
-       { "k": "building", "s": "Being built", "t": "Mute", "b": "You no longer hear them.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Block", "b": "They cannot reach you.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Report", "b": "It goes to our team.", "m": "" },
-       { "k": "building", "s": "Being built", "t": "Leave", "b": "Your room is one step away.", "m": "Portals and keys", "a": "portals" }
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Mute",
+        "b": "You no longer hear them.",
+        "m": "",
+        "i": "mute"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Block",
+        "b": "They cannot reach you.",
+        "m": "",
+        "i": "block"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Report",
+        "b": "It goes to our team.",
+        "m": "",
+        "i": "flag"
+       },
+       {
+        "k": "building",
+        "s": "Being built",
+        "t": "Leave",
+        "b": "Your room is one step away.",
+        "m": "Portals and keys",
+        "i": "exit"
+       }
       ]
      }
     ]
@@ -2918,9 +2989,30 @@ export const PAGES = {
     "blocks": [
      {
       "cards": [
-       { "k": "planned", "s": "Planned", "t": "People who watch over it", "b": "", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "An age rating", "b": "", "m": "" },
-       { "k": "planned", "s": "Planned", "t": "Full terms", "b": "Reviewed by a lawyer.", "m": "The terms today", "a": "terms" }
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "People who watch over it",
+        "b": "",
+        "m": "",
+        "i": "eye"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "An age rating",
+        "b": "",
+        "m": "",
+        "i": "age"
+       },
+       {
+        "k": "planned",
+        "s": "Planned",
+        "t": "Full terms",
+        "b": "Reviewed by a lawyer.",
+        "m": "The terms today",
+        "i": "doc"
+       }
       ]
      }
     ]
@@ -3011,7 +3103,7 @@ export const PAGES = {
   ]
  },
  "privacy": {
-  "title": "Privacy",
+  "title": "Privacy and cookies",
   "h1": "Privacy.",
   "lead": "We collect what we need to run the site and nothing to sell on.",
   "note": "This page will be reviewed by a lawyer before public launch.",
@@ -3068,29 +3160,10 @@ export const PAGES = {
       ]
      }
     ]
-   }
-  ],
-  "end": [
-   [
-    "Cookies",
-    "cookies"
-   ],
-   [
-    "Contact",
-    "contact"
-   ]
-  ]
- },
- "cookies": {
-  "title": "Cookies",
-  "h1": "Cookies.",
-  "lead": "We use only the cookies needed to sign you in and keep a payment going.",
-  "note": "",
-  "actions": [],
-  "sections": [
+   },
    {
-    "h": "What is stored",
-    "p": "",
+    "h": "Cookies",
+    "p": "We use only the cookies needed to sign you in and keep a payment going.",
     "blocks": [
      {
       "rows": [
@@ -3117,19 +3190,14 @@ export const PAGES = {
   ],
   "end": [
    [
-    "Privacy",
+    "Cookies",
     "privacy"
+   ],
+   [
+    "Contact",
+    "contact"
    ]
   ]
- },
- "contact": {
-  "title": "Contact",
-  "h1": "Contact us.",
-  "lead": "We answer by email.",
-  "note": "",
-  "actions": [],
-  "sections": [],
-  "end": []
  },
  "signup": {
   "title": "Sign up",
@@ -3155,53 +3223,6 @@ export const PAGES = {
   "lead": "Signed in as sample@example.com.",
   "note": "This is a sample account, to show the page.",
   "actions": [],
-  "sections": [
-   {
-    "h": "Your Faberland",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "k": "planned", "s": "Planned", "t": "Your avatar", "b": "", "m": "About avatars", "a": "avatars" },
-       { "k": "planned", "s": "Planned", "t": "Your things", "b": "", "m": "Virtual items", "a": "items" },
-       { "k": "planned", "s": "Planned", "t": "Your rooms and keys", "b": "", "m": "Portals and keys", "a": "portals" },
-       { "k": "planned", "s": "Planned", "t": "Your garage", "b": "", "m": "About the cars", "a": "cars" },
-       { "k": "planned", "s": "Planned", "t": "Your friends", "b": "", "m": "Playing together", "a": "together" },
-       { "k": "planned", "s": "Planned", "t": "Your worlds", "b": "", "m": "Create a world", "a": "creators" }
-      ]
-     }
-    ]
-   },
-   {
-    "h": "From here",
-    "p": "",
-    "blocks": [
-     {
-      "cards": [
-       { "s": "", "t": "Play", "b": "", "m": "How to play", "a": "get-started" },
-       { "s": "", "t": "Download", "b": "", "m": "Tester page", "a": "testers" },
-       { "s": "", "t": "Shop", "b": "", "m": "Open the shop", "a": "shop" },
-       { "s": "", "t": "Sell", "b": "", "m": "For sellers", "a": "sellers" },
-       { "s": "", "t": "Your AI", "b": "", "m": "Set it up", "a": "connect-ai" },
-       { "s": "", "t": "Help", "b": "", "m": "Write to us", "a": "contact" }
-      ]
-     }
-    ]
-   }
-  ],
-  "end": []
- },
- "map": {
-  "title": "Spaces, seen from above",
-  "h1": "Spaces to rent",
-  "lead": "Tap a number to see its size and monthly price. This is a first plan of the shopping street.",
-  "note": "",
-  "actions": [
-   [
-    "List of spaces",
-    "spaces"
-   ]
-  ],
   "sections": [],
   "end": []
  },

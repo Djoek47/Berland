@@ -36,7 +36,7 @@ export async function callTool(name: string, args: Record<string, unknown>, mayT
     const max = args.max_price === undefined ? Infinity : Number(args.max_price)
     const taken = new Set(await allRentals().then((l) => l.map((r) => r.space), () => []))
     const list = [...SPACES.values()].filter((s) => s.listed && !taken.has(s.id) && s.price <= max && (!args.district || s.district === args.district))
-    return answer(`${list.length} spaces.\n${list.map((s) => `- Space ${s.id}, ${s.district} District, ${s.size.toLowerCase()}: $${s.price} a month`).join("\n")}\n${pages.spaces.note}\n${SITE_URL}/map`)
+    return answer(`${list.length} spaces.\n${list.map((s) => `- Space ${s.id}, ${s.district} District, ${s.size.toLowerCase()}: $${s.price} a month`).join("\n")}\n${pages.map.note}\n${SITE_URL}/map`)
   }
   if (name === "get_selling_guide") return answer([pages.sellers.lead, pages.sellers.note, ...pages.sellers.sections.flatMap((s) => { const l = s.blocks.flatMap(plain); return l.length ? [`\n${s.h}`, ...(s.p ? [s.p] : []), ...l] : [] })].join("\n"))
   if (name === "send_request") {

@@ -63,6 +63,6 @@ export function factsOf(id: string) {
   if (id === "home") out.push({ "@type": "WebSite", "@id": `${SITE_URL}/#site`, name: "Faberland", url: at("home"), description: aboutOf("home"), inLanguage: "en", publisher: { "@id": MAKER["@id"] } })
   if (id === "home" || id === "company") out.push(MAKER)
   if (world(id)) out.push({ "@type": "BreadcrumbList", itemListElement: ["home", "worlds", id].map((k, i) => ({ "@type": "ListItem", position: i + 1, name: k === "home" ? "Faberland" : k === "worlds" ? "Worlds" : PAGES[id].h1, item: at(k) })) })
-  if (id === "faq") out.push({ "@type": "FAQPage", mainEntity: PAGES.faq.sections.flatMap((s) => s.blocks.flatMap((b) => b.rows ?? [])).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) })
+  if (id === "contact") out.push({ "@type": "FAQPage", mainEntity: PAGES.contact.sections.flatMap((s) => s.blocks.flatMap((b) => b.rows ?? [])).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) })
   return out.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": out }).replace(/</g, "\\u003c")}</script>` : ""
 }
