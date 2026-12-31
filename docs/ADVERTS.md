@@ -13,11 +13,11 @@ Nothing is published and no money is taken: a price is a record of what was agre
 Same password as `/inbox`, with its own 12-hour pass.
 - **Waiting for your check:** each advert or change that was sent, with its picture, where its door leads, its dates and its price. Approve only after ticking the nine checks. Send it back with one sentence. The name in "Checked by" is saved with the decision.
 - **The ten panels today:** what each one shows and what comes next. An empty panel shows its blue side, lights off.
-- **All adverts:** status, dates, daily looks, peeks and visits for the last 14 days, totals against the 3,000 looks a week promised, reports, credit owed. Hide one at once, show it again, or send a new picture, store or product for a check.
+- **All adverts:** status, dates, daily looks, peeks and visits for the last 14 days, totals against the target of 3,000 looks a week, reports. Hide one at once, show it again, or send a new picture, store or product for a check.
 - **Add an advert:** for a brand you agreed with, or one of Faberland's own stores. Ours are free and give way to any paid advert on the same days.
 
 How an advert moves: sent → sent back or approved → live on its first day → ended. A change to one that is up waits for a check while the approved version stays up. Three reports from different players, or the owner, hide it. Showing it again clears the reports.
-A paid week runs on, day by day, until 3,000 looks are counted, for up to 4 weeks, unless someone bought the panel for that day. Whatever is still short is written down as credit.
+3,000 looks a week is a target, not a promise: an advert ends on its last day, with no extra weeks and no credit. The database follows this once `db/007_advert_target.sql` was run, once, in Supabase's SQL editor.
 
 ## What the game calls
 Base address: the website, https. JSON. Every refusal is `{"error": code}`.

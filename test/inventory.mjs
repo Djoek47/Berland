@@ -1,5 +1,6 @@
 // npm run build, then node test/inventory.mjs. Accounts and inventory against a real Postgres made for the test, with made-up people.
 // Needs redis-server and Postgres (initdb, pg_ctl, psql) on this computer. STAY=1 leaves the site up to look at.
+import { files, settings, together } from "./together.mjs"
 import { execFileSync, spawn } from "node:child_process"
 import { randomUUID as uuid } from "node:crypto"
 import { chmodSync, chownSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
@@ -18,13 +19,14 @@ sql(`create role anon; create role authenticated; create role service_role bypas
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role; alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`)
 for (const f of ["001_accounts_inventory.sql", "002_website_routes.sql", "004_market.sql"]) sql(readFileSync(new URL("../db/" + f, import.meta.url), "utf8"))
 
-const KEY = "game-server-key-for-tests-only-0123456789", env = { ...process.env, PORT: String(P), NODE_OPTIONS: `--import ${new URL("./fake.mjs", import.meta.url).pathname}`, FAKE_STATE: state, FAKE_PG: PG, REDIS_URL: `redis://127.0.0.1:${R}`, SUPABASE_URL: "https://supabase.test", SUPABASE_ANON_KEY: "anon", SUPABASE_SERVICE_KEY: "sb_secret_test", PASS_SECRET: "pass-secret-for-tests-only-0123456789", GAME_SERVER_API_KEY: KEY, GAME_REWARD_SKUS: "brass-blade, coin" }
+const F = P + 3000, store = files(F)
+const KEY = "game-server-key-for-tests-only-0123456789", env = { ...process.env, PORT: String(P), NODE_OPTIONS: `--import ${new URL("./fake.mjs", import.meta.url).pathname}`, FAKE_STATE: state, FAKE_PG: PG, REDIS_URL: `redis://127.0.0.1:${R}`, SUPABASE_URL: "https://supabase.test", SUPABASE_ANON_KEY: "anon", SUPABASE_SERVICE_KEY: "sb_secret_test", PASS_SECRET: "pass-secret-for-tests-only-0123456789", GAME_SERVER_API_KEY: KEY, GAME_REWARD_SKUS: "brass-blade, coin", ...settings(F) }
 const kids = [], run = (cmd, args, e) => { const k = spawn(cmd, args, { env: e, stdio: ["ignore", "pipe", "pipe"] }); k.stderr.on("data", (d) => process.env.LOUD && process.stderr.write(d)); k.stdout.resume(); kids.push(k) }
 const stop = () => { kids.forEach((k) => k.kill()); try { pgRun("pg_ctl", ["-D", data, "-m", "immediate", "stop"]) } catch {} }
 process.on("uncaughtException", (e) => { console.error(e); stop(); process.exit(1) }); process.on("SIGTERM", () => { stop(); process.exit() })
 const next = new URL("../node_modules/next/dist/bin/next", import.meta.url).pathname, wait = async (u) => { for (let i = 0; i < 150; i++) { try { return await fetch(u) } catch { await new Promise((r) => setTimeout(r, 100)) } } throw new Error("no answer: " + u) }
 run("redis-server", ["--port", String(R), "--save", "", "--dir", dir], process.env); run(process.execPath, [next, "start", "-p", String(P)], env)
-const bare = { ...env, PORT: String(P + 1) }; delete bare.PASS_SECRET; run(process.execPath, [next, "start", "-p", String(P + 1)], bare)
+const bare = { ...env, PORT: String(P + 1) }; delete bare.PASS_SECRET; delete bare.LIVE_PUBLISH_KEY; run(process.execPath, [next, "start", "-p", String(P + 1)], bare)
 await wait(base + "/"); await wait(`http://127.0.0.1:${P + 1}/`)
 
 let bad = 0, count = 0; const ok = (name, pass, more = "") => { count++; if (!pass) bad++; console.log(pass ? "ok  " : "FAIL", name, pass ? "" : more) }
@@ -123,6 +125,8 @@ const before = await quest.own(); linkWallet("eve@example.com", W(1)); const now
 { const s = S(), u = s.users["eve@example.com"]; delete s.users["eve@example.com"]; u.email = "eve.new@example.com"; s.users[u.email] = u; writeFileSync(state, JSON.stringify(s)); const again = new Site(); await again.login("eve.new@example.com"); const o = (await again.go("GET", "/api/inventory")).data; ok("a new email keeps the things", o.wallet === W(1) && sql(`select email from faberland_accounts where wallet='${W(1)}'`) === "eve.new@example.com") }
 sql("update faberland_accounts set status='suspended' where email='bob@example.com'"); ok("an account on hold is out everywhere", (await rift.go("GET", "/api/inventory")).data.error === "suspended" && (await bob.go("GET", "/api/inventory")).status === 403)
 ok("QR address opens the account page", await nobody.go("GET", "/link?code=ABCDEFGH").then((r) => r.status === 307 && r.headers.get("location") === "/account?code=ABCDEFGH")); ok("answers are never cached", /no-store/.test((await ann.go("GET", "/api/inventory")).headers.get("cache-control")))
+for (const id of ["a", "b"]) execFileSync("redis-cli", ["-p", String(R), "sadd", "faberland:shop:shown", id.repeat(24)])
+await together({ ok, site: eve, headset: await (async () => { const g = new Game(); await g.link(eve); return g })(), other: third, base, closed: `http://127.0.0.1:${P + 1}` })
 let leaks = ""; try { leaks = readFileSync(state + ".leaks", "utf8") } catch {} ok("nothing left this computer", !leaks, leaks)
 if (process.env.STAY) { console.log("up", base); await new Promise(() => {}) }
-stop(); console.log(bad ? `${bad} of ${count} failed` : `all ${count} passed`); process.exit(bad ? 1 : 0)
+store.close(); stop(); console.log(bad ? `${bad} of ${count} failed` : `all ${count} passed`); process.exit(bad ? 1 : 0)

@@ -20,7 +20,16 @@ export function shopOf({ LIVE, $, $$, esc, toast, go, view, store }) {
   const kept = {}; let shop = null, open = null, pick = [], lastQuote = null, turnNo = 0
   const at = id => view().id === id, api = async (path, body) => { try { const r = await fetch('/api/shop' + path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json(); return r.ok ? d : { ...d, error: d.error || 'down' } } catch { return { error: 'down' } } }
   const load = async () => { if (shop && !shop.error) return shop; shop = LIVE ? await api('') : samples; return shop }
-  const read = () => { try { const v = JSON.parse(store.get(CART) ?? kept[CART] ?? '[]'); return Array.isArray(v) ? v.filter(l => l && l.product && l.quantity > 0) : [] } catch { return [] } }, write = l => { store.set(CART, kept[CART] = JSON.stringify(l)); badge() }
+  const read = () => { try { const v = JSON.parse(store.get(CART) ?? kept[CART] ?? '[]'); return Array.isArray(v) ? v.filter(l => l && l.product && l.quantity > 0) : [] } catch { return [] } }, keep = l => { store.set(CART, kept[CART] = JSON.stringify(l)); badge() }, write = l => { if (mine) send(read(), l); keep(l) }
+  // The account's cart: what was put in it inside Faberland shows here, and the other way round. Closed or not signed in: the cart stays on this device.
+  let mine = false, line = Promise.resolve(), waits = 0, clock = 0
+  const key = l => l.product + ':' + l.variant, ask = async (path, method, body) => { try { const r = await fetch('/api/cart' + path, body ? { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}); return r.ok ? await r.json() : null } catch { return null } }
+  const send = (was, now) => { for (const l of new Map([...was, ...now].map(l => [key(l), l])).values()) { const n = now.find(x => key(x) === key(l))?.quantity || 0; if (n === (was.find(x => key(x) === key(l))?.quantity || 0)) continue; waits++; line = line.then(() => ask('/items', 'PUT', { sku: l.product, variant: l.variant, quantity: n })).finally(() => waits--) } }
+  async function sync() { if (!LIVE) return false; await line; const c = await ask(''); if (!c) { mine = false; return false } if (waits) return false
+    const here = read(), theirs = c.items.map(i => ({ product: i.sku, variant: i.variant, quantity: i.quantity, title: i.name, label: i.label, price: i.priceUsdCents, image: i.image }))
+    // The first time, pieces that were only on this device join the account's cart.
+    if (!mine) { mine = true; for (const l of here) if (!theirs.some(x => key(x) === key(l)) && theirs.length < 12) theirs.push(l); send(c.items.map(i => ({ product: i.sku, variant: i.variant, quantity: i.quantity })), theirs) }
+    const same = JSON.stringify(here.map(l => [key(l), l.quantity]).sort()) === JSON.stringify(theirs.map(l => [key(l), l.quantity]).sort()); if (!same) keep(theirs); return !same }
   const badge = () => { const n = read().reduce((s, l) => s + l.quantity, 0), b = $('#bag'); if (!b) return; b.hidden = !n; $('b', b).textContent = n; b.setAttribute('aria-label', `Cart, ${n} piece${n === 1 ? '' : 's'}`) }
   const from = p => { const a = p.variants.map(v => v.price), lo = Math.min(...a), hi = Math.max(...a); return lo === hi ? usd(lo) : `From ${usd(lo)}` }, picture = (p, v) => (p.images.find(i => i.for.includes(v)) || p.images[0])?.src || ''
   // ---------- the shelf
@@ -53,10 +62,11 @@ export function shopOf({ LIVE, $, $$, esc, toast, go, view, store }) {
     write(l); const b = $('[data-add]'); b.textContent = 'Added'; setTimeout(() => { if (b.isConnected) b.textContent = 'Add one more' }, 1100); $('[data-tocart]').hidden = false; $('#bag')?.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.16)' }, { transform: 'scale(1)' }], { duration: 420 }) }
   // ---------- the cart
   async function cart() {
+    clearInterval(clock); if (LIVE) { if (!mine) await sync(); if (mine) clock = setInterval(() => { if (!at('cart') || !mine) return clearInterval(clock); if (!document.hidden) sync().then(d => d && at('cart') && cart()) }, 8000) }
     const s = await load(), box = $('#cart'); if (!at('cart') || !box) return; const l = read(), h = $('main h1'), lead = $('main .lead')
     if (!l.length) { h.textContent = 'Your cart is empty.'; lead.textContent = ''; box.innerHTML = `<div class="acts"><a class="btn go" href="${LIVE ? '/shop' : '#shop'}">See the shop</a></div>`; return }
     const where = s.countries || [], land = where.some(c => c[0] === store.get('land')) ? store.get('land') : where[0]?.[0] || 'CA'
-    h.textContent = 'Your cart.'; lead.textContent = s.sample ? 'This is a preview, so nothing can be bought.' : s.open ? s.test ? 'Test mode: no real money moves and nothing is printed.' : '' : 'Buying is not open yet. We keep your cart on this device.'
+    h.textContent = 'Your cart.'; lead.textContent = s.sample ? 'This is a preview, so nothing can be bought.' : s.open ? s.test ? 'Test mode: no real money moves and nothing is printed.' : '' : mine ? 'Buying is not open yet. We keep your cart in your account.' : 'Buying is not open yet. We keep your cart on this device.'
     box.innerHTML = `<div class="till"><ul class="lines pane">${l.map((x, i) => `<li><img src="${esc(x.image || (LIVE ? '' : picture(SAMPLE, x.variant)))}" alt=""><div><b>${esc(x.title)}</b><span>${esc(x.label)}</span><div class="qty"><button type="button" data-less="${i}" aria-label="One less">−</button><output>${x.quantity}</output><button type="button" data-more="${i}" aria-label="One more">+</button><button type="button" class="txtb" data-drop="${i}">Remove</button></div></div><b>${usd(x.price * x.quantity)}</b></li>`).join('')}</ul>
 <div class="sum pane"><label for="c-land">Send to<select id="c-land">${where.map(c => `<option value="${c[0]}"${c[0] === land ? ' selected' : ''}>${esc(c[1])}</option>`).join('')}</select></label><dl><div><dt>Clothing</dt><dd data-s="goods">${usd(l.reduce((a, x) => a + x.price * x.quantity, 0))}</dd></div><div><dt>Delivery</dt><dd data-s="ship">${s.open ? 'One moment' : 'Worked out when the shop opens'}</dd></div><div class="tot"><dt>Total, US dollars</dt><dd data-s="total">${s.open ? '' : '–'}</dd></div></dl><button class="btn go" type="button" data-pay disabled>Pay with Stripe</button><p class="say" role="alert" hidden></p><small>You pay on Stripe's page and give your address there. Each piece is printed for you, so we can only take back one that arrives damaged or wrong. See <a href="${LIVE ? '/terms' : '#terms'}">Terms</a>.</small></div></div>`
     if (s.open) price()
@@ -73,7 +83,7 @@ export function shopOf({ LIVE, $, $$, esc, toast, go, view, store }) {
     if (!id) { h.textContent = 'Which order?'; lead.textContent = 'Open the link you got after paying, or log in to see your orders.'; return void (box.innerHTML = '<div class="acts"><a class="btn go" href="/account">My account</a><a class="btn" href="/contact">Ask us</a></div>') }
     h.textContent = 'Your order.'; lead.textContent = 'One moment.'; const o = await api('/order', { id, paid: q.get('paid') || '' }); if (!at('order') || !box.isConnected) return
     if (o.error) { lead.textContent = o.error === 'none' ? 'We cannot find this order.' : 'This page did not load. Please try again in a minute.'; return void (box.innerHTML = '<div class="acts"><a class="btn go" href="/contact">Ask us</a></div>') }
-    if (q.get('paid') && o.status !== 'waiting') { write([]); history.replaceState(history.state, '', '/order?id=' + id) }
+    if (q.get('paid') && o.status !== 'waiting') { if (!mine) send(read(), []); write([]); history.replaceState(history.state, '', '/order?id=' + id) }
     h.textContent = { waiting: 'Not paid yet.', cancelled: 'This order was cancelled.', help: 'We are looking at your order.', delivered: 'It should be with you.', shipped: 'It is on its way.' }[o.status] || 'Thank you. It is yours.'
     lead.textContent = { waiting: 'Stripe has not confirmed your payment. If you did pay, look again in a minute.', cancelled: 'If you paid, we send your money back to the same card.', help: 'Something needs a person to check. We write to you by email.' }[o.status] || (o.test ? 'Paid in test mode: no money moved and nothing is printed.' : 'Keep this page. It shows where your order is.'); lead.setAttribute('role', 'status'); box.innerHTML = track(o)
   }
@@ -87,5 +97,5 @@ export function shopOf({ LIVE, $, $$, esc, toast, go, view, store }) {
   // Pieces lean toward the pointer, like something held in the hand.
   document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const c = e.target.closest?.('.piece,.look'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--rx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(3)); c.style.setProperty('--ry', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(3)) }, { passive: true })
   badge()
-  return { page: id => { $('#piece')?.close?.(); if (id === 'shop') shelf(); if (id === 'cart') cart(); if (id === 'order') order() } }
+  return { page: id => { $('#piece')?.close?.(); if (id === 'shop') { shelf(); sync() } if (id === 'cart') cart(); if (id === 'order') order() } }
 }

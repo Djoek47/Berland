@@ -38,7 +38,7 @@ const html = ownerPage({ today: "2027-01-05", panels, adverts }, id, "Approved."
 ok("nothing anyone typed reaches the page as HTML", !/<script>alert|<img src=x/.test(html) && html.includes("&#60;script&#62;"))
 ok("approving needs every one of the nine checks ticked", (html.match(/name="check-[a-z]+" value="yes" required/g) ?? []).length === 2 * CHECKS.length && CHECKS.length === 9)
 ok("a change to an advert that is up says the old one stays, and marks what's new", html.includes("The approved version stays up until you approve this one") && /<dd class="new"><a href="https:\/\/cdn.example.test\/new.jpg"/.test(html))
-ok("the page shows daily totals and the looks promise", html.includes("1,200 looks, 40 peeks, 9 visits") && html.includes("of the 3,000 looks promised") === true)
+ok("the page shows daily totals and the looks target", html.includes("1,200 looks, 40 peeks, 9 visits") && html.includes("of the 3,000 looks aimed for") === true)
 ok("a hidden advert can be shown again", html.includes("Hidden: three players reported it") && html.includes('name="unhide"'))
 ok("the form to add one carries a fresh id, and says no money is taken", html.includes(`name="id" value="${id}"`) && html.includes("No payment is taken"))
 ok("the price table", html.includes("<td>Walk-in</td><td>$80</td>") && html.includes("<td>Drive-in</td><td>$110</td><td>$70</td>"))

@@ -16,7 +16,7 @@ process.on("uncaughtException", (e) => { console.error(e); stop(); process.exit(
 const PG = `postgresql://postgres@127.0.0.1:${G}/postgres`, sql = (text) => execFileSync("psql", [PG, "-XqAt", "-v", "ON_ERROR_STOP=1"], { input: text, stdio: ["pipe", "pipe", "pipe"] }).toString().trim()
 sql(`create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key); grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role; alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`)
-for (const f of ["001_accounts_inventory.sql", "002_website_routes.sql", "006_adverts.sql"]) sql(readFileSync(new URL("../db/" + f, import.meta.url), "utf8"))
+for (const f of ["001_accounts_inventory.sql", "002_website_routes.sql", "006_adverts.sql", "007_advert_target.sql"]) sql(readFileSync(new URL("../db/" + f, import.meta.url), "utf8"))
 
 const KEY = "game-server-key-for-tests-only-0123456789"
 Object.assign(process.env, { FAKE_STATE: join(dir, "state.json"), FAKE_PG: PG, SUPABASE_URL: "https://supabase.test", SUPABASE_ANON_KEY: "anon", SUPABASE_SERVICE_KEY: "sb_secret_test",

@@ -30,6 +30,16 @@ The player signs in on the website by email and types the code. `wallet` is `""`
 
 Offer status: `open`, `accepted` (being done, or the last try got no answer: send accept again), `done`, `declined`, `failed`, `expired` (after 10 minutes). Each line shows the name and, for a one-off thing, its state, so show both sides in full before the yes.
 
+## The cart, shared with the website
+| Call | Answer |
+| --- | --- |
+| `GET /api/cart` | `{items: [{sku, variant, name, label, image, quantity, priceUsdCents, available}], count, subtotalUsdCents}` |
+| `POST /api/cart/items` `{sku, variant, quantity?}` | adds, then the whole cart |
+| `PUT /api/cart/items` `{sku, variant, quantity}` | sets how many, 0 takes it out |
+| `DELETE /api/cart` | empties it |
+
+`sku` is the piece's id and `variant` its size and colour, as `GET /api/shop` gives them; the variant's words ("Black / M") work too. A price sent along is ignored. 12 different pieces and 10 of each at most: then 409 `full`. The person pays on the website, at `<site>/cart`, signed in with the same email. The game never takes payment.
+
 ## The host
 | Call | Needs | Answer |
 | --- | --- | --- |

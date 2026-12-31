@@ -17,7 +17,7 @@ const PG = `postgresql://postgres@127.0.0.1:${G}/postgres`, sql = (text) => exec
 const no = (text) => { try { sql(text); return "" } catch (e) { return String(e.stderr) } }
 sql(`create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key); grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role; alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`)
-for (const f of ["001_accounts_inventory.sql", "002_website_routes.sql", "006_adverts.sql"]) sql(readFileSync(new URL("../db/" + f, import.meta.url), "utf8"))
+for (const f of ["001_accounts_inventory.sql", "002_website_routes.sql", "006_adverts.sql", "007_advert_target.sql"]) sql(readFileSync(new URL("../db/" + f, import.meta.url), "utf8"))
 
 let bad = 0, count = 0; const ok = (name, pass, more = "") => { count++; if (!pass) bad++; console.log(pass ? "ok  " : "FAIL", name, pass ? "" : more) }
 const lit = (v) => (v === null || v === undefined ? "null" : typeof v === "number" || typeof v === "boolean" ? String(v) : `'${(typeof v === "object" ? JSON.stringify(v) : v).replace(/'/g, "''")}'`)
@@ -86,18 +86,14 @@ ok("a batch counts once, and an unknown advert is named", !c1.repeated && c2.rep
 ok("the daily table has no column that could say who", sql("select string_agg(column_name, ',' order by column_name) from information_schema.columns where table_name = 'faberland_ad_daily'") === "advert_id,day,looks,peeks,visits")
 ok("negative counts are refused", /violates check|out of range/.test(refused("faberland_ad_count", { p_batch: "neg", p_lines: [{ advert: a, looks: -5, peeks: 0, visits: 0 }], p_today: D(4) })))
 
-// the looks promise: 3,000 a week, up to 4 weeks, then credit
+// 3,000 looks a week is a target: an advert ends on its last day, whatever it counted
 const b = send("hub-sky-1", "Garage", 1, 1)
 decide(b, "approve"); call("faberland_ad_count", { p_batch: "sky-1", p_lines: [{ advert: b, looks: 1200, peeks: 0, visits: 0 }], p_today: D(2) })
-ok("a week that falls short of 3,000 looks keeps running", (tidyOn(8), row(b).status === "live" && row(b).runsUntil === D(8)) && (tidyOn(12), row(b).runsUntil === D(12)) && now(12)["hub-sky-1"]?.id === b)
-call("faberland_ad_count", { p_batch: "sky-2", p_lines: [{ advert: b, looks: 1800, peeks: 0, visits: 0 }], p_today: D(12) })
-ok("it ends once 3,000 are counted, with no credit", (tidyOn(13), row(b).status === "ended" && row(b).credit === 0) && now(13)["hub-sky-1"] === null)
-const c = send("hub-plaza-2", "Quiet", 1, 1)
-decide(c, "approve"); call("faberland_ad_count", { p_batch: "p2-1", p_lines: [{ advert: c, looks: 750, peeks: 0, visits: 0 }], p_today: D(3) })
-ok("after 4 weeks short, the missing part is credit: 3/4 of $80 is $60", (tidyOn(29), row(c).status === "ended" && row(c).credit === 6000 && row(c).runsUntil <= D(28)))
+ok("it is up through its last day", (tidyOn(7), row(b).status === "live") && now(7)["hub-sky-1"]?.id === b)
+ok("short of 3,000 looks it still ends, with no extra days and no credit", (tidyOn(8), row(b).status === "ended" && row(b).credit === 0 && row(b).runsUntil === D(7)) && now(8)["hub-sky-1"] === null)
 const d1 = send("hub-plaza-3", "First", 1, 1), d2 = send("hub-plaza-3", "Next", 8, 1)
 decide(d1, "approve"); decide(d2, "approve")
-ok("the promise never runs into the next buyer's days", (tidyOn(8), row(d1).status === "ended" && row(d1).credit === 8000 && now(8)["hub-plaza-3"]?.id === d2))
+ok("the next buyer starts on their first day", (tidyOn(8), row(d1).status === "ended" && row(d1).credit === 0 && now(8)["hub-plaza-3"]?.id === d2))
 
 // reports and hiding
 const who = (n) => String(n).repeat(32).slice(0, 32)

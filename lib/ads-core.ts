@@ -124,8 +124,8 @@ ${showVersion(a.draft!, a.shown)}
 function oneAdvert(a: Advert, p: Panel | undefined, by: string) {
   const v = a.shown ?? a.draft
   const state = a.status === "hidden" ? `Hidden: ${esc(a.hiddenWhy ?? "")}` : a.status === "sent_back" || a.draftState === "sent_back" ? `${esc(SAY[a.status])}. Sent back: ${esc(a.sentBack ?? "")}` : esc(SAY[a.status]) + (a.draftState === "waiting" && a.shown ? ", with a change waiting for your check" : "")
-  const runs = a.runsUntil !== a.endsOn ? ` Running on to ${day(a.runsUntil)} for the looks it was promised.` : ""
-  const totals = `${a.total.looks.toLocaleString("en-US")} looks, ${a.total.peeks.toLocaleString("en-US")} peeks, ${a.total.visits.toLocaleString("en-US")} visits${a.own ? "" : ` of the ${(3000 * a.weeks).toLocaleString("en-US")} looks promised`}`
+  const runs = a.runsUntil !== a.endsOn ? ` Running on to ${day(a.runsUntil)}.` : ""
+  const totals = `${a.total.looks.toLocaleString("en-US")} looks, ${a.total.peeks.toLocaleString("en-US")} peeks, ${a.total.visits.toLocaleString("en-US")} visits${a.own ? "" : ` of the ${(3000 * a.weeks).toLocaleString("en-US")} looks aimed for`}`
   return `<article><h3>${esc(v?.store ?? a.advertiser)} <small>${esc(a.advertiser)}</small></h3>
 <p><b>${state}</b><br><small>${p ? `${esc(SIZES[p.size])}, ${esc(p.egg)}, ${esc(p.place)}` : esc(a.panel)}. ${day(a.startsOn)} to ${day(a.endsOn)}.${runs} ${a.own ? "Free, one of Faberland's own." : `Price agreed ${usd(a.price)}, not charged.`}${a.credit ? ` Credit owed: ${usd(a.credit)}.` : ""}${a.checkedBy ? ` Last checked by ${esc(a.checkedBy)}.` : ""}${a.reports ? ` ${a.reports} report${a.reports > 1 ? "s" : ""} from players.` : ""}</small></p>
 <p>${totals}.</p>${a.days.length ? `<table><tr><th>Day</th><th>Looks</th><th>Peeks</th><th>Visits</th></tr>${a.days.map((d) => `<tr><td>${day(d.day)}</td><td>${d.looks}</td><td>${d.peeks}</td><td>${d.visits}</td></tr>`).join("")}</table>` : ""}
@@ -162,7 +162,7 @@ ${versionFields()}
 <label class="box"><input type="checkbox" name="own" value="yes"> One of Faberland's own stores: free, and it gives way to any paid advert</label>
 <button>Add it, to check next</button></form>
 <h2>Prices for one week</h2><table><tr><th>Panel</th><th>In the Hub</th><th>In any other egg</th></tr>${(["walk", "drive", "fly"] as const).map((s) => { const w = (hub: boolean) => o.panels.find((p) => p.size === s && p.inHub === hub)?.week; const h = w(true), e = w(false); return `<tr><td>${SIZES[s]}</td><td>${h === undefined ? "" : usd(h)}</td><td>${e === undefined ? "" : usd(e)}</td></tr>` }).join("")}</table>
-<p><small>4 weeks: 10% off. 13 weeks: 20% off. A paid week runs on until 3,000 looks are counted, for up to 4 weeks, unless the panel is sold for those days. Anything still short is written here as credit. Prices for panels outside the Hub that aren't placed yet follow the same table.</small></p>`
+<p><small>4 weeks: 10% off. 13 weeks: 20% off. 3,000 looks a week is a target, not a promise: an advert ends on its last day, with no extra weeks and no credit. Prices for panels outside the Hub that aren't placed yet follow the same table.</small></p>`
 }
 
 export const STYLE = `body{margin:0;background:#0a2233;color:#fff;font:16px/1.55 system-ui,sans-serif}main{max-width:900px;margin:auto;padding:40px 20px 80px}h1{font-size:34px}h2{margin-top:48px}
