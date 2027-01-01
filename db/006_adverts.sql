@@ -127,26 +127,14 @@ language sql stable set search_path = '' as $$
     and (a.status in ('approved','live') or (a.status = 'hidden' and a.shown is not null)) and a.starts_on <= p_to and a.runs_until >= p_from)
 $$;
 
--- Starts and ends adverts by their dates. A paid week lasts until 3,000 looks are counted, for up to 4 weeks, as long as
--- nobody else has bought the panel for that day. If it still falls short, the missing part is written down as credit.
+-- Starts and ends adverts by their dates. 3,000 looks a week is a target, not a promise: no extra weeks, no credit.
 create function public.faberland_ad_tidy(p_today date) returns void
 language plpgsql security definer set search_path = '' as $$
-declare a public.faberland_adverts; v_looks bigint; v_goal bigint;
 begin
   update public.faberland_adverts set status = 'live', updated_at = pg_catalog.now()
     where status = 'approved' and starts_on <= p_today;
-  for a in select * from public.faberland_adverts where status = 'live' and runs_until < p_today for update loop
-    select coalesce(sum(looks), 0) into v_looks from public.faberland_ad_daily where advert_id = a.id;
-    v_goal := 3000 * a.weeks;
-    if not a.own and v_looks < v_goal and p_today <= a.starts_on + a.weeks * 28 - 1
-      and not public.faberland_ad_taken(a.panel_id, a.runs_until + 1, p_today, a.id) then
-      update public.faberland_adverts set runs_until = p_today, updated_at = pg_catalog.now() where id = a.id;
-    else
-      update public.faberland_adverts set status = 'ended', updated_at = pg_catalog.now(),
-        credit_cents = case when a.own or v_looks >= v_goal then 0 else pg_catalog.round(a.price_cents * (v_goal - v_looks)::numeric / v_goal)::integer end
-        where id = a.id;
-    end if;
-  end loop;
+  update public.faberland_adverts set status = 'ended', updated_at = pg_catalog.now()
+    where status = 'live' and runs_until < p_today;
 end $$;
 
 -- The owner, or an advertiser through the owner, sends an advert. p_id is new for each advert: sending it again changes nothing.

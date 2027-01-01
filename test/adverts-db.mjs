@@ -17,7 +17,7 @@ const PG = `postgresql://postgres@127.0.0.1:${G}/postgres`, sql = (text) => exec
 const no = (text) => { try { sql(text); return "" } catch (e) { return String(e.stderr) } }
 sql(`create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key); grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role; alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`)
-for (const f of ["001_accounts_inventory.sql", "002_website_routes.sql", "006_adverts.sql", "007_advert_target.sql"]) sql(readFileSync(new URL("../db/" + f, import.meta.url), "utf8"))
+for (const f of ["001_accounts_inventory.sql", "002_website_routes.sql", "006_adverts.sql", ...(process.env.EARLIER ? ["007_advert_target.sql"] : [])]) sql(readFileSync(new URL("../db/" + f, import.meta.url), "utf8"))
 
 let bad = 0, count = 0; const ok = (name, pass, more = "") => { count++; if (!pass) bad++; console.log(pass ? "ok  " : "FAIL", name, pass ? "" : more) }
 const lit = (v) => (v === null || v === undefined ? "null" : typeof v === "number" || typeof v === "boolean" ? String(v) : `'${(typeof v === "object" ? JSON.stringify(v) : v).replace(/'/g, "''")}'`)

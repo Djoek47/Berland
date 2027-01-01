@@ -17,7 +17,7 @@ Same password as `/inbox`, with its own 12-hour pass.
 - **Add an advert:** for a brand you agreed with, or one of Faberland's own stores. Ours are free and give way to any paid advert on the same days.
 
 How an advert moves: sent → sent back or approved → live on its first day → ended. A change to one that is up waits for a check while the approved version stays up. Three reports from different players, or the owner, hide it. Showing it again clears the reports.
-3,000 looks a week is a target, not a promise: an advert ends on its last day, with no extra weeks and no credit. The database follows this once `db/007_advert_target.sql` was run, once, in Supabase's SQL editor.
+3,000 looks a week is a target, not a promise: an advert ends on its last day, with no extra weeks and no credit. `db/006_adverts.sql` follows this. Where it was run before December 31, 2026, run `db/007_advert_target.sql` once too.
 
 ## What the game calls
 Base address: the website, https. JSON. Every refusal is `{"error": code}`.

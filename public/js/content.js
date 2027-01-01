@@ -2847,7 +2847,7 @@ export const PAGES = {
        ],
        [
         "Can I return something?",
-        "If it arrives damaged or wrong, yes: write to us within 30 days. Pieces are made to order, so we cannot swap a size."
+        "If it arrives damaged or wrong, yes: write to us within 30 days. If it never arrives, we refund it. Pieces are made to order, so we cannot swap a size."
        ],
        [
         "Where is my order?",
@@ -3073,7 +3073,7 @@ export const PAGES = {
        "The price shown before you pay includes delivery. It is in US dollars.",
        "Each piece is made for you, so it cannot be returned because you changed your mind or chose the wrong size, unless the law where you live says otherwise.",
        "If a piece arrives damaged or wrong, write to us within 30 days of delivery with a photo. We replace it or refund it.",
-       "If a parcel does not arrive, write to us and we look into it with the print shop."
+       "If your parcel never arrives, write to us and we refund it."
       ]
      }
     ]
