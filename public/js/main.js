@@ -48,18 +48,18 @@ const MENU = [['Worlds', [['worlds', 'All worlds'], ['hub', 'The Hub'], ['experi
 const SMALL = [['contact', 'Questions and contact'], ['company', 'Company'], ['safety', 'Safety'], ['terms', 'Terms'], ['privacy', 'Privacy']], KIN = { cart: 1, order: 1, login: 3, signup: 3 }
 // which of the four parts a page belongs to; every egg belongs to Worlds
 const partOf = id => id.startsWith('worlds-') ? 0 : KIN[id] ?? MENU.findIndex(m => m[1].some(p => p[0] === id))
-const footer = () => `<footer><nav aria-label="Small print">${SMALL.map(a => `<a href="#${a[0]}">${a[1]}</a>`).join('')}</nav><div class="end"><span>Visser Studio Inc., Montreal. © 2026</span><img src="img/faberland-gold.webp" alt="Faberland"></div></footer>`
+const footer = () => `<footer><nav aria-label="Small print">${SMALL.map(a => `<a href="#${a[0]}">${a[1]}</a>`).join('')}</nav><div class="end"><span>Visser Studio Inc., Montreal. © 2027</span><img src="img/faberland-gold.webp" alt="Faberland"></div></footer>`
 // ---------- views: html plus the camera work that goes with it
 const VIEWS = {
   home: () => ({
     html: `
-<section class="beat hero"><div class="txt"><div class="base"><div><h1>A city you walk into.</h1><p class="lead">A virtual world for Meta Quest.</p></div><div class="acts"><button class="btn go vrgo" type="button" data-vr>Enter VR</button><a class="btn go" href="#worlds">See the worlds</a><a class="btn" href="#get-started">How to play</a></div></div></div></section>
+<section class="beat hero"><div class="txt"><div class="base"><div><h1>A city you walk into.</h1><p class="lead">A virtual world for Meta Quest. Opens&nbsp;July&nbsp;1,&nbsp;2027.</p></div><div class="acts"><button class="btn go vrgo" type="button" data-vr>Enter VR</button><a class="btn go" href="#worlds">See the worlds</a><a class="btn" href="#get-started">How to play</a></div></div></div></section>
 <section class="beat"><div class="txt"><h2>Open the egg and it is day.</h2><p class="lead">The city below, its sky above.</p></div></section>
 <section class="beat ring" data-ring><div class="txt pick"><div class="ringhead"><h2>Eighteen worlds. Spin them.</h2></div>${picker()}</div></section>
 <section class="beat right"><div class="txt"><h2>Stores you can walk into.</h2>${acts([['Look around', 'stores']])}</div></section>
 <section class="beat"><div class="txt"><h2>Go with friends.</h2>${acts([['Things to do', 'experiences']])}</div></section>
 <section class="beat right"><div class="txt"><h2>Make an egg of your own.</h2>${acts([['Design it', 'eggs']])}</div></section>
-<section class="beat last"><div class="txt"><h2>Put on the headset. Walk in.</h2><p class="lead">In private testing, on a Windows PC with a Quest.</p>${acts([['How to play', 'get-started']])}</div></section>`,
+<section class="beat last"><div class="txt"><h2>Put on the headset. Walk in.</h2><p class="lead">Opens July 1, 2027, at 11:11 AM, Montreal time. In private testing until then, on a Windows PC with a Quest.</p>${acts([['How to play', 'get-started']])}</div></section>`,
     stages: [
       hub({ word: 1 }), hub({ pal: 'morning', open: 1, day: 1, d: 43, pitch: .30, ty: 1.2, shift: .24, shiftYm: .17, rr: 90, spin: .05 }), ring({ pal: 'dusk', d: 66 }),
       world(5, { shift: -.25, d: 31, pitch: .22, ty: 1.8, sway: .5 }), world(0, { shift: .2, d: 27, pitch: .2, pal: 'golden', day: .75 }),

@@ -2055,7 +2055,7 @@ export const PAGES = {
  "get-started": {
   "title": "Play",
   "h1": "Put on the headset. Walk in.",
-  "lead": "Made for Meta Quest.",
+  "lead": "Made for Meta Quest. Opens July 1, 2027, at 11:11 AM, Montreal time.",
   "note": "",
   "actions": [
    [
@@ -2788,6 +2788,10 @@ export const PAGES = {
         "A virtual world with places to explore and stores to walk into, built by Visser Studio Inc. in Montreal."
        ],
        [
+        "When does it open?",
+        "July 1, 2027, at 11:11 AM, Montreal time. Testers can come in before."
+       ],
+       [
         "What do I need?",
         "A Meta Quest. Testing today also needs a Windows PC, connected by Link cable or Air Link."
        ],
@@ -2797,7 +2801,7 @@ export const PAGES = {
        ],
        [
         "Can I use it on a computer screen?",
-        "No. It is made for a headset."
+        "Not yet. It is made for a headset. A view for the computer is being built."
        ],
        [
         "Can I visit with friends?",

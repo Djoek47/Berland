@@ -3,7 +3,7 @@ import { PAGES, PICS, titleOf, pathOf } from "@/lib/content"
 import { SITE_URL } from "@/lib/site"
 
 const ABOUT: Record<string, string> = {
-  home: "Faberland is a virtual reality city made for Meta Quest, with eighteen worlds to explore and stores you walk into. In testing now, built in Montreal.",
+  home: "Faberland is a virtual reality city made for Meta Quest, with eighteen worlds to explore and stores you walk into. Opens July 1, 2027.",
   worlds: "See the eighteen worlds planned for Faberland, a VR city for Meta Quest. Each one is an egg with its own place inside, from a desert road to a glass mall.",
   experiences: "Drive, fly, solve riddles and visit with friends: what you will be able to do in Faberland, a VR city for Meta Quest, and where each part stands today.",
   portals: "How portals will work in Faberland: doors between VR worlds that show you the other side before you walk in, and keys that decide who may enter.",
@@ -23,12 +23,12 @@ const ABOUT: Record<string, string> = {
   creators: "A place of your own in Faberland, separate from the shopping streets. See how building a VR world will work, and send us your idea.",
   eggs: "Design a Faberland egg in 3D in your browser. Choose the enamel, the pattern and the metal, and watch it change in front of you.",
   "connect-ai": "Add Faberland to your AI assistant by MCP. It can list the worlds, look up spaces and prices, explain how to sell and send us a message.",
-  "get-started": "What you need to play Faberland: a Meta Quest and, during testing, a Windows PC. See the two ways in and what a first visit is like.",
+  "get-started": "Faberland opens July 1, 2027. What you need to play: a Meta Quest and, during testing, a Windows PC. See the ways in and what a first visit is like.",
   cloud: "The plan for playing Faberland with no gaming PC: a strong computer elsewhere runs the city and your Meta Quest shows it in its browser. Not open yet.",
   headset: "How Faberland feels in a Meta Quest: look around by turning your head, reach for things with your hands, and keep a steady picture. Tips if VR is new to you.",
   download: "Testers can download the Windows version of Faberland with the password they were sent. See how to install it, and how to ask to be a tester.",
   "how-it-works": "How Faberland works, in one 3D map: two ways in, eighteen worlds, the stores and what keeps it running. See what is in testing and what is planned.",
-  progress: "Where Faberland stands: what is in testing, what is being built, what is planned and what comes later. No dates until we are sure of them.",
+  progress: "Where Faberland stands: what is in testing, what is being built, what is planned and what comes later. Faberland opens July 1, 2027.",
   showcase: "Pictures of the eighteen Faberland worlds and of the current VR build. Everything you see is still changing.",
   company: "Visser Studio Inc. is the Montreal technology company building Faberland, a VR city for Meta Quest. Development began in May 2023, funded by its founders.",
   faq: "Short answers about Faberland: what you need to visit, how accounts work, renting a space, selling, and joining the test.",
